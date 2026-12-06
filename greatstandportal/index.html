@@ -159,6 +159,8 @@
         let studentsLookupCache = {};
         let studentLoadedNotes = [];
         let activeNoteSubjectFilter = 'all';
+        let activeNoteExamFilter = 'all';
+        let activeNoteStatusFilter = 'all';
 
         function normalizeSubject(str) {
             return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -283,6 +285,8 @@
 
         function openNotesForSubject(subjectName) {
             activeNoteSubjectFilter = subjectName ? normalizeSubject(subjectName) : 'all';
+            activeNoteExamFilter = 'all';
+            activeNoteStatusFilter = 'all';
             loadStudentModule('notes');
         }
 
@@ -291,10 +295,59 @@
             renderFilteredStudentNotes();
         }
 
+        function setStudentExamFilter(examKey) {
+            activeNoteExamFilter = examKey || 'all';
+            renderFilteredStudentNotes();
+        }
+
+        function setStudentStatusFilter(statusKey) {
+            activeNoteStatusFilter = statusKey || 'all';
+            renderFilteredStudentNotes();
+        }
+
+        function toggleNoteCompleted(noteId) {
+            if (!auth.currentUser || !noteId) return;
+            let currentDone = Array.isArray(loggedInUserData.completedNotes) ? [...loggedInUserData.completedNotes] : [];
+            let idx = currentDone.indexOf(noteId);
+            if (idx >= 0) {
+                currentDone.splice(idx, 1);
+            } else {
+                currentDone.push(noteId);
+            }
+            loggedInUserData.completedNotes = currentDone;
+            renderFilteredStudentNotes();
+            db.collection('users').doc(auth.currentUser.uid).set({ completedNotes: currentDone }, { merge: true }).catch(() => {});
+        }
+
         function renderFilteredStudentNotes() {
             let pillsEl = document.getElementById('studentNoteFilterPills');
+            let progressEl = document.getElementById('studentStudyProgressBar');
             let listEl = document.getElementById('studentNotesList');
             if (!listEl) return;
+
+            let completedSet = new Set(Array.isArray(loggedInUserData.completedNotes) ? loggedInUserData.completedNotes : []);
+            let totalNotesCount = studentLoadedNotes.length;
+            let doneCount = studentLoadedNotes.filter(item => completedSet.has(item.id)).length;
+
+            if (progressEl) {
+                let pct = totalNotesCount > 0 ? Math.round((doneCount / totalNotesCount) * 100) : 0;
+                progressEl.innerHTML = `
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="font-bold text-slate-200">✅ Revision Progress: <span class="text-emerald-400">${doneCount}/${totalNotesCount}</span> notes read</span>
+                            <span class="text-amber-400 font-black">${pct}%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-emerald-400 h-full transition-all" style="width:${pct}%"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <button type="button" onclick="setStudentStatusFilter('all')" class="text-[10px] px-2 py-0.5 rounded font-bold border ${activeNoteStatusFilter === 'all' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900 text-slate-300 border-slate-800'}">All</button>
+                            <button type="button" onclick="setStudentStatusFilter('unread')" class="text-[10px] px-2 py-0.5 rounded font-bold border ${activeNoteStatusFilter === 'unread' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900 text-slate-300 border-slate-800'}">To Read</button>
+                            <button type="button" onclick="setStudentStatusFilter('done')" class="text-[10px] px-2 py-0.5 rounded font-bold border ${activeNoteStatusFilter === 'done' ? 'bg-emerald-500 text-slate-950 border-emerald-500' : 'bg-slate-900 text-slate-300 border-slate-800'}">Completed</button>
+                        </div>
+                    </div>
+                `;
+            }
 
             let uniqueSubjects = [];
             let seenSubs = new Set();
@@ -308,21 +361,42 @@
             });
 
             if (pillsEl) {
-                let pillsHtml = `<button type="button" onclick="setStudentNoteFilter('all')" class="text-[10px] px-2.5 py-1 rounded-full font-bold border ${activeNoteSubjectFilter === 'all' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-950 text-slate-300 border-slate-800'}">All (${studentLoadedNotes.length})</button>`;
+                let subRow = `<div class="flex flex-wrap gap-1.5"><button type="button" onclick="setStudentNoteFilter('all')" class="text-[10px] px-2.5 py-1 rounded-full font-bold border ${activeNoteSubjectFilter === 'all' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-950 text-slate-300 border-slate-800'}">All Subjects (${studentLoadedNotes.length})</button>`;
                 uniqueSubjects.forEach(s => {
                     let isSelected = activeNoteSubjectFilter === s.norm;
-                    pillsHtml += `<button type="button" onclick="setStudentNoteFilter('${escapeHtml(s.norm)}')" class="text-[10px] px-2.5 py-1 rounded-full font-bold border ${isSelected ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-950 text-slate-300 border-slate-800'}">${escapeHtml(s.label)}</button>`;
+                    subRow += `<button type="button" onclick="setStudentNoteFilter('${escapeHtml(s.norm)}')" class="text-[10px] px-2.5 py-1 rounded-full font-bold border ${isSelected ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-950 text-slate-300 border-slate-800'}">${escapeHtml(s.label)}</button>`;
                 });
-                pillsEl.innerHTML = pillsHtml;
+                subRow += `</div>`;
+
+                let examRow = `<div class="flex flex-wrap gap-1.5 items-center"><span class="text-[9px] text-slate-400 font-bold uppercase">Exam:</span>`;
+                ['all', ...EXAM_OPTIONS].forEach(ex => {
+                    let isExSel = activeNoteExamFilter === ex;
+                    let label = ex === 'all' ? 'All Exams' : ex;
+                    examRow += `<button type="button" onclick="setStudentExamFilter('${escapeHtml(ex)}')" class="text-[10px] px-2 py-0.5 rounded-lg font-bold border ${isExSel ? 'bg-blue-500 text-slate-950 border-blue-500' : 'bg-slate-950 text-slate-300 border-slate-800'}">${escapeHtml(label)}</button>`;
+                });
+                examRow += `</div>`;
+
+                pillsEl.innerHTML = `<div class="space-y-2">${subRow}${examRow}</div>`;
             }
 
             let visibleNotes = studentLoadedNotes.filter(item => {
-                if (activeNoteSubjectFilter === 'all') return true;
-                return normalizeSubject(item.data.subject) === activeNoteSubjectFilter;
+                if (activeNoteSubjectFilter !== 'all' && normalizeSubject(item.data.subject) !== activeNoteSubjectFilter) {
+                    return false;
+                }
+                if (activeNoteExamFilter !== 'all') {
+                    let noteExam = String(item.data.examFocus || 'All Exams');
+                    if (noteExam !== 'All Exams' && noteExam !== activeNoteExamFilter) {
+                        return false;
+                    }
+                }
+                let isDone = completedSet.has(item.id);
+                if (activeNoteStatusFilter === 'done' && !isDone) return false;
+                if (activeNoteStatusFilter === 'unread' && isDone) return false;
+                return true;
             });
 
             if (visibleNotes.length === 0) {
-                listEl.innerHTML = '<p class="text-slate-500 text-xs">No notes available for this selection.</p>';
+                listEl.innerHTML = '<p class="text-slate-500 text-xs">No notes match your current filter.</p>';
                 return;
             }
 
@@ -331,18 +405,27 @@
                 let n = item.data;
                 let formattedBody = renderRichBody(n.body);
                 let safeId = item.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+                let isDone = completedSet.has(item.id);
+                let examBadge = n.examFocus && n.examFocus !== 'All Exams' ? `<span class="text-[9px] bg-blue-500/15 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded font-bold">${escapeHtml(n.examFocus)}</span>` : '';
+                let prioBadge = n.priority ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold">${escapeHtml(n.priority)}</span>` : '';
+                let doneBadge = isDone ? `<span class="text-[9px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold">✓ Read</span>` : '';
+
                 html += `
-                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
-                        <div class="flex justify-between items-center gap-2">
+                    <div class="bg-slate-950 p-3.5 rounded-xl border ${isDone ? 'border-emerald-500/30' : 'border-slate-800'} space-y-2.5">
+                        <div class="flex justify-between items-start gap-2">
                             <div class="min-w-0">
                                 <span class="font-bold text-white text-xs block truncate">${escapeHtml(n.title)}</span>
                                 <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${escapeHtml(n.subject)}${n.resourceUrl ? ' • PDF Included' : ''}</span>
+                                <div class="flex flex-wrap gap-1 mt-1">${examBadge}${prioBadge}${doneBadge}</div>
                             </div>
                             <button id="note_btn_${safeId}" onclick="toggleNoteReader('${safeId}')" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">View Note 📖</button>
                         </div>
                         <div id="note_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5">
                             <div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${formattedBody}</div>
                             ${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${escapeHtml(n.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
+                        </div>
+                        <div class="pt-1 flex justify-end">
+                            <button type="button" onclick="toggleNoteCompleted('${item.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border ${isDone ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-amber-400'}">${isDone ? '✓ Marked as Read (Undo)' : 'Mark as Read'}</button>
                         </div>
                     </div>
                 `;
@@ -360,6 +443,7 @@
             if (key === 'dashboard') {
                 titleEl.innerText = "🏠 Student Dashboard";
                 let subCount = loggedInUserData.assignedSubjects ? loggedInUserData.assignedSubjects.length : 0;
+                let readCount = Array.isArray(loggedInUserData.completedNotes) ? loggedInUserData.completedNotes.length : 0;
                 contentEl.innerHTML = `
                     <div class="space-y-4">
                         <div class="grid grid-cols-3 gap-2">
@@ -368,17 +452,17 @@
                                 <span class="text-base font-black text-amber-400">${subCount}</span>
                             </div>
                             <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
-                                <span class="text-[9px] text-slate-400 uppercase font-bold block">CBT Taken</span>
-                                <span id="dashCbtCount" class="text-base font-black text-emerald-400">...</span>
+                                <span class="text-[9px] text-slate-400 uppercase font-bold block">Notes Read</span>
+                                <span class="text-base font-black text-emerald-400">${readCount}</span>
                             </div>
                             <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
-                                <span class="text-[9px] text-slate-400 uppercase font-bold block">Avg Score</span>
+                                <span class="text-[9px] text-slate-400 uppercase font-bold block">Avg CBT</span>
                                 <span id="dashCbtAvg" class="text-base font-black text-blue-400">...</span>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
-                            <button type="button" onclick="activeNoteSubjectFilter='all'; loadStudentModule('notes');" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Notes</button>
+                            <button type="button" onclick="activeNoteSubjectFilter='all'; activeNoteExamFilter='all'; activeNoteStatusFilter='all'; loadStudentModule('notes');" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Notes</button>
                             <button type="button" onclick="loadStudentModule('cbts')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-emerald-400">🧪 CBT</button>
                             <button type="button" onclick="loadStudentModule('timetable')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-blue-400">📅 Timetable</button>
                         </div>
@@ -392,10 +476,8 @@
                 loadDashboardFeed('studentDashAnnounce');
                 if (auth.currentUser) {
                     db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).get().then(snap => {
-                        let cEl = document.getElementById('dashCbtCount');
                         let aEl = document.getElementById('dashCbtAvg');
-                        if (!cEl || !aEl) return;
-                        cEl.innerText = snap.size;
+                        if (!aEl) return;
                         if (snap.size === 0) {
                             aEl.innerText = '0%';
                             return;
@@ -430,7 +512,10 @@
             else if (key === 'notes') {
                 titleEl.innerText = "📖 My Rich Notes & PDFs";
                 contentEl.innerHTML = `
-                    <div id="studentNoteFilterPills" class="flex flex-wrap gap-1.5 mb-3"></div>
+                    <div class="space-y-2.5 mb-3">
+                        <div id="studentStudyProgressBar"></div>
+                        <div id="studentNoteFilterPills"></div>
+                    </div>
                     <div id="studentNotesList" class="space-y-2.5 text-xs">Loading notes...</div>
                 `;
                 let assigned = loggedInUserData.assignedSubjects || [];
@@ -464,7 +549,9 @@
                     snap.forEach(doc => {
                         let c = doc.data();
                         let subLabel = c.subject ? ` • ${escapeHtml(c.subject)}` : '';
-                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">⏱️ ${c.duration} Mins | 📝 ${c.questions ? c.questions.length : 0} Questions${subLabel}</span></div><button onclick="startLiveExam('${doc.id}')" class="shrink-0 bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">Start Exam 🚀</button></div>`;
+                        let examLabel = c.examFocus && c.examFocus !== 'All Exams' ? ` • ${escapeHtml(c.examFocus)}` : '';
+                        let prioBadge = c.priority ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold inline-block mt-1">${escapeHtml(c.priority)}</span>` : '';
+                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">⏱️ ${c.duration} Mins | 📝 ${c.questions ? c.questions.length : 0} Questions${subLabel}${examLabel}</span>${prioBadge}</div><button onclick="startLiveExam('${doc.id}')" class="shrink-0 bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">Start Exam 🚀</button></div>`;
                     });
                     document.getElementById('studentAvailableCbts').innerHTML = html || '<p class="text-slate-500 text-xs">No active exams right now.</p>';
                 });
@@ -722,6 +809,20 @@
                         </div>
                         <input type="text" id="noteTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="noteSubject" placeholder="Subject (e.g. English Language, Mathematics)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="noteExamFocus" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white">
+                                <option value="All Exams">Exam: All Exams</option>
+                                <option value="WAEC">WAEC</option>
+                                <option value="JAMB UTME">JAMB UTME</option>
+                                <option value="Post-UTME">Post-UTME</option>
+                                <option value="NECO">NECO</option>
+                            </select>
+                            <select id="notePriority" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white">
+                                <option value="Core">Priority: Core</option>
+                                <option value="Revision">Priority: Revision</option>
+                                <option value="Mock">Priority: Mock</option>
+                            </select>
+                        </div>
                         
                         <!-- Formatting Toolbar -->
                         <div>
@@ -752,6 +853,20 @@
                         <p class="text-amber-400 font-bold">🚀 Create CBT Live Exam</p>
                         <input type="text" id="cbtTitle" placeholder="Exam Title (e.g. Physics Mock)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="cbtSubject" placeholder="Subject Tag (e.g. Physics, English Language)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="cbtExamFocus" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white">
+                                <option value="All Exams">Exam: All Exams</option>
+                                <option value="WAEC">WAEC</option>
+                                <option value="JAMB UTME">JAMB UTME</option>
+                                <option value="Post-UTME">Post-UTME</option>
+                                <option value="NECO">NECO</option>
+                            </select>
+                            <select id="cbtPriority" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white">
+                                <option value="Core">Priority: Core</option>
+                                <option value="Revision">Priority: Revision</option>
+                                <option value="Mock">Priority: Mock</option>
+                            </select>
+                        </div>
                         <input type="number" id="cbtDuration" placeholder="Duration in Minutes (e.g. 30)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <textarea id="bulkQuestionsText" placeholder="Paste questions here:&#10;1. What is the SI unit of force?&#10;A) Joule&#10;B) Newton&#10;C) Watt&#10;D) Pascal&#10;Answer: B" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white h-36 font-mono"></textarea>
                         
@@ -903,7 +1018,7 @@
 
             let secondaryApp = firebase.initializeApp(firebaseConfig, 'Sec_' + Date.now());
             secondaryApp.auth().createUserWithEmailAndPassword(email, password)
-                .then(cred => db.collection('users').doc(cred.user.uid).set({ name, email, role, status: 'active', assignedSubjects: [], targetExams: [] }))
+                .then(cred => db.collection('users').doc(cred.user.uid).set({ name, email, role, status: 'active', assignedSubjects: [], targetExams: [], completedNotes: [] }))
                 .then(() => { alert('Account created successfully!'); secondaryApp.auth().signOut(); secondaryApp.delete(); loadModule('userManagement'); })
                 .catch(err => { alert(err.message); secondaryApp.auth().signOut(); secondaryApp.delete(); });
         }
@@ -984,6 +1099,10 @@
             document.getElementById('noteFormHeading').innerText = `✏️ Editing Note: ${n.title}`;
             document.getElementById('noteTitle').value = n.title || '';
             document.getElementById('noteSubject').value = n.subject || '';
+            let examSel = document.getElementById('noteExamFocus');
+            let prioSel = document.getElementById('notePriority');
+            if(examSel) examSel.value = n.examFocus || 'All Exams';
+            if(prioSel) prioSel.value = n.priority || 'Core';
             document.getElementById('noteBody').innerHTML = n.body || '';
             document.getElementById('saveNoteBtn').innerText = 'Update Note 💾';
             document.getElementById('cancelNoteEditBtn').classList.remove('hidden');
@@ -997,11 +1116,15 @@
             let cancelBtn = document.getElementById('cancelNoteEditBtn');
             let titleEl = document.getElementById('noteTitle');
             let subEl = document.getElementById('noteSubject');
+            let examSel = document.getElementById('noteExamFocus');
+            let prioSel = document.getElementById('notePriority');
             let bodyEl = document.getElementById('noteBody');
             let fileEl = document.getElementById('notePdfFile');
             if(heading) heading.innerText = '📚 Publish Rich Note & PDF';
             if(titleEl) titleEl.value = '';
             if(subEl) subEl.value = '';
+            if(examSel) examSel.value = 'All Exams';
+            if(prioSel) prioSel.value = 'Core';
             if(bodyEl) bodyEl.innerHTML = '';
             if(fileEl) fileEl.value = '';
             if(btn) btn.innerText = 'Publish Note 📖';
@@ -1011,6 +1134,8 @@
         function publishRichNote() {
             let title = document.getElementById('noteTitle').value.trim();
             let subject = document.getElementById('noteSubject').value.trim();
+            let examFocus = document.getElementById('noteExamFocus')?.value || 'All Exams';
+            let priority = document.getElementById('notePriority')?.value || 'Core';
             let body = document.getElementById('noteBody').innerHTML;
             let fileInput = document.getElementById('notePdfFile');
             let plainText = (document.getElementById('noteBody').innerText || '').trim();
@@ -1021,13 +1146,15 @@
 
             if(fileInput && fileInput.files && fileInput.files[0]) {
                 let reader = new FileReader();
-                reader.onload = function(e) { saveNoteToFirestore(title, subject, body, e.target.result, fileInput.files[0].name); };
+                reader.onload = function(e) { saveNoteToFirestore(title, subject, examFocus, priority, body, e.target.result, fileInput.files[0].name); };
                 reader.readAsDataURL(fileInput.files[0]);
             } else {
                 let existing = editingNoteId ? adminNotesCache[editingNoteId] : null;
                 saveNoteToFirestore(
                     title,
                     subject,
+                    examFocus,
+                    priority,
                     body,
                     existing ? (existing.resourceUrl || '') : '',
                     existing ? (existing.fileName || '') : ''
@@ -1035,11 +1162,13 @@
             }
         }
 
-        function saveNoteToFirestore(title, subject, body, resourceUrl, fileName) {
+        function saveNoteToFirestore(title, subject, examFocus, priority, body, resourceUrl, fileName) {
             if(editingNoteId) {
                 db.collection('notes').doc(editingNoteId).update({
                     title,
                     subject,
+                    examFocus,
+                    priority,
                     body,
                     resourceUrl,
                     fileName,
@@ -1053,6 +1182,8 @@
                 db.collection('notes').add({
                     title,
                     subject,
+                    examFocus,
+                    priority,
                     body,
                     resourceUrl,
                     fileName,
@@ -1071,11 +1202,14 @@
                 snap.forEach(doc => {
                     let n = doc.data();
                     adminNotesCache[doc.id] = n;
+                    let metaParts = [n.subject];
+                    if(n.examFocus && n.examFocus !== 'All Exams') metaParts.push(n.examFocus);
+                    if(n.priority) metaParts.push(n.priority);
                     html += `
                         <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
                             <div class="min-w-0">
                                 <span class="font-bold text-white block truncate">${escapeHtml(n.title)}</span>
-                                <span class="text-[10px] text-amber-400">${escapeHtml(n.subject)}</span>
+                                <span class="text-[10px] text-amber-400">${escapeHtml(metaParts.join(' • '))}</span>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <button onclick="startEditNote('${doc.id}')" class="text-amber-400 text-[10px] bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">Edit</button>
@@ -1230,6 +1364,8 @@
         function parseAndSaveBulkCBT() {
             let title = document.getElementById('cbtTitle').value.trim();
             let subject = document.getElementById('cbtSubject')?.value.trim() || '';
+            let examFocus = document.getElementById('cbtExamFocus')?.value || 'All Exams';
+            let priority = document.getElementById('cbtPriority')?.value || 'Core';
             let duration = parseInt(document.getElementById('cbtDuration').value);
             let rawText = document.getElementById('bulkQuestionsText').value;
             if(!title || !duration || !rawText) { alert('Fill all fields including title, duration, and questions.'); return; }
@@ -1237,7 +1373,7 @@
             let questions = extractQuestionsFromText(rawText);
             if(questions.length === 0) { alert('Could not parse questions. Ensure correct format.'); return; }
 
-            db.collection('cbts').add({ title, subject, duration, questions, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+            db.collection('cbts').add({ title, subject, examFocus, priority, duration, questions, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
                 .then(() => { alert(`Successfully published exam with ${questions.length} questions and ${duration} mins timer!`); loadModule('cbts'); });
         }
 
@@ -1246,8 +1382,11 @@
                 let html = '';
                 snap.forEach(doc => {
                     let c = doc.data();
-                    let subBadge = c.subject ? ` • ${escapeHtml(c.subject)}` : '';
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">⏱️ ${c.duration} mins | 📝 ${c.questions ? c.questions.length : 0} Qs${subBadge}</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete().then(() => loadModule('cbts'));" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    let parts = [`⏱️ ${c.duration} mins`, `📝 ${c.questions ? c.questions.length : 0} Qs`];
+                    if(c.subject) parts.push(c.subject);
+                    if(c.examFocus && c.examFocus !== 'All Exams') parts.push(c.examFocus);
+                    if(c.priority) parts.push(c.priority);
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">${escapeHtml(parts.join(' • '))}</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete().then(() => loadModule('cbts'));" class="text-red-400 text-[10px]">Delete</button></div>`;
                 });
                 let el = document.getElementById('adminCbtList');
                 if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No exams.</p>';
@@ -1356,7 +1495,7 @@
 
         function routeUser(uid) {
             db.collection('users').doc(uid).get().then(doc => {
-                let userData = doc.exists ? doc.data() : { role: 'student', name: 'Student', status: 'active', assignedSubjects: [], targetExams: [] };
+                let userData = doc.exists ? doc.data() : { role: 'student', name: 'Student', status: 'active', assignedSubjects: [], targetExams: [], completedNotes: [] };
                 
                 if(userData.status === 'suspended') {
                     alert('Your account has been suspended by the Super Admin.');
