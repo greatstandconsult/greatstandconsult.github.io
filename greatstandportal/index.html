@@ -17,7 +17,7 @@
             inset: 0;
             z-index: 0;
             background-size: cover;
-            background-position: center 20%;
+            background-position: center 24%;
             background-repeat: no-repeat;
             pointer-events: none;
             transition: opacity 0.25s ease;
@@ -26,7 +26,7 @@
             position: fixed;
             inset: 0;
             z-index: 0;
-            background: linear-gradient(180deg, rgba(2, 6, 23, 0.42) 0%, rgba(2, 6, 23, 0.62) 100%);
+            background: linear-gradient(180deg, rgba(2, 6, 23, 0.34) 0%, rgba(2, 6, 23, 0.54) 100%);
             pointer-events: none;
             transition: opacity 0.25s ease;
         }
@@ -61,7 +61,7 @@
     </div>
 
     <!-- TOP HEADER -->
-    <header class="bg-slate-900/85 backdrop-blur-sm border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
+    <header class="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
         <div class="flex items-center gap-2.5">
             <button id="menuBtn" onclick="toggleDrawer()" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
                 ☰
@@ -97,27 +97,27 @@
     </div>
 
     <!-- MAIN CONTAINER -->
-    <main class="relative z-10 max-w-md mx-auto w-full px-4 py-6 flex-grow">
+    <main class="relative z-10 max-w-md mx-auto w-full px-4 py-4 flex-grow flex flex-col justify-end">
 
-        <!-- LOGIN VIEW -->
-        <div id="loginView" class="view-section active mt-6">
-            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
-                <div class="text-center mb-6">
-                    <span class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-2">🎄 Holiday &amp; New Year Edition</span>
-                    <h1 class="text-xl font-extrabold text-amber-400">Portal Login</h1>
-                    <p class="text-xs text-slate-200 mt-1">Great Stand Educational Consult • Enter your credentials.</p>
+        <!-- LOGIN VIEW: Pushed down so both faces in the upper/mid background remain visible -->
+        <div id="loginView" class="view-section active w-full pt-40 pb-2">
+            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-700/80 rounded-2xl p-5 shadow-2xl">
+                <div class="text-center mb-4">
+                    <span class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-1.5">🎄 Holiday &amp; New Year Edition</span>
+                    <h1 class="text-lg font-extrabold text-amber-400">Portal Login</h1>
+                    <p class="text-[11px] text-slate-200 mt-0.5">Great Stand Educational Consult • Enter your credentials.</p>
                 </div>
-                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-200 mb-1 uppercase">Email Address</label>
-                        <input type="email" id="loginEmail" required class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-[10px] font-bold text-slate-200 mb-1 uppercase">Email Address</label>
+                        <input type="email" id="loginEmail" required class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-200 mb-1 uppercase">Password</label>
-                        <input type="password" id="loginPassword" required class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-[10px] font-bold text-slate-200 mb-1 uppercase">Password</label>
+                        <input type="password" id="loginPassword" required class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div id="loginError" class="text-red-400 text-xs hidden bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
-                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs py-3 rounded-xl transition">
+                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl transition">
                         Sign In to Portal
                     </button>
                 </form>
@@ -125,7 +125,7 @@
         </div>
 
         <!-- SUPER ADMIN & STAFF VIEW -->
-        <div id="superAdminView" class="view-section space-y-4">
+        <div id="superAdminView" class="view-section w-full space-y-4">
             <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
@@ -152,7 +152,7 @@
         </div>
 
         <!-- STUDENT PORTAL VIEW -->
-        <div id="standardView" class="view-section space-y-4">
+        <div id="standardView" class="view-section w-full space-y-4">
             <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
@@ -170,7 +170,7 @@
 
     </main>
 
-    <footer id="portalFooter" class="relative z-10 bg-slate-900/85 backdrop-blur-sm border-t border-slate-800 text-center py-4 text-[10px] text-slate-300">
+    <footer id="portalFooter" class="relative z-10 bg-slate-900/80 backdrop-blur-sm border-t border-slate-800 text-center py-3 text-[10px] text-slate-300">
         &copy; 2026 Great Stand Educational Consult • Season's Greetings &amp; Happy New Year 2027.
     </footer>
 
