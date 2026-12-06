@@ -17,7 +17,7 @@
             inset: 0;
             z-index: 0;
             background-size: cover;
-            background-position: center;
+            background-position: center 20%;
             background-repeat: no-repeat;
             pointer-events: none;
             transition: opacity 0.25s ease;
@@ -26,8 +26,7 @@
             position: fixed;
             inset: 0;
             z-index: 0;
-            background: linear-gradient(180deg, rgba(2, 6, 23, 0.72) 0%, rgba(2, 6, 23, 0.84) 100%);
-            backdrop-filter: blur(2px);
+            background: linear-gradient(180deg, rgba(2, 6, 23, 0.42) 0%, rgba(2, 6, 23, 0.62) 100%);
             pointer-events: none;
             transition: opacity 0.25s ease;
         }
@@ -39,7 +38,7 @@
         }
         body.holiday-theme .holiday-card {
             border-color: rgba(16, 185, 129, 0.3);
-            background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.88) 45%, rgba(245, 158, 11, 0.08));
+            background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.82) 45%, rgba(245, 158, 11, 0.08));
         }
         .holiday-ribbon {
             background: linear-gradient(90deg, rgba(6, 78, 59, 0.9), rgba(127, 29, 29, 0.85), rgba(120, 53, 15, 0.9));
@@ -49,7 +48,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme relative">
 
-    <!-- FULL BACKGROUND PHOTO & READABILITY SCRIM -->
+    <!-- FULL BACKGROUND PHOTO & LIGHT READABILITY SCRIM -->
     <div id="portalBgLayer" class="opacity-0"></div>
     <div id="portalBgScrim" class="opacity-0"></div>
 
@@ -62,7 +61,7 @@
     </div>
 
     <!-- TOP HEADER -->
-    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
+    <header class="bg-slate-900/85 backdrop-blur-sm border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
         <div class="flex items-center gap-2.5">
             <button id="menuBtn" onclick="toggleDrawer()" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
                 ☰
@@ -101,21 +100,21 @@
     <main class="relative z-10 max-w-md mx-auto w-full px-4 py-6 flex-grow">
 
         <!-- LOGIN VIEW -->
-        <div id="loginView" class="view-section active mt-8">
-            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        <div id="loginView" class="view-section active mt-6">
+            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
                 <div class="text-center mb-6">
-                    <span class="inline-block text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-2">🎄 Holiday &amp; New Year Edition</span>
+                    <span class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-2">🎄 Holiday &amp; New Year Edition</span>
                     <h1 class="text-xl font-extrabold text-amber-400">Portal Login</h1>
-                    <p class="text-xs text-slate-300 mt-1">Great Stand Educational Consult • Enter your credentials.</p>
+                    <p class="text-xs text-slate-200 mt-1">Great Stand Educational Consult • Enter your credentials.</p>
                 </div>
                 <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-200 mb-1 uppercase">Email Address</label>
-                        <input type="email" id="loginEmail" required class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <input type="email" id="loginEmail" required class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-200 mb-1 uppercase">Password</label>
-                        <input type="password" id="loginPassword" required class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <input type="password" id="loginPassword" required class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div id="loginError" class="text-red-400 text-xs hidden bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
                     <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs py-3 rounded-xl transition">
@@ -127,7 +126,7 @@
 
         <!-- SUPER ADMIN & STAFF VIEW -->
         <div id="superAdminView" class="view-section space-y-4">
-            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
+            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
                     <h2 id="superAdminName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
@@ -136,14 +135,14 @@
             </div>
 
             <!-- ANNOUNCEMENTS FEED -->
-            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
                 <h3 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">📢 Latest Announcements &amp; Admissions</h3>
                 <div id="dashboardAnnouncementsFeed" class="space-y-3 max-h-64 overflow-y-auto">
-                    <p class="text-slate-400 text-xs">Loading announcements...</p>
+                    <p class="text-slate-300 text-xs">Loading announcements...</p>
                 </div>
             </div>
 
-            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
                 <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
                     <h3 id="moduleTitle" class="text-xs font-black uppercase text-amber-400">🏠 Dashboard Overview</h3>
                     <span id="moduleBadge" class="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">Active Module</span>
@@ -154,7 +153,7 @@
 
         <!-- STUDENT PORTAL VIEW -->
         <div id="standardView" class="view-section space-y-4">
-            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
+            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
                     <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
@@ -163,7 +162,7 @@
                 <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Online Student</span>
             </div>
 
-            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
+            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
                 <h3 id="studentModuleTitle" class="text-xs font-black uppercase text-amber-400 mb-3">🏠 Student Dashboard</h3>
                 <div id="studentModuleContent"></div>
             </div>
@@ -171,7 +170,7 @@
 
     </main>
 
-    <footer id="portalFooter" class="relative z-10 bg-slate-900/90 backdrop-blur-md border-t border-slate-800 text-center py-4 text-[10px] text-slate-400">
+    <footer id="portalFooter" class="relative z-10 bg-slate-900/85 backdrop-blur-sm border-t border-slate-800 text-center py-4 text-[10px] text-slate-300">
         &copy; 2026 Great Stand Educational Consult • Season's Greetings &amp; Happy New Year 2027.
     </footer>
 
@@ -552,29 +551,29 @@
                 contentEl.innerHTML = `
                     <div class="space-y-4">
                         <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-center">
+                            <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800 text-center">
                                 <span class="text-[9px] text-slate-400 uppercase font-bold block">Subjects</span>
                                 <span class="text-base font-black text-amber-400">${subCount}</span>
                             </div>
-                            <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-center">
+                            <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800 text-center">
                                 <span class="text-[9px] text-slate-400 uppercase font-bold block">Notes Read</span>
                                 <span class="text-base font-black text-emerald-400">${readCount}</span>
                             </div>
-                            <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-center">
+                            <div class="bg-slate-950/85 p-2.5 rounded-xl border border-slate-800 text-center">
                                 <span class="text-[9px] text-slate-400 uppercase font-bold block">Avg CBT</span>
                                 <span id="dashCbtAvg" class="text-base font-black text-blue-400">...</span>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
-                            <button type="button" onclick="activeNoteSubjectFilter='all'; activeNoteExamFilter='all'; activeNoteStatusFilter='all'; loadStudentModule('notes');" class="bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Notes</button>
-                            <button type="button" onclick="loadStudentModule('cbts')" class="bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-emerald-400">🧪 CBT</button>
-                            <button type="button" onclick="loadStudentModule('timetable')" class="bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-blue-400">📅 Timetable</button>
+                            <button type="button" onclick="activeNoteSubjectFilter='all'; activeNoteExamFilter='all'; activeNoteStatusFilter='all'; loadStudentModule('notes');" class="bg-slate-950/85 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Notes</button>
+                            <button type="button" onclick="loadStudentModule('cbts')" class="bg-slate-950/85 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-emerald-400">🧪 CBT</button>
+                            <button type="button" onclick="loadStudentModule('timetable')" class="bg-slate-950/85 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-blue-400">📅 Timetable</button>
                         </div>
 
-                        <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                        <div class="bg-slate-950/85 p-3.5 rounded-xl border border-slate-800 space-y-2">
                             <h4 class="text-xs font-bold text-amber-400">📢 Announcements &amp; Campus Updates</h4>
-                            <div id="studentDashAnnounce" class="space-y-2 text-xs text-slate-300">Loading announcements...</div>
+                            <div id="studentDashAnnounce" class="space-y-2 text-xs text-slate-200">Loading announcements...</div>
                         </div>
                     </div>
                 `;
@@ -819,11 +818,11 @@
             if (key === 'dashboard') {
                 contentEl.innerHTML = `
                     <div class="grid grid-cols-2 gap-3 mb-4">
-                        <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-center">
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800 text-center">
                             <span class="text-[10px] text-slate-400 uppercase font-bold block">Total Users</span>
                             <span id="statUsers" class="text-xl font-black text-amber-400">Loading...</span>
                         </div>
-                        <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-center">
+                        <div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800 text-center">
                             <span class="text-[10px] text-slate-400 uppercase font-bold block">Published Notes</span>
                             <span id="statNotes" class="text-xl font-black text-emerald-400">Loading...</span>
                         </div>
@@ -1548,10 +1547,10 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    html += `<div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${escapeHtml(a.category)}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4><p class="text-[11px] text-slate-300">${escapeHtml(a.content)}</p></div>`;
+                    html += `<div class="bg-slate-950/85 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${escapeHtml(a.category)}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4><p class="text-[11px] text-slate-200">${escapeHtml(a.content)}</p></div>`;
                 });
                 let el = document.getElementById(containerId);
-                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No announcements yet.</p>';
+                if(el) el.innerHTML = html || '<p class="text-slate-400 text-xs">No announcements yet.</p>';
             });
         }
 
