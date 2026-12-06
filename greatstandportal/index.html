@@ -21,8 +21,8 @@
                 ☰
             </button>
             <div>
-                <span class="font-black text-xs tracking-wider text-white block">GREAT STAND</span>
-                <span class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult</span>
+                <span id="brandTitleText" class="font-black text-xs tracking-wider text-white block">GREAT STAND</span>
+                <span id="brandSubText" class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult</span>
             </div>
         </div>
         <div id="headerAuthArea"></div>
@@ -122,7 +122,7 @@
 
     </main>
 
-    <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-[10px] text-slate-500">
+    <footer id="portalFooter" class="bg-slate-900 border-t border-slate-800 text-center py-4 text-[10px] text-slate-500">
         &copy; 2026 Great Stand Educational Consult. All rights reserved.
     </footer>
 
@@ -150,9 +150,20 @@
         let activeTimer = null;
         let currentUserRole = 'student';
         let loggedInUserData = {};
+        let editingNoteId = null;
+        let adminNotesCache = {};
+        let adminPaymentsCache = [];
 
         function normalizeSubject(str) {
             return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function toggleDrawer() { document.getElementById('navDrawer').classList.toggle('hidden'); }
@@ -181,69 +192,41 @@
             let lowerRole = String(role || '').toLowerCase();
 
             if (lowerRole === 'super_admin') {
-                roleTitle.innerText = "👑 35 Master Control Functions";
+                roleTitle.innerText = "👑 Master Control Menu";
                 linksContainer.innerHTML = `
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">1-6. Core Overview & User Control</div>
-                    <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard</a>
-                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. User Management (Suspend/Delete)</a>
-                    <a href="#" onclick="loadModule('permissions')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Roles & Permissions</a>
-                    <a href="#" onclick="loadModule('students')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Student Management</a>
-                    <a href="#" onclick="loadModule('admins')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Admin Management</a>
-                    <a href="#" onclick="loadModule('tutors')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. Tutor Management</a>
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Core & Users</div>
+                    <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard & Stats</a>
+                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. Users & Roles (All / Students / Tutors)</a>
+                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Announcements & Admissions</a>
 
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">7-12. Academics, Content & Questions</div>
-                    <a href="#" onclick="loadModule('programmes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">7. Programme Management</a>
-                    <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. Subject Management & Assign</a>
-                    <a href="#" onclick="loadModule('topics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. Topic Management</a>
-                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Rich Notes Management & PDF</a>
-                    <a href="#" onclick="loadModule('resources')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Resource Management</a>
-                    <a href="#" onclick="loadModule('questionBank')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Question Bank Management</a>
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Academics, Notes & CBT</div>
+                    <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Subject Assignment</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Rich Notes & PDFs (Create & Edit)</a>
+                    <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. CBT Exam Creator</a>
+                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">7. CBT Results & Corrections</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. Live Class Timetable & Links</a>
 
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">13-18. CBT, Assignments & Classes</div>
-                    <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. CBT Exam Creator & Mgmt</a>
-                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">14. CBT Results & Corrections</a>
-                    <a href="#" onclick="loadModule('assignments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">15. Assignment Management</a>
-                    <a href="#" onclick="loadModule('results')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">16. Results Management</a>
-                    <a href="#" onclick="loadModule('progress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">17. Student Progress</a>
-                    <a href="#" onclick="loadModule('classes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">18. Class Management</a>
-
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">19-25. Comm, Admissions & Platform</div>
-                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">19. Timetable Management</a>
-                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">20. Announcement Management</a>
-                    <a href="#" onclick="loadModule('notifications')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">21. Notification Management</a>
-                    <a href="#" onclick="loadModule('admission')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">22. Admission Management</a>
-                    <a href="#" onclick="loadModule('website')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">23. Website Management</a>
-                    <a href="#" onclick="loadModule('files')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">24. File Management</a>
-                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">25. Reports & Analytics</a>
-
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">26-35. Finance, Security & Control</div>
-                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">26. Payment Management</a>
-                    <a href="#" onclick="loadModule('security')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">27. Security Management</a>
-                    <a href="#" onclick="loadModule('auditLogs')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">28. Activity / Audit Logs</a>
-                    <a href="#" onclick="loadModule('support')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">29. Support Management</a>
-                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">30. System Settings</a>
-                    <a href="#" onclick="loadModule('backup')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">31. Backup & Data Management</a>
-                    <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">32. Super Admin Profile</a>
-                    <a href="#" onclick="loadModule('monitoring')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">33. System Monitoring</a>
-                    <a href="#" onclick="loadModule('contentApproval')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">34. Content Approval</a>
-                    <a href="#" onclick="loadModule('platformControl')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">35. Platform Control</a>
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Finance & Portal</div>
+                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. Payments & Receipts</a>
+                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Revenue & Analytics</a>
+                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Portal Settings</a>
+                    <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Admin Profile</a>
                 `;
             } else if (lowerRole === 'tutor') {
                 roleTitle.innerText = "🎓 Tutor Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Tutor Dashboard</a>
-                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Publish Rich Notes & PDFs</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes & PDFs (Create & Edit)</a>
                     <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🧪 CBT Exam Creator</a>
                     <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🏆 CBT Results & Corrections</a>
-                    <a href="#" onclick="loadModule('assignments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📝 Assignment Management</a>
-                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Timetable Management</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Live Class Timetable & Links</a>
                 `;
             } else if (lowerRole === 'bursar') {
                 roleTitle.innerText = "💳 Bursary Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Bursary Dashboard</a>
-                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">💳 Payment Management & Receipts</a>
-                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Reports & Revenue Analytics</a>
+                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">💳 Payments & Receipts</a>
+                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Revenue & Analytics</a>
                     <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">👤 Bursar Profile</a>
                 `;
             } else {
@@ -254,6 +237,7 @@
                     <a href="#" onclick="loadStudentModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📖 My Rich Notes & PDFs</a>
                     <a href="#" onclick="loadStudentModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🧪 CBT / Tests</a>
                     <a href="#" onclick="loadStudentModule('results')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏆 My Results & Corrections</a>
+                    <a href="#" onclick="loadStudentModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📅 Class Timetable</a>
                     <a href="#" onclick="loadStudentModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">💳 My Payments</a>
                 `;
             }
@@ -316,7 +300,7 @@
                     html = `<p class="text-xs text-amber-400 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20">No subjects assigned yet. Contact Super Admin.</p>`;
                 } else {
                     assigned.forEach(sub => {
-                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${sub}</span><span class="text-[10px] text-slate-400">Authorized curriculum</span></div><span class="text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">Enrolled</span></div>`;
+                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(sub)}</span><span class="text-[10px] text-slate-400">Authorized curriculum</span></div><span class="text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">Enrolled</span></div>`;
                     });
                 }
                 contentEl.innerHTML = `<div class="space-y-2">${html}</div>`;
@@ -340,14 +324,14 @@
                                 <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
                                     <div class="flex justify-between items-center gap-2">
                                         <div class="min-w-0">
-                                            <span class="font-bold text-white text-xs block truncate">${n.title}</span>
-                                            <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${n.subject}${n.resourceUrl ? ' • PDF Included' : ''}</span>
+                                            <span class="font-bold text-white text-xs block truncate">${escapeHtml(n.title)}</span>
+                                            <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${escapeHtml(n.subject)}${n.resourceUrl ? ' • PDF Included' : ''}</span>
                                         </div>
                                         <button id="note_btn_${safeId}" onclick="toggleNoteReader('${safeId}')" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">View Note 📖</button>
                                     </div>
                                     <div id="note_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5">
                                         <div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${formattedBody}</div>
-                                        ${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${n.fileName || 'document.pdf'}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
+                                        ${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${escapeHtml(n.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
                                     </div>
                                 </div>
                             `;
@@ -356,7 +340,7 @@
                     document.getElementById('studentNotesList').innerHTML = html || '<p class="text-slate-500 text-xs">No notes available for your assigned subjects.</p>';
                 }).catch(err => {
                     console.error("Error loading notes:", err);
-                    document.getElementById('studentNotesList').innerHTML = `<p class="text-red-400 text-xs">Unable to load notes: ${err.message}</p>`;
+                    document.getElementById('studentNotesList').innerHTML = `<p class="text-red-400 text-xs">Unable to load notes: ${escapeHtml(err.message)}</p>`;
                 });
             }
             else if (key === 'cbts') {
@@ -366,7 +350,8 @@
                     let html = '';
                     snap.forEach(doc => {
                         let c = doc.data();
-                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${c.title}</span><span class="text-[10px] text-amber-400">⏱️ ${c.duration} Mins | 📝 ${c.questions ? c.questions.length : 0} Questions</span></div><button onclick="startLiveExam('${doc.id}')" class="bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">Start Exam 🚀</button></div>`;
+                        let subLabel = c.subject ? ` • ${escapeHtml(c.subject)}` : '';
+                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">⏱️ ${c.duration} Mins | 📝 ${c.questions ? c.questions.length : 0} Questions${subLabel}</span></div><button onclick="startLiveExam('${doc.id}')" class="shrink-0 bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">Start Exam 🚀</button></div>`;
                     });
                     document.getElementById('studentAvailableCbts').innerHTML = html || '<p class="text-slate-500 text-xs">No active exams right now.</p>';
                 });
@@ -393,6 +378,21 @@
                     document.getElementById('studentResultsList').innerHTML = html || '<p class="text-slate-500 text-xs">No exam results recorded yet.</p>';
                 });
             }
+            else if (key === 'timetable') {
+                titleEl.innerText = "📅 Live Class Timetable";
+                contentEl.innerHTML = `<div id="studentTimetableList" class="space-y-2.5 text-xs">Loading class schedule...</div>`;
+                db.collection('timetable').orderBy('createdAt', 'desc').get().then(snap => {
+                    let html = '';
+                    snap.forEach(doc => {
+                        let t = doc.data();
+                        let safeLink = t.link && /^https?:\/\//i.test(t.link) ? `<a href="${escapeHtml(t.link)}" target="_blank" class="text-[10px] text-amber-400 underline block mt-1">🔗 Join Class Session</a>` : '';
+                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="font-bold text-white block">${escapeHtml(t.subject || 'Class Session')}</span><span class="text-[10px] text-slate-300 block">${escapeHtml(t.schedule || '')}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span>${safeLink}</div>`;
+                    });
+                    document.getElementById('studentTimetableList').innerHTML = html || '<p class="text-slate-500 text-xs">No class timetable posted yet.</p>';
+                }).catch(() => {
+                    document.getElementById('studentTimetableList').innerHTML = '<p class="text-slate-500 text-xs">No class timetable posted yet.</p>';
+                });
+            }
             else if (key === 'payments') {
                 titleEl.innerText = "💳 My Payment Receipts";
                 contentEl.innerHTML = `<div id="myPaymentsList" class="space-y-2 text-xs">Loading receipts...</div>`;
@@ -400,7 +400,7 @@
                     let html = '';
                     snap.forEach(doc => {
                         let p = doc.data();
-                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${p.purpose}</span><span class="text-[10px] text-slate-400">${p.term || 'General'}</span></div><span class="text-emerald-400 font-bold">₦${Number(p.amount).toLocaleString()}</span></div>`;
+                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(p.purpose)}</span><span class="text-[10px] text-slate-400">${escapeHtml(p.term || 'General')}</span></div><span class="text-emerald-400 font-bold">₦${Number(p.amount).toLocaleString()}</span></div>`;
                     });
                     document.getElementById('myPaymentsList').innerHTML = html || '<p class="text-slate-500 text-xs">No receipts found.</p>';
                 });
@@ -430,9 +430,9 @@
                         let isCorrect = studentAns.toUpperCase() === q.correct.toUpperCase();
                         html += `
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 space-y-1">
-                                <p class="font-bold text-white text-[11px]">Q${idx+1}: ${q.q}</p>
-                                <p class="text-[10px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${studentAns}</span></p>
-                                <p class="text-[10px] text-amber-400 font-bold">Correct Answer: ${q.correct}</p>
+                                <p class="font-bold text-white text-[11px]">Q${idx+1}: ${escapeHtml(q.q)}</p>
+                                <p class="text-[10px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(studentAns)}</span></p>
+                                <p class="text-[10px] text-amber-400 font-bold">Correct Answer: ${escapeHtml(q.correct)}</p>
                             </div>
                         `;
                     });
@@ -444,32 +444,44 @@
         // ================= SUPER ADMIN / TUTOR MODULES ROUTER =================
         function loadModule(key) {
             toggleDrawer();
+            if (key !== 'notes') { editingNoteId = null; }
             let titleEl = document.getElementById('moduleTitle');
             let contentEl = document.getElementById('moduleContentArea');
 
             const titles = {
-                dashboard: "1. Dashboard Overview", userManagement: "2. User Management (Suspend/Delete)", permissions: "3. Roles & Permissions",
-                students: "4. Student Management", admins: "5. Admin Management", tutors: "6. Tutor Management",
-                programmes: "7. Programme Management (JAMB/WAEC)", subjects: "8. Subject Management & Assignment", topics: "9. Topic Management",
-                notes: "10. Rich Notes & PDF Upload Management", resources: "11. Resource Management", questionBank: "12. Question Bank Management",
-                cbts: "13. CBT Exam Creator & Timer Management", cbtResults: "14. CBT Student Results & Corrections", assignments: "15. Assignment Management",
-                results: "16. Results Management", progress: "17. Student Progress Tracker", classes: "18. Class Management",
-                timetable: "19. Timetable Management", announcements: "20. Announcement Management", notifications: "21. Notification Management",
-                admission: "22. Admission Management", website: "23. Website Management", files: "24. File Management",
-                analytics: "25. Reports & Analytics", payments: "26. Payment Management", security: "27. Security Management",
-                auditLogs: "28. Activity / Audit Logs", support: "29. Support Management", settings: "30. System Settings",
-                backup: "31. Backup & Data Management", profile: "32. Super Admin Profile", monitoring: "33. System Monitoring",
-                contentApproval: "34. Content Approval", platformControl: "35. Platform Control"
+                dashboard: "1. Dashboard & Stats",
+                userManagement: "2. Users & Roles Management",
+                announcements: "3. Announcements & Admissions",
+                subjects: "4. Subject Assignment",
+                notes: "5. Rich Notes & PDFs (Create & Edit)",
+                cbts: "6. CBT Exam Creator",
+                cbtResults: "7. CBT Results & Corrections",
+                timetable: "8. Live Class Timetable & Links",
+                payments: "9. Payments & Receipts",
+                analytics: "10. Revenue & Analytics",
+                settings: "11. Portal Settings",
+                profile: "12. Admin Profile"
             };
 
             titleEl.innerText = titles[key] || "⚙️ Management Module";
 
             if (key === 'dashboard') {
-                contentEl.innerHTML = `<div class="grid grid-cols-2 gap-3 mb-4"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center"><span class="text-[10px] text-slate-400 uppercase font-bold block">Total Users</span><span id="statUsers" class="text-xl font-black text-amber-400">Loading...</span></div><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center"><span class="text-[10px] text-slate-400 uppercase font-bold block">System Status</span><span class="text-xs font-black text-emerald-400 mt-1 block">Secure & Active</span></div></div>`;
-                db.collection('users').get().then(snap => { document.getElementById('statUsers').innerText = snap.size; });
+                contentEl.innerHTML = `
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Total Users</span>
+                            <span id="statUsers" class="text-xl font-black text-amber-400">Loading...</span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Published Notes</span>
+                            <span id="statNotes" class="text-xl font-black text-emerald-400">Loading...</span>
+                        </div>
+                    </div>
+                `;
+                db.collection('users').get().then(snap => { let el = document.getElementById('statUsers'); if(el) el.innerText = snap.size; });
+                db.collection('notes').get().then(snap => { let el = document.getElementById('statNotes'); if(el) el.innerText = snap.size; });
             }
-            else if (key === 'userManagement' || key === 'students' || key === 'admins' || key === 'tutors') {
-                let targetRoleFilter = key === 'students' ? 'student' : (key === 'admins' ? 'super_admin' : (key === 'tutors' ? 'tutor' : 'all'));
+            else if (key === 'userManagement') {
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">➕ Create New User Account</p>
@@ -485,17 +497,20 @@
                         <button onclick="createNewAccountCustom()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Create Account 🚀</button>
                     </div>
                     <div class="space-y-2">
-                        <p class="text-xs font-bold text-slate-300">Registered Accounts (Suspend / Activate / Delete):</p>
+                        <div class="flex justify-between items-center gap-2">
+                            <p class="text-xs font-bold text-slate-300">Registered Accounts:</p>
+                            <select id="userRoleFilter" onchange="fetchMasterUserList(this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-amber-400 font-bold">
+                                <option value="all">All Roles</option>
+                                <option value="student">Students</option>
+                                <option value="tutor">Tutors</option>
+                                <option value="super_admin">Admins</option>
+                                <option value="bursar">Bursars</option>
+                            </select>
+                        </div>
                         <div id="masterUserList" class="space-y-2 max-h-60 overflow-y-auto text-xs">Loading users...</div>
                     </div>
                 `;
-                fetchMasterUserList(targetRoleFilter);
-            }
-            else if (key === 'permissions') {
-                contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="font-bold text-white block">👑 Super Admin</span><span class="text-[10px] text-slate-400">Full access across all 35 modules, ability to suspend and delete accounts.</span></div><div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="font-bold text-white block">🎓 Tutor</span><span class="text-[10px] text-slate-400">Access to publish rich notes, create CBT tests, manage assignments and check results.</span></div></div>`;
-            }
-            else if (key === 'programmes') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Active Academic Programmes:</p><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="font-bold text-amber-400 block">🏛️ WAEC Senior Secondary School</span><span class="text-[10px] text-slate-400">Full science, arts, commercial & general curriculum.</span></div><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="font-bold text-amber-400 block">📚 JAMB UTME Preparatory</span><span class="text-[10px] text-slate-400">CBT practice and core test series.</span></div></div>`;
+                fetchMasterUserList('all');
             }
             else if (key === 'subjects') {
                 contentEl.innerHTML = `
@@ -539,20 +554,20 @@
                 `;
                 db.collection('users').where('role', '==', 'student').get().then(snap => {
                     let opts = '<option value="">-- Choose Student --</option>';
-                    snap.forEach(d => { let u = d.data(); opts += `<option value="${d.id}">${u.name || 'Student'} (${u.email})</option>`; });
+                    snap.forEach(d => { let u = d.data(); opts += `<option value="${d.id}">${escapeHtml(u.name || 'Student')} (${escapeHtml(u.email)})</option>`; });
                     document.getElementById('targetStudentSelect').innerHTML = opts;
                 });
             }
-            else if (key === 'topics') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><input type="text" id="topicName" placeholder="Topic Title (e.g. Differentiation)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><input type="text" id="topicSubject" placeholder="Subject" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><button onclick="alert('Topic created successfully!')" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Create Topic</button></div>`;
-            }
-            // Module 10: Notes Management & PDF (With Visual WYSIWYG ContentEditable Box)
+            // Rich Notes Management & PDF (Create + Edit in Place + Delete)
             else if (key === 'notes') {
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
-                        <p class="text-amber-400 font-bold">📚 Publish Rich Note & PDF</p>
+                        <div class="flex justify-between items-center">
+                            <p id="noteFormHeading" class="text-amber-400 font-bold">📚 Publish Rich Note & PDF</p>
+                            <button id="cancelNoteEditBtn" type="button" onclick="cancelNoteEdit()" class="hidden text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded-lg border border-slate-700">Cancel Edit</button>
+                        </div>
                         <input type="text" id="noteTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <input type="text" id="noteSubject" placeholder="Subject (e.g. Mathematics, Physics)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="noteSubject" placeholder="Subject (e.g. English Language, Mathematics)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         
                         <!-- Formatting Toolbar -->
                         <div>
@@ -568,33 +583,27 @@
                         </div>
 
                         <!-- Visual WYSIWYG ContentEditable Box -->
-                        <div id="noteBody" contenteditable="true" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white h-44 overflow-y-auto leading-relaxed text-xs focus:outline-none focus:border-amber-400" style="outline: none;" placeholder="Type or paste note content here..."></div>
+                        <div id="noteBody" contenteditable="true" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white h-44 overflow-y-auto leading-relaxed text-xs focus:outline-none focus:border-amber-400" style="outline: none;"></div>
                         
                         <input type="file" id="notePdfFile" accept=".pdf" class="w-full text-xs text-slate-400">
-                        <button onclick="publishRichNote()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Note 📖</button>
+                        <button id="saveNoteBtn" type="button" onclick="publishRichNote()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Note 📖</button>
                     </div>
-                    <div id="adminNotesList" class="space-y-2 max-h-40 overflow-y-auto text-xs">Loading notes...</div>
+                    <div id="adminNotesList" class="space-y-2 max-h-52 overflow-y-auto text-xs">Loading notes...</div>
                 `;
                 fetchAdminNotes();
-            }
-            else if (key === 'resources') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Manage educational PDFs, past questions, and guides uploaded to the system.</p><div id="adminNotesList2" class="space-y-2">Loading resources...</div></div>`;
-                fetchAdminNotes();
-            }
-            else if (key === 'questionBank') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Centralized question repository across all subjects and CBT tests.</p><button onclick="loadModule('cbts')" class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Go to CBT Exam Creator</button></div>`;
             }
             else if (key === 'cbts') {
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">🚀 Create CBT Live Exam</p>
                         <input type="text" id="cbtTitle" placeholder="Exam Title (e.g. Physics Mock)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="cbtSubject" placeholder="Subject Tag (e.g. Physics, English Language)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="number" id="cbtDuration" placeholder="Duration in Minutes (e.g. 30)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <textarea id="bulkQuestionsText" placeholder="Paste questions here:&#10;1. What is the SI unit of force?&#10;A) Joule&#10;B) Newton&#10;C) Watt&#10;D) Pascal&#10;Answer: B" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white h-36 font-mono"></textarea>
                         
                         <div class="flex gap-2">
-                            <button onclick="previewParsedCBT()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold py-2.5 rounded-xl border border-slate-700">🔍 Parse Questions</button>
-                            <button onclick="parseAndSaveBulkCBT()" class="w-1/2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl">Publish Live Exam 🚀</button>
+                            <button type="button" onclick="previewParsedCBT()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold py-2.5 rounded-xl border border-slate-700">🔍 Parse Questions</button>
+                            <button type="button" onclick="parseAndSaveBulkCBT()" class="w-1/2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl">Publish Live Exam 🚀</button>
                         </div>
                         <div id="cbtParsePreview" class="text-[11px] text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800 hidden space-y-2"></div>
                     </div>
@@ -608,25 +617,24 @@
                     let html = '';
                     snap.forEach(doc => {
                         let r = doc.data();
-                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${r.studentEmail}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div><div class="flex items-center gap-2"><span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span><button onclick="db.collection('cbtResults').doc('${doc.id}').delete(); loadModule('cbtResults');" class="text-red-400 text-[10px]">Delete</button></div></div>`;
+                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(r.studentEmail)}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div><div class="flex items-center gap-2"><span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span><button onclick="db.collection('cbtResults').doc('${doc.id}').delete().then(() => loadModule('cbtResults'));" class="text-red-400 text-[10px]">Delete</button></div></div>`;
                     });
                     document.getElementById('adminCbtResultsList').innerHTML = html || '<p class="text-slate-500 text-xs">No CBT results submitted yet.</p>';
                 });
             }
-            else if (key === 'assignments') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><input type="text" placeholder="Assignment Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><button onclick="alert('Assignment published successfully!')" class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Publish Assignment</button></div>`;
-            }
-            else if (key === 'results') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Access student termly records.</p><button onclick="loadModule('cbtResults')" class="w-full bg-slate-800 text-amber-400 font-bold py-2 rounded-xl">View CBT Score Records</button></div>`;
-            }
-            else if (key === 'progress') {
-                contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="font-bold text-white block">Platform Learning Analytics</span><span class="text-[10px] text-slate-400">Average student score: 74%</span></div></div>`;
-            }
-            else if (key === 'classes') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><input type="text" placeholder="Class Name (e.g. SS3 Science)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><button onclick="alert('Class created successfully!')" class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Create Class</button></div>`;
-            }
             else if (key === 'timetable') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Manage weekly class schedules, meeting links, and session timings.</p></div>`;
+                contentEl.innerHTML = `
+                    <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
+                        <p class="text-amber-400 font-bold">📅 Add Live Class / Session Schedule</p>
+                        <input type="text" id="ttSubject" placeholder="Subject / Topic (e.g. English Language - Concord)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="ttSchedule" placeholder="Day & Time (e.g. Mon & Wed • 9:00 PM)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="ttTutor" placeholder="Tutor Name (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="url" id="ttLink" placeholder="Class / Audio / Meeting Link (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <button type="button" onclick="saveTimetableEntry()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Schedule 📅</button>
+                    </div>
+                    <div id="adminTimetableList" class="space-y-2 max-h-48 overflow-y-auto text-xs">Loading schedule...</div>
+                `;
+                fetchAdminTimetable();
             }
             else if (key === 'announcements') {
                 contentEl.innerHTML = `
@@ -641,23 +649,12 @@
                 `;
                 fetchAdminAnnouncements();
             }
-            else if (key === 'notifications') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Automated system notifications and broadcast logs.</p></div>`;
-            }
-            else if (key === 'admission') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Manage admission requirements and screening updates.</p></div>`;
-            }
-            else if (key === 'website') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Public portal branding settings.</p></div>`;
-            }
-            else if (key === 'files') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Track and manage uploaded documents and assets.</p></div>`;
-            }
             else if (key === 'analytics') {
                 contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center"><span class="text-[10px] text-slate-400 block font-bold">Total Platform Revenue</span><span id="analyticsRev" class="text-lg font-black text-emerald-400">Calculating...</span></div></div>`;
                 db.collection('payments').get().then(snap => {
                     let total = 0; snap.forEach(d => total += Number(d.data().amount || 0));
-                    document.getElementById('analyticsRev').innerText = `₦${total.toLocaleString()}`;
+                    let el = document.getElementById('analyticsRev');
+                    if(el) el.innerText = `₦${total.toLocaleString()}`;
                 });
             }
             else if (key === 'payments') {
@@ -666,41 +663,36 @@
                         <p class="text-amber-400 font-bold">💳 Record Student Payment</p>
                         <input type="email" id="payStudentEmail" placeholder="Student Email" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="number" id="payAmount" placeholder="Amount (e.g. 45000)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <input type="text" id="payPurpose" placeholder="Purpose (e.g. Tuition Fee)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <input type="text" id="payTerm" placeholder="Term / Session" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="payPurpose" placeholder="Purpose (e.g. Tutorial Fee)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="payTerm" placeholder="Term / Cohort" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <button onclick="recordPayment()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save & Generate Receipt 🧾</button>
                     </div>
-                    <div id="adminPaymentsList" class="space-y-2 max-h-40 overflow-y-auto text-xs">Loading payments...</div>
+                    <div class="space-y-2 text-xs">
+                        <input type="text" id="paySearchInput" oninput="renderFilteredPayments()" placeholder="Search receipts by email or purpose..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <div id="adminPaymentsList" class="space-y-2 max-h-44 overflow-y-auto text-xs">Loading payments...</div>
+                    </div>
                 `;
                 fetchAdminPayments();
             }
-            else if (key === 'security') {
-                contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="font-bold text-white block">🛡️ Security Firewalls Active</span><span class="text-[10px] text-slate-400">Authentication token verification enforced.</span></div></div>`;
-            }
-            else if (key === 'auditLogs') {
-                contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="font-bold text-white block">📋 System Audit Log</span><span class="text-[10px] text-slate-400">All administrative actions are monitored.</span></div></div>`;
-            }
-            else if (key === 'support') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">No pending support requests.</p></div>`;
-            }
             else if (key === 'settings') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><input type="text" value="Great Stand Educational Consult" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><button onclick="alert('Settings saved!')" class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Save Settings</button></div>`;
-            }
-            else if (key === 'backup') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">Database backup synchronization is active via Firebase cloud infrastructure.</p></div>`;
+                contentEl.innerHTML = `
+                    <div class="space-y-3 text-xs">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Portal Name</label>
+                        <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <button type="button" onclick="savePortalSettings()" class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Save Settings</button>
+                    </div>
+                `;
             }
             else if (key === 'profile') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><label class="block font-bold text-slate-400 uppercase text-[10px]">Account Email</label><input type="email" disabled value="${auth.currentUser ? auth.currentUser.email : ''}" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-amber-400 font-bold"></div>`;
+                contentEl.innerHTML = `<div class="space-y-3 text-xs"><label class="block font-bold text-slate-400 uppercase text-[10px]">Account Email</label><input type="email" disabled value="${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-amber-400 font-bold"></div>`;
             }
-            else if (key === 'monitoring') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><div class="grid grid-cols-2 gap-3"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="text-[10px] text-slate-400 block font-bold">CPU Load</span><span class="text-base font-black text-emerald-400">12.8%</span></div><div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="text-[10px] text-slate-400 block font-bold">Memory</span><span class="text-base font-black text-amber-400">294 MB</span></div></div></div>`;
-            }
-            else if (key === 'contentApproval') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><p class="text-slate-400">All published notes and exams are approved.</p></div>`;
-            }
-            else if (key === 'platformControl') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><div class="bg-red-500/10 border border-red-500/20 p-3 rounded-xl"><p class="font-bold text-red-400 mb-1">⚠️ Platform Control</p><p class="text-[11px] text-slate-300">Administrative authority over portal operations.</p></div></div>`;
-            }
+        }
+
+        function savePortalSettings() {
+            let val = document.getElementById('settingBrandName').value.trim();
+            if(!val) return;
+            document.getElementById('brandTitleText').innerText = val;
+            alert('Portal display name updated for this session.');
         }
 
         // ================= RICH NOTE FORMATTING HELPER (VISUAL WYSIWYG INSERTION) =================
@@ -764,7 +756,7 @@
 
         function fetchMasterUserList(roleFilter) {
             let query = db.collection('users');
-            if(roleFilter !== 'all') { query = query.where('role', '==', roleFilter); }
+            if(roleFilter && roleFilter !== 'all') { query = query.where('role', '==', roleFilter); }
             query.get().then(snap => {
                 let html = '';
                 snap.forEach(doc => {
@@ -772,20 +764,21 @@
                     let uid = doc.id;
                     let isSuspended = u.status === 'suspended';
                     html += `
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
                             <div>
-                                <span class="font-bold text-white block">${u.name || 'User'} (${u.role})</span>
-                                <span class="text-[10px] text-slate-400">${u.email}</span>
-                                <span class="text-[9px] block font-bold ${isSuspended ? 'text-red-400' : 'text-emerald-400'}">Status: ${u.status || 'active'}</span>
+                                <span class="font-bold text-white block">${escapeHtml(u.name || 'User')} (${escapeHtml(u.role)})</span>
+                                <span class="text-[10px] text-slate-400">${escapeHtml(u.email)}</span>
+                                <span class="text-[9px] block font-bold ${isSuspended ? 'text-red-400' : 'text-emerald-400'}">Status: ${escapeHtml(u.status || 'active')}</span>
                             </div>
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 shrink-0">
                                 <button onclick="toggleSuspendUser('${uid}', '${u.status || 'active'}')" class="text-[10px] px-2 py-1 rounded border ${isSuspended ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20'}">${isSuspended ? 'Activate' : 'Suspend'}</button>
                                 <button onclick="deleteAccountPermanent('${uid}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">Delete</button>
                             </div>
                         </div>
                     `;
                 });
-                document.getElementById('masterUserList').innerHTML = html || '<p class="text-slate-500 text-xs">No accounts found.</p>';
+                let el = document.getElementById('masterUserList');
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No accounts found.</p>';
             });
         }
 
@@ -815,58 +808,174 @@
                 .catch(err => alert('Error: ' + err.message));
         }
 
-        // ================= NOTES & FINANCE =================
+        // ================= NOTES, TIMETABLE & FINANCE =================
+        function startEditNote(noteId) {
+            let n = adminNotesCache[noteId];
+            if(!n) return;
+            editingNoteId = noteId;
+            document.getElementById('noteFormHeading').innerText = `✏️ Editing Note: ${n.title}`;
+            document.getElementById('noteTitle').value = n.title || '';
+            document.getElementById('noteSubject').value = n.subject || '';
+            document.getElementById('noteBody').innerHTML = n.body || '';
+            document.getElementById('saveNoteBtn').innerText = 'Update Note 💾';
+            document.getElementById('cancelNoteEditBtn').classList.remove('hidden');
+            document.getElementById('noteTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelNoteEdit() {
+            editingNoteId = null;
+            let heading = document.getElementById('noteFormHeading');
+            let btn = document.getElementById('saveNoteBtn');
+            let cancelBtn = document.getElementById('cancelNoteEditBtn');
+            let titleEl = document.getElementById('noteTitle');
+            let subEl = document.getElementById('noteSubject');
+            let bodyEl = document.getElementById('noteBody');
+            let fileEl = document.getElementById('notePdfFile');
+            if(heading) heading.innerText = '📚 Publish Rich Note & PDF';
+            if(titleEl) titleEl.value = '';
+            if(subEl) subEl.value = '';
+            if(bodyEl) bodyEl.innerHTML = '';
+            if(fileEl) fileEl.value = '';
+            if(btn) btn.innerText = 'Publish Note 📖';
+            if(cancelBtn) cancelBtn.classList.add('hidden');
+        }
+
         function publishRichNote() {
-            let title = document.getElementById('noteTitle').value;
-            let subject = document.getElementById('noteSubject').value;
+            let title = document.getElementById('noteTitle').value.trim();
+            let subject = document.getElementById('noteSubject').value.trim();
             let body = document.getElementById('noteBody').innerHTML;
             let fileInput = document.getElementById('notePdfFile');
-            if(!title || !subject || !body.trim()) { alert('Fill all fields.'); return; }
+            let plainText = (document.getElementById('noteBody').innerText || '').trim();
+            if(!title || !subject || (!plainText && !body.includes('<img') && !body.includes('<table') && !body.includes('<iframe'))) {
+                alert('Fill title, subject, and note content.');
+                return;
+            }
 
             if(fileInput && fileInput.files && fileInput.files[0]) {
                 let reader = new FileReader();
                 reader.onload = function(e) { saveNoteToFirestore(title, subject, body, e.target.result, fileInput.files[0].name); };
                 reader.readAsDataURL(fileInput.files[0]);
-            } else { saveNoteToFirestore(title, subject, body, '', ''); }
+            } else {
+                let existing = editingNoteId ? adminNotesCache[editingNoteId] : null;
+                saveNoteToFirestore(
+                    title,
+                    subject,
+                    body,
+                    existing ? (existing.resourceUrl || '') : '',
+                    existing ? (existing.fileName || '') : ''
+                );
+            }
         }
 
         function saveNoteToFirestore(title, subject, body, resourceUrl, fileName) {
-            db.collection('notes').add({ title, subject, body, resourceUrl, fileName, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert('Note published!'); loadModule('notes'); });
+            if(editingNoteId) {
+                db.collection('notes').doc(editingNoteId).update({
+                    title,
+                    subject,
+                    body,
+                    resourceUrl,
+                    fileName,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    editingNoteId = null;
+                    alert('Note updated!');
+                    loadModule('notes');
+                });
+            } else {
+                db.collection('notes').add({
+                    title,
+                    subject,
+                    body,
+                    resourceUrl,
+                    fileName,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    alert('Note published!');
+                    loadModule('notes');
+                });
+            }
         }
 
         function fetchAdminNotes() {
+            adminNotesCache = {};
             db.collection('notes').orderBy('createdAt', 'desc').get().then(snap => {
                 let html = '';
                 snap.forEach(doc => {
                     let n = doc.data();
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${n.title}</span><span class="text-[10px] text-amber-400">${n.subject}</span></div><button onclick="db.collection('notes').doc('${doc.id}').delete(); loadModule('notes');" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    adminNotesCache[doc.id] = n;
+                    html += `
+                        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
+                            <div class="min-w-0">
+                                <span class="font-bold text-white block truncate">${escapeHtml(n.title)}</span>
+                                <span class="text-[10px] text-amber-400">${escapeHtml(n.subject)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="startEditNote('${doc.id}')" class="text-amber-400 text-[10px] bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">Edit</button>
+                                <button onclick="db.collection('notes').doc('${doc.id}').delete().then(() => loadModule('notes'));" class="text-red-400 text-[10px]">Delete</button>
+                            </div>
+                        </div>
+                    `;
                 });
                 let el1 = document.getElementById('adminNotesList');
-                let el2 = document.getElementById('adminNotesList2');
                 if(el1) el1.innerHTML = html || '<p class="text-slate-500 text-xs">No notes.</p>';
-                if(el2) el2.innerHTML = html || '<p class="text-slate-500 text-xs">No resources.</p>';
+            });
+        }
+
+        function saveTimetableEntry() {
+            let subject = document.getElementById('ttSubject').value.trim();
+            let schedule = document.getElementById('ttSchedule').value.trim();
+            let tutor = document.getElementById('ttTutor').value.trim();
+            let link = document.getElementById('ttLink').value.trim();
+            if(!subject || !schedule) { alert('Enter subject and day/time.'); return; }
+            db.collection('timetable').add({ subject, schedule, tutor, link, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+                .then(() => { alert('Schedule saved!'); loadModule('timetable'); });
+        }
+
+        function fetchAdminTimetable() {
+            db.collection('timetable').orderBy('createdAt', 'desc').get().then(snap => {
+                let html = '';
+                snap.forEach(doc => {
+                    let t = doc.data();
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(t.subject)}</span><span class="text-[10px] text-amber-400">${escapeHtml(t.schedule)}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span></div><button onclick="db.collection('timetable').doc('${doc.id}').delete().then(() => loadModule('timetable'));" class="text-red-400 text-[10px]">Delete</button></div>`;
+                });
+                let el = document.getElementById('adminTimetableList');
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No schedules added yet.</p>';
             });
         }
 
         function recordPayment() {
-            let studentEmail = document.getElementById('payStudentEmail').value;
+            let studentEmail = document.getElementById('payStudentEmail').value.trim();
             let amount = document.getElementById('payAmount').value;
-            let purpose = document.getElementById('payPurpose').value;
-            let term = document.getElementById('payTerm').value;
+            let purpose = document.getElementById('payPurpose').value.trim();
+            let term = document.getElementById('payTerm').value.trim();
             if(!studentEmail || !amount || !purpose) { alert('Fill all fields.'); return; }
             db.collection('payments').add({ studentEmail, amount, purpose, term, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
                 .then(() => { alert('Payment recorded!'); loadModule('payments'); });
         }
 
+        function renderFilteredPayments() {
+            let q = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
+            let filtered = adminPaymentsCache.filter(item => {
+                let p = item.data;
+                if(!q) return true;
+                return String(p.studentEmail || '').toLowerCase().includes(q) ||
+                       String(p.purpose || '').toLowerCase().includes(q) ||
+                       String(p.term || '').toLowerCase().includes(q);
+            });
+            let html = '';
+            filtered.forEach(item => {
+                let p = item.data;
+                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(p.studentEmail)}</span><span class="text-[10px] text-slate-400">${escapeHtml(p.purpose)} (${escapeHtml(p.term || 'General')})</span></div><div class="text-right"><span class="font-bold text-emerald-400 block">₦${Number(p.amount).toLocaleString()}</span><button onclick="db.collection('payments').doc('${item.id}').delete().then(() => loadModule('payments'));" class="text-red-400 text-[9px] underline">Delete</button></div></div>`;
+            });
+            let el = document.getElementById('adminPaymentsList');
+            if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No matching payment records.</p>';
+        }
+
         function fetchAdminPayments() {
+            adminPaymentsCache = [];
             db.collection('payments').orderBy('createdAt', 'desc').get().then(snap => {
-                let html = '';
-                snap.forEach(doc => {
-                    let p = doc.data();
-                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${p.studentEmail}</span><span class="text-[10px] text-slate-400">${p.purpose} (${p.term || 'General'})</span></div><div class="text-right"><span class="font-bold text-emerald-400 block">₦${Number(p.amount).toLocaleString()}</span><button onclick="db.collection('payments').doc('${doc.id}').delete(); loadModule('payments');" class="text-red-400 text-[9px] underline">Delete</button></div></div>`;
-                });
-                document.getElementById('adminPaymentsList').innerHTML = html || '<p class="text-slate-500 text-xs">No payment records.</p>';
+                snap.forEach(doc => { adminPaymentsCache.push({ id: doc.id, data: doc.data() }); });
+                renderFilteredPayments();
             });
         }
 
@@ -884,7 +993,7 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${a.title}</span><span class="text-[10px] text-amber-400">${a.category}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete(); loadModule('announcements');" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400">${escapeHtml(a.category)}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => loadModule('announcements'));" class="text-red-400 text-[10px]">Delete</button></div>`;
                 });
                 document.getElementById('adminAnnList').innerHTML = html || '<p class="text-slate-500 text-xs">No announcements.</p>';
             });
@@ -895,7 +1004,7 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${a.category}</span><h4 class="font-bold text-white text-xs">${a.title}</h4><p class="text-[11px] text-slate-300">${a.content}</p></div>`;
+                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${escapeHtml(a.category)}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4><p class="text-[11px] text-slate-300">${escapeHtml(a.content)}</p></div>`;
                 });
                 let el = document.getElementById(containerId);
                 if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No announcements yet.</p>';
@@ -944,14 +1053,15 @@
 
             let previewHtml = `<span class="text-emerald-400 font-bold block mb-1">✅ Successfully Parsed ${parsed.length} Questions:</span>`;
             parsed.slice(0, 3).forEach((q, idx) => {
-                previewHtml += `<div class="text-[10px] text-slate-300 border-t border-slate-800 pt-1"><b>Q${idx+1}:</b> ${q.q} <br><b>Ans:</b> ${q.correct}</div>`;
+                previewHtml += `<div class="text-[10px] text-slate-300 border-t border-slate-800 pt-1"><b>Q${idx+1}:</b> ${escapeHtml(q.q)} <br><b>Ans:</b> ${escapeHtml(q.correct)}</div>`;
             });
             if(parsed.length > 3) previewHtml += `<span class="text-[10px] text-amber-400 block pt-1">...and ${parsed.length - 3} more questions.</span>`;
             previewEl.innerHTML = previewHtml;
         }
 
         function parseAndSaveBulkCBT() {
-            let title = document.getElementById('cbtTitle').value;
+            let title = document.getElementById('cbtTitle').value.trim();
+            let subject = document.getElementById('cbtSubject')?.value.trim() || '';
             let duration = parseInt(document.getElementById('cbtDuration').value);
             let rawText = document.getElementById('bulkQuestionsText').value;
             if(!title || !duration || !rawText) { alert('Fill all fields including title, duration, and questions.'); return; }
@@ -959,7 +1069,7 @@
             let questions = extractQuestionsFromText(rawText);
             if(questions.length === 0) { alert('Could not parse questions. Ensure correct format.'); return; }
 
-            db.collection('cbts').add({ title, duration, questions, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+            db.collection('cbts').add({ title, subject, duration, questions, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
                 .then(() => { alert(`Successfully published exam with ${questions.length} questions and ${duration} mins timer!`); loadModule('cbts'); });
         }
 
@@ -968,7 +1078,8 @@
                 let html = '';
                 snap.forEach(doc => {
                     let c = doc.data();
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${c.title}</span><span class="text-[10px] text-amber-400">⏱️ ${c.duration} mins | 📝 ${c.questions ? c.questions.length : 0} Qs</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete(); loadModule('cbts');" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    let subBadge = c.subject ? ` • ${escapeHtml(c.subject)}` : '';
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">⏱️ ${c.duration} mins | 📝 ${c.questions ? c.questions.length : 0} Qs${subBadge}</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete().then(() => loadModule('cbts'));" class="text-red-400 text-[10px]">Delete</button></div>`;
                 });
                 let el = document.getElementById('adminCbtList');
                 if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No exams.</p>';
@@ -986,19 +1097,19 @@
                     questions.forEach((q, idx) => {
                         qHtml += `
                             <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-xs font-bold text-white">Q${idx+1}: ${q.q}</p>
+                                <p class="text-xs font-bold text-white">Q${idx+1}: ${escapeHtml(q.q)}</p>
                                 <div class="space-y-1 text-xs">
-                                    <label class="block"><input type="radio" name="q_${idx}" value="A"> A) ${q.a}</label>
-                                    <label class="block"><input type="radio" name="q_${idx}" value="B"> B) ${q.b}</label>
-                                    ${q.c ? `<label class="block"><input type="radio" name="q_${idx}" value="C"> C) ${q.c}</label>` : ''}
-                                    ${q.d ? `<label class="block"><input type="radio" name="q_${idx}" value="D"> D) ${q.d}</label>` : ''}
+                                    <label class="block"><input type="radio" name="q_${idx}" value="A"> A) ${escapeHtml(q.a)}</label>
+                                    <label class="block"><input type="radio" name="q_${idx}" value="B"> B) ${escapeHtml(q.b)}</label>
+                                    ${q.c ? `<label class="block"><input type="radio" name="q_${idx}" value="C"> C) ${escapeHtml(q.c)}</label>` : ''}
+                                    ${q.d ? `<label class="block"><input type="radio" name="q_${idx}" value="D"> D) ${escapeHtml(q.d)}</label>` : ''}
                                 </div>
                             </div>
                         `;
                     });
                     contentEl.innerHTML = `
                         <div class="sticky top-12 bg-slate-900 border border-amber-500/30 p-3 rounded-xl flex justify-between items-center mb-3 text-xs z-40 shadow-lg">
-                            <span class="font-bold text-white">${exam.title}</span>
+                            <span class="font-bold text-white">${escapeHtml(exam.title)}</span>
                             <span class="text-red-400 font-extrabold text-sm">⏱️ Time Left: <span id="timerDisplay">${m}:${s < 10 ? '0' : ''}${s}</span></span>
                         </div>
                         <div class="space-y-3 mb-4">${qHtml}</div>
@@ -1045,9 +1156,9 @@
                     let isCorrect = studentAns.toUpperCase() === q.correct.toUpperCase();
                     correctionHtml += `
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-left space-y-1">
-                            <p class="font-bold text-white text-xs">Q${idx+1}: ${q.q}</p>
-                            <p class="text-[11px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${studentAns}</span></p>
-                            <p class="text-[11px] text-amber-400 font-bold">Correct Answer: ${q.correct}</p>
+                            <p class="font-bold text-white text-xs">Q${idx+1}: ${escapeHtml(q.q)}</p>
+                            <p class="text-[11px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(studentAns)}</span></p>
+                            <p class="text-[11px] text-amber-400 font-bold">Correct Answer: ${escapeHtml(q.correct)}</p>
                         </div>
                     `;
                 });
