@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .view-section { display: block; }
+        .view-section { display: none; }
         .view-section.active { display: block; }
 
         /* Festive Christmas & New Year Theme (Toggleable) */
@@ -39,7 +39,7 @@
     <!-- TOP HEADER -->
     <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
         <div class="flex items-center gap-2.5">
-            <button id="menuBtn" onclick="toggleDrawer()" class="text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
+            <button id="menuBtn" onclick="toggleDrawer()" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
                 ☰
             </button>
             <div>
@@ -72,17 +72,8 @@
         <div class="flex-grow" onclick="toggleDrawer()"></div>
     </div>
 
-    <!-- MAIN CONTAINER (ALL SECTIONS SHOWN AT ONCE, NO SHIFTING) -->
-    <main class="max-w-md mx-auto w-full px-4 py-4 flex-grow space-y-5">
-
-        <!-- ALWAYS-VISIBLE QUICK NAVIGATION BAR -->
-        <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-3.5 shadow-lg space-y-2">
-            <div class="flex justify-between items-center">
-                <span id="visibleMenuTitle" class="text-[10px] font-black text-amber-400 uppercase tracking-wider">👑 Portal Navigation</span>
-                <span id="visibleMenuUser" class="text-[10px] text-slate-300 font-bold">All Sections Visible</span>
-            </div>
-            <div id="visibleQuickLinks" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
-        </div>
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-md mx-auto w-full px-4 py-6 flex-grow flex flex-col justify-center">
 
         <!-- LOGIN VIEW -->
         <div id="loginView" class="view-section active w-full">
@@ -110,7 +101,7 @@
         </div>
 
         <!-- SUPER ADMIN & STAFF VIEW -->
-        <div id="superAdminView" class="view-section active w-full space-y-4">
+        <div id="superAdminView" class="view-section w-full space-y-4">
             <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
@@ -137,7 +128,7 @@
         </div>
 
         <!-- STUDENT PORTAL VIEW -->
-        <div id="standardView" class="view-section active w-full space-y-4">
+        <div id="standardView" class="view-section w-full space-y-4">
             <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
@@ -231,30 +222,30 @@
         function toggleDrawer() { document.getElementById('navDrawer').classList.toggle('hidden'); }
 
         function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            const menuBtn = document.getElementById('menuBtn');
             const authArea = document.getElementById('headerAuthArea');
-            if (auth.currentUser) {
-                authArea.innerHTML = `<button onclick="handleLogout()" class="bg-slate-800 text-red-400 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">Logout</button>`;
-            } else {
+            if(viewId === 'loginView') {
+                menuBtn.classList.add('hidden');
                 authArea.innerHTML = '';
+            } else {
+                menuBtn.classList.remove('hidden');
+                authArea.innerHTML = `<button onclick="handleLogout()" class="bg-slate-800 text-red-400 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">Logout</button>`;
             }
         }
 
         // ================= POPULATE MENU =================
         function populateMenu(role, name) {
             const linksContainer = document.getElementById('drawerLinks');
-            const quickLinksEl = document.getElementById('visibleQuickLinks');
             const roleTitle = document.getElementById('drawerRoleTitle');
-            const visTitle = document.getElementById('visibleMenuTitle');
             const userTitle = document.getElementById('drawerUserName');
-            const visUser = document.getElementById('visibleMenuUser');
             if (userTitle) userTitle.innerText = name || 'User';
-            if (visUser) visUser.innerText = name || 'All Sections Visible';
 
             let lowerRole = String(role || '').toLowerCase();
 
             if (lowerRole === 'super_admin') {
                 roleTitle.innerText = "👑 Master Control Menu";
-                if (visTitle) visTitle.innerText = "👑 Master Control Menu";
                 linksContainer.innerHTML = `
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Core &amp; Users</div>
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard &amp; Stats</a>
@@ -276,19 +267,8 @@
                     <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. Portal Settings</a>
                     <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">14. Admin Profile</a>
                 `;
-                if (quickLinksEl) {
-                    quickLinksEl.innerHTML = `
-                        <button type="button" onclick="loadModule('dashboard')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-400 font-bold text-left">1. Dashboard</button>
-                        <button type="button" onclick="loadModule('userManagement')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">2. Users &amp; Roles</button>
-                        <button type="button" onclick="loadModule('subjects')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">5. Subjects</button>
-                        <button type="button" onclick="loadModule('notes')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">6. Notes &amp; PDFs</button>
-                        <button type="button" onclick="loadModule('cbts')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">7. CBT Creator</button>
-                        <button type="button" onclick="loadModule('payments')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">11. Payments</button>
-                    `;
-                }
             } else if (lowerRole === 'tutor') {
                 roleTitle.innerText = "🎓 Tutor Portal Menu";
-                if (visTitle) visTitle.innerText = "🎓 Tutor Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Tutor Dashboard</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
@@ -298,34 +278,16 @@
                     <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Live Class Timetable &amp; Links</a>
                     <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📝 Session Notes &amp; Reminders</a>
                 `;
-                if (quickLinksEl) {
-                    quickLinksEl.innerHTML = `
-                        <button type="button" onclick="loadModule('dashboard')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-400 font-bold text-left">🏠 Dashboard</button>
-                        <button type="button" onclick="loadModule('notes')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">📖 Notes &amp; PDFs</button>
-                        <button type="button" onclick="loadModule('cbts')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">🧪 CBT Creator</button>
-                        <button type="button" onclick="loadModule('timetable')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">📅 Timetable</button>
-                    `;
-                }
             } else if (lowerRole === 'bursar') {
                 roleTitle.innerText = "💳 Bursary Portal Menu";
-                if (visTitle) visTitle.innerText = "💳 Bursary Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Bursary Dashboard</a>
                     <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">💳 Payments &amp; Receipts</a>
                     <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Revenue &amp; Analytics</a>
                     <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">👤 Bursar Profile</a>
                 `;
-                if (quickLinksEl) {
-                    quickLinksEl.innerHTML = `
-                        <button type="button" onclick="loadModule('dashboard')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-400 font-bold text-left">🏠 Dashboard</button>
-                        <button type="button" onclick="loadModule('payments')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">💳 Payments</button>
-                        <button type="button" onclick="loadModule('analytics')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">📊 Revenue</button>
-                        <button type="button" onclick="loadModule('profile')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">👤 Profile</button>
-                    `;
-                }
             } else {
                 roleTitle.innerText = "STUDENT MENU";
-                if (visTitle) visTitle.innerText = "🎓 Student & Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadStudentModule('dashboard')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏠 Dashboard</a>
                     <a href="#" onclick="loadStudentModule('courses')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🎓 My Assigned Subjects</a>
@@ -336,16 +298,6 @@
                     <a href="#" onclick="loadStudentModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">💳 My Payments</a>
                     <a href="#" onclick="loadStudentModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">👤 My Exams &amp; Profile</a>
                 `;
-                if (quickLinksEl) {
-                    quickLinksEl.innerHTML = `
-                        <button type="button" onclick="loadStudentModule('dashboard')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-400 font-bold text-left">🏠 Student Home</button>
-                        <button type="button" onclick="loadStudentModule('courses')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">🎓 My Subjects</button>
-                        <button type="button" onclick="loadStudentModule('notes')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">📖 Rich Notes</button>
-                        <button type="button" onclick="loadStudentModule('cbts')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">🧪 CBT Tests</button>
-                        <button type="button" onclick="loadStudentModule('results')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">🏆 Results</button>
-                        <button type="button" onclick="loadStudentModule('timetable')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-semibold text-left">📅 Timetable</button>
-                    `;
-                }
             }
         }
 
@@ -526,10 +478,7 @@
                 return;
             }
             if(activeTimer) clearInterval(activeTimer);
-            const drawer = document.getElementById('navDrawer');
-            if (drawer && !drawer.classList.contains('hidden')) {
-                drawer.classList.add('hidden');
-            }
+            toggleDrawer();
 
             let titleEl = document.getElementById('studentModuleTitle');
             let contentEl = document.getElementById('studentModuleContent');
@@ -778,10 +727,7 @@
 
         // ================= SUPER ADMIN / TUTOR MODULES ROUTER =================
         function loadModule(key) {
-            const drawer = document.getElementById('navDrawer');
-            if (drawer && !drawer.classList.contains('hidden')) {
-                drawer.classList.add('hidden');
-            }
+            toggleDrawer();
             if (key !== 'notes') { editingNoteId = null; }
 
             let titleEl = document.getElementById('moduleTitle');
@@ -819,8 +765,8 @@
                         </div>
                     </div>
                 `;
-                db.collection('users').get().then(snap => { let el = document.getElementById('statUsers'); if(el) el.innerText = snap.size; }).catch(() => {});
-                db.collection('notes').get().then(snap => { let el = document.getElementById('statNotes'); if(el) el.innerText = snap.size; }).catch(() => {});
+                db.collection('users').get().then(snap => { let el = document.getElementById('statUsers'); if(el) el.innerText = snap.size; });
+                db.collection('notes').get().then(snap => { let el = document.getElementById('statNotes'); if(el) el.innerText = snap.size; });
             }
             else if (key === 'studentProgress') {
                 contentEl.innerHTML = `
@@ -1528,7 +1474,7 @@
                 });
                 let el = document.getElementById(containerId);
                 if(el) el.innerHTML = html || '<p class="text-slate-400 text-xs">No announcements yet.</p>';
-            }).catch(() => {});
+            });
         }
 
         function extractQuestionsFromText(rawText) {
@@ -1799,10 +1745,6 @@
             auth.signOut().then(() => switchView('loginView'));
         }
 
-        populateMenu('student', 'All Sections Visible');
-        loadModule('dashboard');
-        loadStudentModule('dashboard');
-        loadDashboardFeed('dashboardAnnouncementsFeed');
         auth.onAuthStateChanged(user => { user ? routeUser(user.uid) : switchView('loginView'); });
     </script>
 </body>
