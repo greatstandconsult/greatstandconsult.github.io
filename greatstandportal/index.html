@@ -38,10 +38,11 @@
 
     <!-- TOP HEADER -->
     <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
             <button id="menuBtn" onclick="toggleDrawer()" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
                 ☰
             </button>
+            <img id="headerBrandPic" src="" alt="Great Stand Picture" onerror="this.classList.add('hidden')" class="hidden w-8 h-8 rounded-full object-cover border border-amber-400/50 shrink-0">
             <div>
                 <span id="brandTitleText" class="font-black text-xs tracking-wider text-white block">GREAT STAND</span>
                 <span id="brandSubText" class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult ✨</span>
@@ -76,12 +77,18 @@
     <main class="max-w-md mx-auto w-full px-4 py-6 flex-grow">
 
         <!-- LOGIN VIEW -->
-        <div id="loginView" class="view-section active mt-10">
+        <div id="loginView" class="view-section active mt-8">
             <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
                 <div class="text-center mb-6">
+                    <div class="flex justify-center mb-3">
+                        <div id="loginFallbackBadge" class="w-16 h-16 rounded-full bg-amber-500/15 border-2 border-amber-400/50 flex items-center justify-center text-amber-300 font-black text-lg shadow-lg">
+                            GS
+                        </div>
+                        <img id="loginBrandPic" src="" alt="Great Stand Consult" onload="this.classList.remove('hidden'); document.getElementById('loginFallbackBadge').classList.add('hidden');" onerror="this.classList.add('hidden'); document.getElementById('loginFallbackBadge').classList.remove('hidden');" class="hidden w-16 h-16 rounded-full object-cover border-2 border-amber-400/60 shadow-lg">
+                    </div>
                     <span class="inline-block text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-2">🎄 Holiday &amp; New Year Edition</span>
                     <h1 class="text-xl font-extrabold text-amber-400">Portal Login</h1>
-                    <p class="text-xs text-slate-400 mt-1">Enter your credentials to access the master system.</p>
+                    <p class="text-xs text-slate-400 mt-1">Great Stand Educational Consult • Enter your credentials.</p>
                 </div>
                 <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
@@ -102,12 +109,15 @@
 
         <!-- SUPER ADMIN & STAFF VIEW -->
         <div id="superAdminView" class="view-section space-y-4">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center">
-                <div>
-                    <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
-                    <h2 id="superAdminName" class="text-sm font-extrabold text-white mt-1">Welcome</h2>
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="adminDashPic" src="" alt="Portal Picture" onerror="this.classList.add('hidden')" class="hidden w-11 h-11 rounded-full object-cover border border-amber-400/50 shrink-0">
+                    <div class="min-w-0">
+                        <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
+                        <h2 id="superAdminName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
+                    </div>
                 </div>
-                <span id="roleSubBadge" class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold">Master Control</span>
+                <span id="roleSubBadge" class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Master Control</span>
             </div>
 
             <!-- ANNOUNCEMENTS FEED -->
@@ -130,10 +140,13 @@
         <!-- STUDENT PORTAL VIEW -->
         <div id="standardView" class="view-section space-y-4">
             <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
-                <div>
-                    <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
-                    <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1">Welcome</h2>
-                    <div id="studentExamTagsHeader" class="flex flex-wrap gap-1 mt-1.5"></div>
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="studentDashPic" src="" alt="Portal Picture" onerror="this.classList.add('hidden')" class="hidden w-11 h-11 rounded-full object-cover border border-amber-400/50 shrink-0">
+                    <div class="min-w-0">
+                        <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
+                        <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
+                        <div id="studentExamTagsHeader" class="flex flex-wrap gap-1 mt-1.5"></div>
+                    </div>
                 </div>
                 <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Online Student</span>
             </div>
@@ -172,6 +185,8 @@
         const db = firebase.firestore();
 
         const EXAM_OPTIONS = ['WAEC', 'JAMB UTME', 'Post-UTME', 'NECO'];
+        const DEFAULT_BRAND_IMAGE_URL = 'https://i.postimg.cc/jqXzRnn8/file-0000000081548210a0bdde82ac9c4bca.png';
+        let currentBrandImageUrl = localStorage.getItem('gs_brand_pic_url') || DEFAULT_BRAND_IMAGE_URL;
 
         let activeTimer = null;
         let activeExamSession = null;
@@ -187,6 +202,34 @@
         let activeNoteSubjectFilter = 'all';
         let activeNoteExamFilter = 'all';
         let activeNoteStatusFilter = 'all';
+
+        function applyBrandPicture(url) {
+            currentBrandImageUrl = String(url || '').trim();
+            localStorage.setItem('gs_brand_pic_url', currentBrandImageUrl);
+
+            const ids = ['headerBrandPic', 'loginBrandPic', 'adminDashPic', 'studentDashPic'];
+            const fallback = document.getElementById('loginFallbackBadge');
+
+            if (!currentBrandImageUrl) {
+                ids.forEach(id => {
+                    let el = document.getElementById(id);
+                    if (el) {
+                        el.src = '';
+                        el.classList.add('hidden');
+                    }
+                });
+                if (fallback) fallback.classList.remove('hidden');
+                return;
+            }
+
+            ids.forEach(id => {
+                let el = document.getElementById(id);
+                if (el) {
+                    el.src = currentBrandImageUrl;
+                    el.classList.remove('hidden');
+                }
+            });
+        }
 
         function toggleHolidayTheme() {
             let banner = document.getElementById('holidayBanner');
@@ -1046,7 +1089,12 @@
                     <div class="space-y-3 text-xs">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase">Portal Name</label>
                         <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <button type="button" onclick="savePortalSettings()" class="w-full bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Save Settings</button>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Login &amp; Dashboard Picture URL</label>
+                        <input type="url" id="settingBrandImage" value="${escapeHtml(currentBrandImageUrl)}" placeholder="https://example.com/your-picture.jpg" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <div class="flex gap-2">
+                            <button type="button" onclick="savePortalSettings()" class="w-2/3 bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Save Settings</button>
+                            <button type="button" onclick="clearPortalPicture()" class="w-1/3 bg-slate-800 text-slate-300 font-bold py-2 rounded-xl border border-slate-700">Clear Pic</button>
+                        </div>
                     </div>
                 `;
             }
@@ -1123,9 +1171,19 @@
 
         function savePortalSettings() {
             let val = document.getElementById('settingBrandName').value.trim();
-            if(!val) return;
-            document.getElementById('brandTitleText').innerText = val;
-            alert('Portal display name updated for this session.');
+            let picUrl = document.getElementById('settingBrandImage')?.value.trim() || '';
+            if(val) {
+                document.getElementById('brandTitleText').innerText = val;
+            }
+            applyBrandPicture(picUrl);
+            alert('Portal settings updated!');
+        }
+
+        function clearPortalPicture() {
+            let inp = document.getElementById('settingBrandImage');
+            if (inp) inp.value = '';
+            applyBrandPicture('');
+            alert('Picture cleared.');
         }
 
         function formatNoteText(type) {
@@ -1741,6 +1799,8 @@
             if(activeTimer) clearInterval(activeTimer);
             auth.signOut().then(() => switchView('loginView'));
         }
+
+        applyBrandPicture(currentBrandImageUrl);
         auth.onAuthStateChanged(user => { user ? routeUser(user.uid) : switchView('loginView'); });
     </script>
 </body>
