@@ -11,6 +11,27 @@
         .view-section { display: none; }
         .view-section.active { display: block; }
 
+        /* Full-screen background layer for Login & Dashboard Home */
+        #portalBgLayer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #portalBgScrim {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(180deg, rgba(2, 6, 23, 0.72) 0%, rgba(2, 6, 23, 0.84) 100%);
+            backdrop-filter: blur(2px);
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
         /* Festive Christmas & New Year Theme (Toggleable) */
         body.holiday-theme header {
             border-bottom-color: rgba(16, 185, 129, 0.35);
@@ -18,7 +39,7 @@
         }
         body.holiday-theme .holiday-card {
             border-color: rgba(16, 185, 129, 0.3);
-            background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.05), rgba(15, 23, 42, 0.96) 45%, rgba(245, 158, 11, 0.05));
+            background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.88) 45%, rgba(245, 158, 11, 0.08));
         }
         .holiday-ribbon {
             background: linear-gradient(90deg, rgba(6, 78, 59, 0.9), rgba(127, 29, 29, 0.85), rgba(120, 53, 15, 0.9));
@@ -26,10 +47,14 @@
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme relative">
+
+    <!-- FULL BACKGROUND PHOTO & READABILITY SCRIM -->
+    <div id="portalBgLayer" class="opacity-0"></div>
+    <div id="portalBgScrim" class="opacity-0"></div>
 
     <!-- SEASONAL CHRISTMAS & NEW YEAR BANNER -->
-    <div id="holidayBanner" class="holiday-ribbon px-3 py-1.5 text-[10px] text-amber-100 flex items-center justify-between gap-2">
+    <div id="holidayBanner" class="holiday-ribbon relative z-20 px-3 py-1.5 text-[10px] text-amber-100 flex items-center justify-between gap-2">
         <span class="font-semibold truncate">🎄 Merry Christmas &amp; Happy New Year 2027 • Keep Preparing!</span>
         <button type="button" onclick="toggleHolidayTheme()" class="shrink-0 text-[9px] bg-slate-950/60 hover:bg-slate-950 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-bold">
             Hide Theme
@@ -37,12 +62,11 @@
     </div>
 
     <!-- TOP HEADER -->
-    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
         <div class="flex items-center gap-2.5">
             <button id="menuBtn" onclick="toggleDrawer()" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
                 ☰
             </button>
-            <img id="headerBrandPic" src="" alt="Great Stand Picture" onerror="this.classList.add('hidden')" class="hidden w-8 h-8 rounded-full object-cover border border-amber-400/50 shrink-0">
             <div>
                 <span id="brandTitleText" class="font-black text-xs tracking-wider text-white block">GREAT STAND</span>
                 <span id="brandSubText" class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult ✨</span>
@@ -74,30 +98,24 @@
     </div>
 
     <!-- MAIN CONTAINER -->
-    <main class="max-w-md mx-auto w-full px-4 py-6 flex-grow">
+    <main class="relative z-10 max-w-md mx-auto w-full px-4 py-6 flex-grow">
 
         <!-- LOGIN VIEW -->
         <div id="loginView" class="view-section active mt-8">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
                 <div class="text-center mb-6">
-                    <div class="flex justify-center mb-3">
-                        <div id="loginFallbackBadge" class="w-16 h-16 rounded-full bg-amber-500/15 border-2 border-amber-400/50 flex items-center justify-center text-amber-300 font-black text-lg shadow-lg">
-                            GS
-                        </div>
-                        <img id="loginBrandPic" src="" alt="Great Stand Consult" onload="this.classList.remove('hidden'); document.getElementById('loginFallbackBadge').classList.add('hidden');" onerror="this.classList.add('hidden'); document.getElementById('loginFallbackBadge').classList.remove('hidden');" class="hidden w-16 h-16 rounded-full object-cover border-2 border-amber-400/60 shadow-lg">
-                    </div>
                     <span class="inline-block text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-2">🎄 Holiday &amp; New Year Edition</span>
                     <h1 class="text-xl font-extrabold text-amber-400">Portal Login</h1>
-                    <p class="text-xs text-slate-400 mt-1">Great Stand Educational Consult • Enter your credentials.</p>
+                    <p class="text-xs text-slate-300 mt-1">Great Stand Educational Consult • Enter your credentials.</p>
                 </div>
                 <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1 uppercase">Email Address</label>
-                        <input type="email" id="loginEmail" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-[11px] font-bold text-slate-200 mb-1 uppercase">Email Address</label>
+                        <input type="email" id="loginEmail" required class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1 uppercase">Password</label>
-                        <input type="password" id="loginPassword" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-[11px] font-bold text-slate-200 mb-1 uppercase">Password</label>
+                        <input type="password" id="loginPassword" required class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div id="loginError" class="text-red-400 text-xs hidden bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
                     <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs py-3 rounded-xl transition">
@@ -109,26 +127,23 @@
 
         <!-- SUPER ADMIN & STAFF VIEW -->
         <div id="superAdminView" class="view-section space-y-4">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img id="adminDashPic" src="" alt="Portal Picture" onerror="this.classList.add('hidden')" class="hidden w-11 h-11 rounded-full object-cover border border-amber-400/50 shrink-0">
-                    <div class="min-w-0">
-                        <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
-                        <h2 id="superAdminName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
-                    </div>
+            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                    <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
+                    <h2 id="superAdminName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
                 </div>
                 <span id="roleSubBadge" class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Master Control</span>
             </div>
 
             <!-- ANNOUNCEMENTS FEED -->
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
                 <h3 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">📢 Latest Announcements &amp; Admissions</h3>
                 <div id="dashboardAnnouncementsFeed" class="space-y-3 max-h-64 overflow-y-auto">
-                    <p class="text-slate-500 text-xs">Loading announcements...</p>
+                    <p class="text-slate-400 text-xs">Loading announcements...</p>
                 </div>
             </div>
 
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
                 <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
                     <h3 id="moduleTitle" class="text-xs font-black uppercase text-amber-400">🏠 Dashboard Overview</h3>
                     <span id="moduleBadge" class="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">Active Module</span>
@@ -139,19 +154,16 @@
 
         <!-- STUDENT PORTAL VIEW -->
         <div id="standardView" class="view-section space-y-4">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img id="studentDashPic" src="" alt="Portal Picture" onerror="this.classList.add('hidden')" class="hidden w-11 h-11 rounded-full object-cover border border-amber-400/50 shrink-0">
-                    <div class="min-w-0">
-                        <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
-                        <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
-                        <div id="studentExamTagsHeader" class="flex flex-wrap gap-1 mt-1.5"></div>
-                    </div>
+            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                    <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
+                    <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
+                    <div id="studentExamTagsHeader" class="flex flex-wrap gap-1 mt-1.5"></div>
                 </div>
                 <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Online Student</span>
             </div>
 
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
+            <div class="bg-slate-900/85 backdrop-blur-md holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
                 <h3 id="studentModuleTitle" class="text-xs font-black uppercase text-amber-400 mb-3">🏠 Student Dashboard</h3>
                 <div id="studentModuleContent"></div>
             </div>
@@ -159,7 +171,7 @@
 
     </main>
 
-    <footer id="portalFooter" class="bg-slate-900 border-t border-slate-800 text-center py-4 text-[10px] text-slate-500">
+    <footer id="portalFooter" class="relative z-10 bg-slate-900/90 backdrop-blur-md border-t border-slate-800 text-center py-4 text-[10px] text-slate-400">
         &copy; 2026 Great Stand Educational Consult • Season's Greetings &amp; Happy New Year 2027.
     </footer>
 
@@ -187,6 +199,7 @@
         const EXAM_OPTIONS = ['WAEC', 'JAMB UTME', 'Post-UTME', 'NECO'];
         const DEFAULT_BRAND_IMAGE_URL = 'https://i.postimg.cc/jqXzRnn8/file-0000000081548210a0bdde82ac9c4bca.png';
         let currentBrandImageUrl = localStorage.getItem('gs_brand_pic_url') || DEFAULT_BRAND_IMAGE_URL;
+        let isOnDashboardHome = false;
 
         let activeTimer = null;
         let activeExamSession = null;
@@ -203,32 +216,34 @@
         let activeNoteExamFilter = 'all';
         let activeNoteStatusFilter = 'all';
 
+        function refreshFullBackgroundVisibility() {
+            const bgLayer = document.getElementById('portalBgLayer');
+            const bgScrim = document.getElementById('portalBgScrim');
+            const isLoginActive = document.getElementById('loginView')?.classList.contains('active');
+            const shouldShow = Boolean(currentBrandImageUrl) && (isLoginActive || isOnDashboardHome);
+
+            if (!bgLayer || !bgScrim) return;
+
+            if (currentBrandImageUrl) {
+                const safeUrl = currentBrandImageUrl.replace(/"/g, '%22');
+                bgLayer.style.backgroundImage = `url("${safeUrl}")`;
+            } else {
+                bgLayer.style.backgroundImage = 'none';
+            }
+
+            if (shouldShow) {
+                bgLayer.classList.remove('opacity-0');
+                bgScrim.classList.remove('opacity-0');
+            } else {
+                bgLayer.classList.add('opacity-0');
+                bgScrim.classList.add('opacity-0');
+            }
+        }
+
         function applyBrandPicture(url) {
             currentBrandImageUrl = String(url || '').trim();
             localStorage.setItem('gs_brand_pic_url', currentBrandImageUrl);
-
-            const ids = ['headerBrandPic', 'loginBrandPic', 'adminDashPic', 'studentDashPic'];
-            const fallback = document.getElementById('loginFallbackBadge');
-
-            if (!currentBrandImageUrl) {
-                ids.forEach(id => {
-                    let el = document.getElementById(id);
-                    if (el) {
-                        el.src = '';
-                        el.classList.add('hidden');
-                    }
-                });
-                if (fallback) fallback.classList.remove('hidden');
-                return;
-            }
-
-            ids.forEach(id => {
-                let el = document.getElementById(id);
-                if (el) {
-                    el.src = currentBrandImageUrl;
-                    el.classList.remove('hidden');
-                }
-            });
+            refreshFullBackgroundVisibility();
         }
 
         function toggleHolidayTheme() {
@@ -270,12 +285,14 @@
             const menuBtn = document.getElementById('menuBtn');
             const authArea = document.getElementById('headerAuthArea');
             if(viewId === 'loginView') {
+                isOnDashboardHome = false;
                 menuBtn.classList.add('hidden');
                 authArea.innerHTML = '';
             } else {
                 menuBtn.classList.remove('hidden');
                 authArea.innerHTML = `<button onclick="handleLogout()" class="bg-slate-800 text-red-400 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">Logout</button>`;
             }
+            refreshFullBackgroundVisibility();
         }
 
         // ================= POPULATE MENU =================
@@ -522,6 +539,9 @@
             }
             if(activeTimer) clearInterval(activeTimer);
             toggleDrawer();
+            isOnDashboardHome = (key === 'dashboard');
+            refreshFullBackgroundVisibility();
+
             let titleEl = document.getElementById('studentModuleTitle');
             let contentEl = document.getElementById('studentModuleContent');
 
@@ -532,27 +552,27 @@
                 contentEl.innerHTML = `
                     <div class="space-y-4">
                         <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                            <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-center">
                                 <span class="text-[9px] text-slate-400 uppercase font-bold block">Subjects</span>
                                 <span class="text-base font-black text-amber-400">${subCount}</span>
                             </div>
-                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                            <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-center">
                                 <span class="text-[9px] text-slate-400 uppercase font-bold block">Notes Read</span>
                                 <span class="text-base font-black text-emerald-400">${readCount}</span>
                             </div>
-                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                            <div class="bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-center">
                                 <span class="text-[9px] text-slate-400 uppercase font-bold block">Avg CBT</span>
                                 <span id="dashCbtAvg" class="text-base font-black text-blue-400">...</span>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
-                            <button type="button" onclick="activeNoteSubjectFilter='all'; activeNoteExamFilter='all'; activeNoteStatusFilter='all'; loadStudentModule('notes');" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Notes</button>
-                            <button type="button" onclick="loadStudentModule('cbts')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-emerald-400">🧪 CBT</button>
-                            <button type="button" onclick="loadStudentModule('timetable')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-blue-400">📅 Timetable</button>
+                            <button type="button" onclick="activeNoteSubjectFilter='all'; activeNoteExamFilter='all'; activeNoteStatusFilter='all'; loadStudentModule('notes');" class="bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Notes</button>
+                            <button type="button" onclick="loadStudentModule('cbts')" class="bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-emerald-400">🧪 CBT</button>
+                            <button type="button" onclick="loadStudentModule('timetable')" class="bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-blue-400">📅 Timetable</button>
                         </div>
 
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                        <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 space-y-2">
                             <h4 class="text-xs font-bold text-amber-400">📢 Announcements &amp; Campus Updates</h4>
                             <div id="studentDashAnnounce" class="space-y-2 text-xs text-slate-300">Loading announcements...</div>
                         </div>
@@ -771,6 +791,9 @@
         function loadModule(key) {
             toggleDrawer();
             if (key !== 'notes') { editingNoteId = null; }
+            isOnDashboardHome = (key === 'dashboard');
+            refreshFullBackgroundVisibility();
+
             let titleEl = document.getElementById('moduleTitle');
             let contentEl = document.getElementById('moduleContentArea');
 
@@ -796,11 +819,11 @@
             if (key === 'dashboard') {
                 contentEl.innerHTML = `
                     <div class="grid grid-cols-2 gap-3 mb-4">
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+                        <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-center">
                             <span class="text-[10px] text-slate-400 uppercase font-bold block">Total Users</span>
                             <span id="statUsers" class="text-xl font-black text-amber-400">Loading...</span>
                         </div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+                        <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-center">
                             <span class="text-[10px] text-slate-400 uppercase font-bold block">Published Notes</span>
                             <span id="statNotes" class="text-xl font-black text-emerald-400">Loading...</span>
                         </div>
@@ -1089,7 +1112,7 @@
                     <div class="space-y-3 text-xs">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase">Portal Name</label>
                         <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Login &amp; Dashboard Picture URL</label>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Full Background Picture URL</label>
                         <input type="url" id="settingBrandImage" value="${escapeHtml(currentBrandImageUrl)}" placeholder="https://example.com/your-picture.jpg" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <div class="flex gap-2">
                             <button type="button" onclick="savePortalSettings()" class="w-2/3 bg-amber-500 text-slate-950 font-bold py-2 rounded-xl">Save Settings</button>
@@ -1525,7 +1548,7 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${escapeHtml(a.category)}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4><p class="text-[11px] text-slate-300">${escapeHtml(a.content)}</p></div>`;
+                    html += `<div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${escapeHtml(a.category)}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4><p class="text-[11px] text-slate-300">${escapeHtml(a.content)}</p></div>`;
                 });
                 let el = document.getElementById(containerId);
                 if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No announcements yet.</p>';
