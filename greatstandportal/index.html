@@ -10,9 +10,31 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .view-section { display: none; }
         .view-section.active { display: block; }
+
+        /* Festive Christmas & New Year Theme (Toggleable) */
+        body.holiday-theme header {
+            border-bottom-color: rgba(16, 185, 129, 0.35);
+            box-shadow: 0 4px 20px -6px rgba(245, 158, 11, 0.18);
+        }
+        body.holiday-theme .holiday-card {
+            border-color: rgba(16, 185, 129, 0.3);
+            background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.05), rgba(15, 23, 42, 0.96) 45%, rgba(245, 158, 11, 0.05));
+        }
+        .holiday-ribbon {
+            background: linear-gradient(90deg, rgba(6, 78, 59, 0.9), rgba(127, 29, 29, 0.85), rgba(120, 53, 15, 0.9));
+            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+        }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme">
+
+    <!-- SEASONAL CHRISTMAS & NEW YEAR BANNER -->
+    <div id="holidayBanner" class="holiday-ribbon px-3 py-1.5 text-[10px] text-amber-100 flex items-center justify-between gap-2">
+        <span class="font-semibold truncate">🎄 Merry Christmas &amp; Happy New Year 2027 • Keep Preparing!</span>
+        <button type="button" onclick="toggleHolidayTheme()" class="shrink-0 text-[9px] bg-slate-950/60 hover:bg-slate-950 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-bold">
+            Hide Theme
+        </button>
+    </div>
 
     <!-- TOP HEADER -->
     <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
@@ -22,7 +44,7 @@
             </button>
             <div>
                 <span id="brandTitleText" class="font-black text-xs tracking-wider text-white block">GREAT STAND</span>
-                <span id="brandSubText" class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult</span>
+                <span id="brandSubText" class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult ✨</span>
             </div>
         </div>
         <div id="headerAuthArea"></div>
@@ -55,8 +77,9 @@
 
         <!-- LOGIN VIEW -->
         <div id="loginView" class="view-section active mt-10">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
                 <div class="text-center mb-6">
+                    <span class="inline-block text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-2">🎄 Holiday &amp; New Year Edition</span>
                     <h1 class="text-xl font-extrabold text-amber-400">Portal Login</h1>
                     <p class="text-xs text-slate-400 mt-1">Enter your credentials to access the master system.</p>
                 </div>
@@ -79,7 +102,7 @@
 
         <!-- SUPER ADMIN & STAFF VIEW -->
         <div id="superAdminView" class="view-section space-y-4">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center">
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center">
                 <div>
                     <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
                     <h2 id="superAdminName" class="text-sm font-extrabold text-white mt-1">Welcome</h2>
@@ -88,14 +111,14 @@
             </div>
 
             <!-- ANNOUNCEMENTS FEED -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
-                <h3 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">📢 Latest Announcements & Admissions</h3>
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+                <h3 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">📢 Latest Announcements &amp; Admissions</h3>
                 <div id="dashboardAnnouncementsFeed" class="space-y-3 max-h-64 overflow-y-auto">
                     <p class="text-slate-500 text-xs">Loading announcements...</p>
                 </div>
             </div>
 
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
                 <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
                     <h3 id="moduleTitle" class="text-xs font-black uppercase text-amber-400">🏠 Dashboard Overview</h3>
                     <span id="moduleBadge" class="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">Active Module</span>
@@ -106,7 +129,7 @@
 
         <!-- STUDENT PORTAL VIEW -->
         <div id="standardView" class="view-section space-y-4">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
                 <div>
                     <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
                     <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1">Welcome</h2>
@@ -115,7 +138,7 @@
                 <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Online Student</span>
             </div>
 
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
                 <h3 id="studentModuleTitle" class="text-xs font-black uppercase text-amber-400 mb-3">🏠 Student Dashboard</h3>
                 <div id="studentModuleContent"></div>
             </div>
@@ -124,7 +147,7 @@
     </main>
 
     <footer id="portalFooter" class="bg-slate-900 border-t border-slate-800 text-center py-4 text-[10px] text-slate-500">
-        &copy; 2026 Great Stand Educational Consult. All rights reserved.
+        &copy; 2026 Great Stand Educational Consult • Season's Greetings &amp; Happy New Year 2027.
     </footer>
 
     <!-- Firebase SDKs -->
@@ -164,6 +187,14 @@
         let activeNoteSubjectFilter = 'all';
         let activeNoteExamFilter = 'all';
         let activeNoteStatusFilter = 'all';
+
+        function toggleHolidayTheme() {
+            let banner = document.getElementById('holidayBanner');
+            document.body.classList.toggle('holiday-theme');
+            if (banner) {
+                banner.classList.toggle('hidden');
+            }
+        }
 
         function normalizeSubject(str) {
             return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -216,23 +247,23 @@
             if (lowerRole === 'super_admin') {
                 roleTitle.innerText = "👑 Master Control Menu";
                 linksContainer.innerHTML = `
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Core & Users</div>
-                    <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard & Stats</a>
-                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. Users & Roles (All / Students / Tutors)</a>
-                    <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Student Progress & Study Tracker</a>
-                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Announcements & Admissions</a>
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Core &amp; Users</div>
+                    <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard &amp; Stats</a>
+                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. Users &amp; Roles (All / Students / Tutors)</a>
+                    <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Student Progress &amp; Study Tracker</a>
+                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Announcements &amp; Admissions</a>
 
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Academics, Notes & CBT</div>
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Academics, Notes &amp; CBT</div>
                     <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Subject Assignment</a>
-                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. Rich Notes & PDFs (Create & Edit)</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. Rich Notes &amp; PDFs (Create &amp; Edit)</a>
                     <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">7. CBT Exam Creator</a>
-                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. CBT Results & Corrections</a>
-                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. Live Class Timetable & Links</a>
-                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Session Notes & Reminders</a>
+                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. CBT Results &amp; Corrections</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. Live Class Timetable &amp; Links</a>
+                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Session Notes &amp; Reminders</a>
 
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Finance & Portal</div>
-                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Payments & Receipts</a>
-                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Revenue & Analytics</a>
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Finance &amp; Portal</div>
+                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Payments &amp; Receipts</a>
+                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Revenue &amp; Analytics</a>
                     <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. Portal Settings</a>
                     <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">14. Admin Profile</a>
                 `;
@@ -241,18 +272,18 @@
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Tutor Dashboard</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
-                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes & PDFs (Create & Edit)</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes &amp; PDFs (Create &amp; Edit)</a>
                     <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🧪 CBT Exam Creator</a>
-                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🏆 CBT Results & Corrections</a>
-                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Live Class Timetable & Links</a>
-                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📝 Session Notes & Reminders</a>
+                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🏆 CBT Results &amp; Corrections</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Live Class Timetable &amp; Links</a>
+                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📝 Session Notes &amp; Reminders</a>
                 `;
             } else if (lowerRole === 'bursar') {
                 roleTitle.innerText = "💳 Bursary Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Bursary Dashboard</a>
-                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">💳 Payments & Receipts</a>
-                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Revenue & Analytics</a>
+                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">💳 Payments &amp; Receipts</a>
+                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Revenue &amp; Analytics</a>
                     <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">👤 Bursar Profile</a>
                 `;
             } else {
@@ -260,12 +291,12 @@
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadStudentModule('dashboard')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏠 Dashboard</a>
                     <a href="#" onclick="loadStudentModule('courses')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🎓 My Assigned Subjects</a>
-                    <a href="#" onclick="loadStudentModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📖 My Rich Notes & PDFs</a>
+                    <a href="#" onclick="loadStudentModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📖 My Rich Notes &amp; PDFs</a>
                     <a href="#" onclick="loadStudentModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🧪 CBT / Tests</a>
-                    <a href="#" onclick="loadStudentModule('results')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏆 My Results & Corrections</a>
+                    <a href="#" onclick="loadStudentModule('results')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏆 My Results &amp; Corrections</a>
                     <a href="#" onclick="loadStudentModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📅 Class Timetable</a>
                     <a href="#" onclick="loadStudentModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">💳 My Payments</a>
-                    <a href="#" onclick="loadStudentModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">👤 My Exams & Profile</a>
+                    <a href="#" onclick="loadStudentModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">👤 My Exams &amp; Profile</a>
                 `;
             }
         }
@@ -273,7 +304,7 @@
         // ================= RICH NOTE & TABLE RENDERER ENGINE =================
         function renderRichBody(text) {
             if (!text) return '';
-            return text; // Already stored as rich HTML visual markup
+            return text;
         }
 
         function toggleNoteReader(noteId) {
@@ -479,7 +510,7 @@
                         </div>
 
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
-                            <h4 class="text-xs font-bold text-amber-400">📢 Announcements & Campus Updates</h4>
+                            <h4 class="text-xs font-bold text-amber-400">📢 Announcements &amp; Campus Updates</h4>
                             <div id="studentDashAnnounce" class="space-y-2 text-xs text-slate-300">Loading announcements...</div>
                         </div>
                     </div>
@@ -588,7 +619,7 @@
                                     <div><span class="font-bold text-white block">CBT Test Result${autoTag}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div>
                                     <span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span>
                                 </div>
-                                <button onclick="toggleCorrectionReview('${doc.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-2 rounded-lg border border-slate-800 text-xs">📖 View Corrections & Answers</button>
+                                <button onclick="toggleCorrectionReview('${doc.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-2 rounded-lg border border-slate-800 text-xs">📖 View Corrections &amp; Answers</button>
                                 <div id="${reviewBtnId}" class="hidden space-y-2 pt-2 border-t border-slate-800"></div>
                             </div>
                         `;
@@ -660,7 +691,6 @@
                 .catch(err => alert('Could not save exams: ' + err.message));
         }
 
-        // Toggle Correction Review
         function toggleCorrectionReview(resultId) {
             let container = document.getElementById(`rev_${resultId}`);
             if(!container) return;
@@ -867,12 +897,11 @@
                     if (sel) sel.innerHTML = opts;
                 });
             }
-            // Rich Notes Management & PDF (Create + Edit in Place + Delete)
             else if (key === 'notes') {
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <div class="flex justify-between items-center">
-                            <p id="noteFormHeading" class="text-amber-400 font-bold">📚 Publish Rich Note & PDF</p>
+                            <p id="noteFormHeading" class="text-amber-400 font-bold">📚 Publish Rich Note &amp; PDF</p>
                             <button id="cancelNoteEditBtn" type="button" onclick="cancelNoteEdit()" class="hidden text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded-lg border border-slate-700">Cancel Edit</button>
                         </div>
                         <input type="text" id="noteTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
@@ -892,7 +921,6 @@
                             </select>
                         </div>
                         
-                        <!-- Formatting Toolbar -->
                         <div>
                             <span class="text-[10px] text-slate-400 font-bold block mb-1">Formatting Toolbar:</span>
                             <div class="flex flex-wrap gap-1.5 bg-slate-950 p-2 rounded-xl border border-slate-800">
@@ -905,7 +933,6 @@
                             </div>
                         </div>
 
-                        <!-- Visual WYSIWYG ContentEditable Box -->
                         <div id="noteBody" contenteditable="true" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white h-44 overflow-y-auto leading-relaxed text-xs focus:outline-none focus:border-amber-400" style="outline: none;"></div>
                         
                         <input type="file" id="notePdfFile" accept=".pdf" class="w-full text-xs text-slate-400">
@@ -967,7 +994,7 @@
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">📅 Add Live Class / Session Schedule</p>
                         <input type="text" id="ttSubject" placeholder="Subject / Topic (e.g. English Language - Concord)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <input type="text" id="ttSchedule" placeholder="Day & Time (e.g. Mon & Wed • 9:00 PM)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="ttSchedule" placeholder="Day &amp; Time (e.g. Mon &amp; Wed • 9:00 PM)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="ttTutor" placeholder="Tutor Name (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="url" id="ttLink" placeholder="Class / Audio / Meeting Link (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <button type="button" onclick="saveTimetableEntry()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Schedule 📅</button>
@@ -1005,7 +1032,7 @@
                         <input type="number" id="payAmount" placeholder="Amount (e.g. 45000)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="payPurpose" placeholder="Purpose (e.g. Tutorial Fee)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="payTerm" placeholder="Term / Cohort" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <button onclick="recordPayment()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save & Generate Receipt 🧾</button>
+                        <button onclick="recordPayment()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save &amp; Generate Receipt 🧾</button>
                     </div>
                     <div class="space-y-2 text-xs">
                         <input type="text" id="paySearchInput" oninput="renderFilteredPayments()" placeholder="Search receipts by email or purpose..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
@@ -1101,7 +1128,6 @@
             alert('Portal display name updated for this session.');
         }
 
-        // ================= RICH NOTE FORMATTING HELPER (VISUAL WYSIWYG INSERTION) =================
         function formatNoteText(type) {
             let editor = document.getElementById('noteBody');
             if(!editor) return;
@@ -1145,7 +1171,6 @@
             document.execCommand('insertHTML', false, insertion);
         }
 
-        // ================= USER MANAGEMENT =================
         function createNewAccountCustom() {
             let name = document.getElementById('mUserName').value;
             let email = document.getElementById('mUserEmail').value;
@@ -1228,7 +1253,6 @@
                 .catch(err => alert('Error: ' + err.message));
         }
 
-        // ================= NOTES, TIMETABLE & FINANCE =================
         function startEditNote(noteId) {
             let n = adminNotesCache[noteId];
             if(!n) return;
@@ -1450,7 +1474,6 @@
             });
         }
 
-        // ================= CBT PARSER & PREVIEW ENGINE =================
         function extractQuestionsFromText(rawText) {
             let lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
             let questions = [], currentQ = null;
