@@ -16,20 +16,25 @@
             position: fixed;
             inset: 0;
             z-index: 0;
-            background-size: cover;
-            background-position: center 22%;
-            background-repeat: no-repeat;
             pointer-events: none;
+            overflow: hidden;
             transition: opacity 0.25s ease;
         }
-        body.login-screen #portalBgLayer {
-            background-position: center 18%;
+        #portalBgImg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 18%;
+            display: block;
+        }
+        body:not(.login-screen) #portalBgImg {
+            object-position: center 22%;
         }
         #portalBgScrim {
             position: fixed;
             inset: 0;
             z-index: 0;
-            background: linear-gradient(180deg, rgba(2, 6, 23, 0.22) 0%, rgba(2, 6, 23, 0.56) 100%);
+            background: linear-gradient(180deg, rgba(2, 6, 23, 0.14) 0%, rgba(2, 6, 23, 0.52) 100%);
             pointer-events: none;
             transition: opacity 0.25s ease;
         }
@@ -52,7 +57,9 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme login-screen relative">
 
     <!-- BACKGROUND PHOTO & LIGHT READABILITY SCRIM -->
-    <div id="portalBgLayer" class="opacity-0"></div>
+    <div id="portalBgLayer" class="opacity-0">
+        <img id="portalBgImg" alt="Portal Background" referrerpolicy="no-referrer">
+    </div>
     <div id="portalBgScrim" class="opacity-0"></div>
 
     <!-- SEASONAL CHRISTMAS & NEW YEAR BANNER -->
@@ -103,7 +110,7 @@
     <main class="relative z-10 max-w-md mx-auto w-full px-4 py-4 flex-grow flex flex-col justify-end">
 
         <!-- LOGIN VIEW: Space above keeps face clearly visible while login card stays clean below -->
-        <div id="loginView" class="view-section active w-full pt-44 pb-1">
+        <div id="loginView" class="view-section active w-full pt-48 pb-1">
             <div class="bg-slate-900/80 backdrop-blur-sm holiday-card border border-slate-700/80 rounded-2xl p-4 shadow-2xl">
                 <div class="text-center mb-3">
                     <span class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-1">🎄 Holiday &amp; New Year Edition</span>
@@ -202,8 +209,8 @@
         const LOGIN_BG_IMAGE_URL = 'https://i.postimg.cc/7h2hGcY5/file-00000000c1b481f4aab51ad0dbab79e1.png';
         const HOME_BG_IMAGE_URL = 'https://i.postimg.cc/0yqZVMFj/file-0000000013dc8210a0757feafb723c3c.png';
 
-        let currentLoginImageUrl = localStorage.getItem('gs_login_pic_url') || LOGIN_BG_IMAGE_URL;
-        let currentHomeImageUrl = localStorage.getItem('gs_home_pic_url') || HOME_BG_IMAGE_URL;
+        let currentLoginImageUrl = localStorage.getItem('gs_login_pic_v2') || LOGIN_BG_IMAGE_URL;
+        let currentHomeImageUrl = localStorage.getItem('gs_home_pic_v2') || HOME_BG_IMAGE_URL;
         let isOnDashboardHome = false;
 
         let activeTimer = null;
@@ -221,6 +228,20 @@
         let activeNoteExamFilter = 'all';
         let activeNoteStatusFilter = 'all';
 
+        const bgImgEl = document.getElementById('portalBgImg');
+        if (bgImgEl) {
+            bgImgEl.addEventListener('error', () => {
+                const isLoginActive = document.getElementById('loginView')?.classList.contains('active');
+                const fallbackUrl = isLoginActive ? LOGIN_BG_IMAGE_URL : HOME_BG_IMAGE_URL;
+                if (bgImgEl.src !== fallbackUrl) {
+                    bgImgEl.src = fallbackUrl;
+                } else {
+                    document.getElementById('portalBgLayer')?.classList.add('opacity-0');
+                    document.getElementById('portalBgScrim')?.classList.add('opacity-0');
+                }
+            });
+        }
+
         function refreshFullBackgroundVisibility() {
             const bgLayer = document.getElementById('portalBgLayer');
             const bgScrim = document.getElementById('portalBgScrim');
@@ -228,27 +249,23 @@
 
             document.body.classList.toggle('login-screen', Boolean(isLoginActive));
 
-            if (!bgLayer || !bgScrim) return;
+            if (!bgLayer || !bgScrim || !bgImgEl) return;
 
             let activeImageUrl = '';
             let shouldShow = false;
 
             if (isLoginActive) {
-                activeImageUrl = currentLoginImageUrl;
+                activeImageUrl = currentLoginImageUrl || LOGIN_BG_IMAGE_URL;
                 shouldShow = Boolean(activeImageUrl);
             } else if (isOnDashboardHome) {
-                activeImageUrl = currentHomeImageUrl;
+                activeImageUrl = currentHomeImageUrl || HOME_BG_IMAGE_URL;
                 shouldShow = Boolean(activeImageUrl);
             }
 
-            if (activeImageUrl) {
-                const safeUrl = activeImageUrl.replace(/"/g, '%22');
-                bgLayer.style.backgroundImage = `url("${safeUrl}")`;
-            } else {
-                bgLayer.style.backgroundImage = 'none';
-            }
-
-            if (shouldShow) {
+            if (shouldShow && activeImageUrl) {
+                if (bgImgEl.getAttribute('src') !== activeImageUrl) {
+                    bgImgEl.setAttribute('src', activeImageUrl);
+                }
                 bgLayer.classList.remove('opacity-0');
                 bgScrim.classList.remove('opacity-0');
             } else {
@@ -258,10 +275,10 @@
         }
 
         function applyBrandPictures(loginUrl, homeUrl) {
-            currentLoginImageUrl = String(loginUrl || '').trim();
-            currentHomeImageUrl = String(homeUrl || '').trim();
-            localStorage.setItem('gs_login_pic_url', currentLoginImageUrl);
-            localStorage.setItem('gs_home_pic_url', currentHomeImageUrl);
+            currentLoginImageUrl = String(loginUrl || '').trim() || LOGIN_BG_IMAGE_URL;
+            currentHomeImageUrl = String(homeUrl || '').trim() || HOME_BG_IMAGE_URL;
+            localStorage.setItem('gs_login_pic_v2', currentLoginImageUrl);
+            localStorage.setItem('gs_home_pic_v2', currentHomeImageUrl);
             refreshFullBackgroundVisibility();
         }
 
