@@ -151,11 +151,14 @@
         const EXAM_OPTIONS = ['WAEC', 'JAMB UTME', 'Post-UTME', 'NECO'];
 
         let activeTimer = null;
+        let activeExamSession = null;
+        let isSubmittingExam = false;
         let currentUserRole = 'student';
         let loggedInUserData = {};
         let editingNoteId = null;
         let adminNotesCache = {};
         let adminPaymentsCache = [];
+        let adminResultsCache = [];
         let studentsLookupCache = {};
         let studentLoadedNotes = [];
         let activeNoteSubjectFilter = 'all';
@@ -216,29 +219,33 @@
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Core & Users</div>
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard & Stats</a>
                     <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. Users & Roles (All / Students / Tutors)</a>
-                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Announcements & Admissions</a>
+                    <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Student Progress & Study Tracker</a>
+                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Announcements & Admissions</a>
 
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Academics, Notes & CBT</div>
-                    <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Subject Assignment</a>
-                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Rich Notes & PDFs (Create & Edit)</a>
-                    <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. CBT Exam Creator</a>
-                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">7. CBT Results & Corrections</a>
-                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. Live Class Timetable & Links</a>
+                    <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Subject Assignment</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. Rich Notes & PDFs (Create & Edit)</a>
+                    <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">7. CBT Exam Creator</a>
+                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. CBT Results & Corrections</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. Live Class Timetable & Links</a>
+                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Session Notes & Reminders</a>
 
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Finance & Portal</div>
-                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. Payments & Receipts</a>
-                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Revenue & Analytics</a>
-                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Portal Settings</a>
-                    <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Admin Profile</a>
+                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Payments & Receipts</a>
+                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Revenue & Analytics</a>
+                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. Portal Settings</a>
+                    <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">14. Admin Profile</a>
                 `;
             } else if (lowerRole === 'tutor') {
                 roleTitle.innerText = "🎓 Tutor Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Tutor Dashboard</a>
+                    <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
                     <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes & PDFs (Create & Edit)</a>
                     <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🧪 CBT Exam Creator</a>
                     <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🏆 CBT Results & Corrections</a>
                     <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Live Class Timetable & Links</a>
+                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📝 Session Notes & Reminders</a>
                 `;
             } else if (lowerRole === 'bursar') {
                 roleTitle.innerText = "💳 Bursary Portal Menu";
@@ -435,6 +442,10 @@
 
         // ================= STUDENT MODULE ROUTER =================
         function loadStudentModule(key) {
+            if (activeExamSession && !isSubmittingExam) {
+                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+                return;
+            }
             if(activeTimer) clearInterval(activeTimer);
             toggleDrawer();
             let titleEl = document.getElementById('studentModuleTitle');
@@ -543,7 +554,13 @@
             }
             else if (key === 'cbts') {
                 titleEl.innerText = "🧪 CBT / Practice Tests";
-                contentEl.innerHTML = `<p class="text-xs text-slate-400 mb-3">Select a live exam to start:</p><div id="studentAvailableCbts" class="space-y-2">Loading live exams...</div>`;
+                contentEl.innerHTML = `
+                    <div class="bg-amber-500/10 border border-amber-500/20 text-amber-200 text-[10px] p-2.5 rounded-xl mb-3">
+                        ⚠️ <b>Auto-Submit Rule:</b> If you leave or switch away from an active CBT exam, your current answers will be submitted automatically.
+                    </div>
+                    <p class="text-xs text-slate-400 mb-3">Select a live exam to start:</p>
+                    <div id="studentAvailableCbts" class="space-y-2">Loading live exams...</div>
+                `;
                 db.collection('cbts').get().then(snap => {
                     let html = '';
                     snap.forEach(doc => {
@@ -564,10 +581,11 @@
                     snap.forEach(doc => {
                         let r = doc.data();
                         let reviewBtnId = `rev_${doc.id}`;
+                        let autoTag = r.autoSubmitted ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold ml-1">Auto-Submitted</span>` : '';
                         html += `
                             <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
                                 <div class="flex justify-between items-center">
-                                    <div><span class="font-bold text-white block">CBT Test Result</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div>
+                                    <div><span class="font-bold text-white block">CBT Test Result${autoTag}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div>
                                     <span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span>
                                 </div>
                                 <button onclick="toggleCorrectionReview('${doc.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-2 rounded-lg border border-slate-800 text-xs">📖 View Corrections & Answers</button>
@@ -686,16 +704,18 @@
             const titles = {
                 dashboard: "1. Dashboard & Stats",
                 userManagement: "2. Users & Roles Management",
-                announcements: "3. Announcements & Admissions",
-                subjects: "4. Subject Assignment",
-                notes: "5. Rich Notes & PDFs (Create & Edit)",
-                cbts: "6. CBT Exam Creator",
-                cbtResults: "7. CBT Results & Corrections",
-                timetable: "8. Live Class Timetable & Links",
-                payments: "9. Payments & Receipts",
-                analytics: "10. Revenue & Analytics",
-                settings: "11. Portal Settings",
-                profile: "12. Admin Profile"
+                studentProgress: "3. Student Progress & Study Tracker",
+                announcements: "4. Announcements & Admissions",
+                subjects: "5. Subject Assignment",
+                notes: "6. Rich Notes & PDFs (Create & Edit)",
+                cbts: "7. CBT Exam Creator",
+                cbtResults: "8. CBT Results & Corrections",
+                timetable: "9. Live Class Timetable & Links",
+                reminders: "10. Session Notes & Reminders",
+                payments: "11. Payments & Receipts",
+                analytics: "12. Revenue & Analytics",
+                settings: "13. Portal Settings",
+                profile: "14. Admin Profile"
             };
 
             titleEl.innerText = titles[key] || "⚙️ Management Module";
@@ -715,6 +735,54 @@
                 `;
                 db.collection('users').get().then(snap => { let el = document.getElementById('statUsers'); if(el) el.innerText = snap.size; });
                 db.collection('notes').get().then(snap => { let el = document.getElementById('statNotes'); if(el) el.innerText = snap.size; });
+            }
+            else if (key === 'studentProgress') {
+                contentEl.innerHTML = `
+                    <div class="space-y-2 text-xs">
+                        <p class="text-slate-400">Track student subjects, target exams, and notes marked as read:</p>
+                        <div id="studentProgressList" class="space-y-2 max-h-72 overflow-y-auto text-xs">Loading student progress...</div>
+                    </div>
+                `;
+                Promise.all([
+                    db.collection('users').where('role', '==', 'student').get(),
+                    db.collection('notes').get()
+                ]).then(([userSnap, notesSnap]) => {
+                    let totalNotes = notesSnap.size;
+                    let html = '';
+                    userSnap.forEach(doc => {
+                        let u = doc.data();
+                        let subs = Array.isArray(u.assignedSubjects) ? u.assignedSubjects : [];
+                        let exams = Array.isArray(u.targetExams) ? u.targetExams : [];
+                        let readNotes = Array.isArray(u.completedNotes) ? u.completedNotes.length : 0;
+                        html += `
+                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="font-bold text-white block">${escapeHtml(u.name || 'Student')}</span>
+                                        <span class="text-[10px] text-slate-400 block">${escapeHtml(u.email)}</span>
+                                    </div>
+                                    <span class="text-[10px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">${readNotes}/${totalNotes} Read</span>
+                                </div>
+                                <div class="text-[10px] text-amber-300">Exams: ${exams.length ? escapeHtml(exams.join(', ')) : 'Not set'}</div>
+                                <div class="text-[10px] text-slate-300">Subjects (${subs.length}): ${subs.length ? escapeHtml(subs.join(', ')) : 'None assigned'}</div>
+                            </div>
+                        `;
+                    });
+                    let el = document.getElementById('studentProgressList');
+                    if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts found.</p>';
+                });
+            }
+            else if (key === 'reminders') {
+                contentEl.innerHTML = `
+                    <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
+                        <p class="text-amber-400 font-bold">📝 Save Session Note / Class Reminder</p>
+                        <input type="text" id="remTitle" placeholder="Topic / Session (e.g. Evening Audio Class - Concord)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <textarea id="remText" placeholder="Key takeaway, homework prompt, or reminder..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white h-20"></textarea>
+                        <button type="button" onclick="saveSessionReminder()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Reminder 💾</button>
+                    </div>
+                    <div id="remindersList" class="space-y-2 max-h-52 overflow-y-auto text-xs">Loading reminders...</div>
+                `;
+                fetchSessionReminders();
             }
             else if (key === 'userManagement') {
                 contentEl.innerHTML = `
@@ -881,14 +949,17 @@
                 fetchAdminCBTs();
             }
             else if (key === 'cbtResults') {
-                contentEl.innerHTML = `<div id="adminCbtResultsList" class="space-y-2 max-h-60 overflow-y-auto text-xs">Loading student CBT results...</div>`;
+                contentEl.innerHTML = `
+                    <div class="space-y-3 text-xs">
+                        <div id="cbtResultsSummary" class="grid grid-cols-2 gap-2"></div>
+                        <input type="text" id="cbtResultSearch" oninput="renderFilteredAdminResults()" placeholder="Filter by student email..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <div id="adminCbtResultsList" class="space-y-2 max-h-60 overflow-y-auto text-xs">Loading student CBT results...</div>
+                    </div>
+                `;
+                adminResultsCache = [];
                 db.collection('cbtResults').orderBy('submittedAt', 'desc').get().then(snap => {
-                    let html = '';
-                    snap.forEach(doc => {
-                        let r = doc.data();
-                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(r.studentEmail)}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div><div class="flex items-center gap-2"><span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span><button onclick="db.collection('cbtResults').doc('${doc.id}').delete().then(() => loadModule('cbtResults'));" class="text-red-400 text-[10px]">Delete</button></div></div>`;
-                    });
-                    document.getElementById('adminCbtResultsList').innerHTML = html || '<p class="text-slate-500 text-xs">No CBT results submitted yet.</p>';
+                    snap.forEach(doc => { adminResultsCache.push({ id: doc.id, data: doc.data() }); });
+                    renderFilteredAdminResults();
                 });
             }
             else if (key === 'timetable') {
@@ -955,6 +1026,72 @@
             else if (key === 'profile') {
                 contentEl.innerHTML = `<div class="space-y-3 text-xs"><label class="block font-bold text-slate-400 uppercase text-[10px]">Account Email</label><input type="email" disabled value="${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-amber-400 font-bold"></div>`;
             }
+        }
+
+        function renderFilteredAdminResults() {
+            let sumEl = document.getElementById('cbtResultsSummary');
+            let listEl = document.getElementById('adminCbtResultsList');
+            if(!listEl) return;
+
+            let q = (document.getElementById('cbtResultSearch')?.value || '').trim().toLowerCase();
+            let filtered = adminResultsCache.filter(item => {
+                if(!q) return true;
+                return String(item.data.studentEmail || '').toLowerCase().includes(q);
+            });
+
+            if(sumEl) {
+                let avg = filtered.length > 0
+                    ? Math.round(filtered.reduce((acc, item) => acc + Number(item.data.percentage || 0), 0) / filtered.length)
+                    : 0;
+                sumEl.innerHTML = `
+                    <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                        <span class="text-[9px] text-slate-400 uppercase font-bold block">Submissions</span>
+                        <span class="text-sm font-black text-amber-400">${filtered.length}</span>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                        <span class="text-[9px] text-slate-400 uppercase font-bold block">Class Average</span>
+                        <span class="text-sm font-black text-emerald-400">${avg}%</span>
+                    </div>
+                `;
+            }
+
+            let html = '';
+            filtered.forEach(item => {
+                let r = item.data;
+                let autoTag = r.autoSubmitted ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold ml-1">Auto-Submitted</span>` : '';
+                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(r.studentEmail)}${autoTag}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div><div class="flex items-center gap-2"><span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span><button onclick="db.collection('cbtResults').doc('${item.id}').delete().then(() => loadModule('cbtResults'));" class="text-red-400 text-[10px]">Delete</button></div></div>`;
+            });
+            listEl.innerHTML = html || '<p class="text-slate-500 text-xs">No CBT results match.</p>';
+        }
+
+        function saveSessionReminder() {
+            let title = document.getElementById('remTitle').value.trim();
+            let note = document.getElementById('remText').value.trim();
+            if(!title || !note) { alert('Enter a topic/title and reminder text.'); return; }
+            db.collection('sessionReminders').add({
+                title,
+                note,
+                author: auth.currentUser ? auth.currentUser.email : 'Staff',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert('Reminder saved!');
+                loadModule('reminders');
+            });
+        }
+
+        function fetchSessionReminders() {
+            db.collection('sessionReminders').orderBy('createdAt', 'desc').get().then(snap => {
+                let html = '';
+                snap.forEach(doc => {
+                    let r = doc.data();
+                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-start gap-2"><div class="space-y-0.5"><span class="font-bold text-white block">${escapeHtml(r.title)}</span><p class="text-[11px] text-slate-300">${escapeHtml(r.note)}</p></div><button onclick="db.collection('sessionReminders').doc('${doc.id}').delete().then(() => loadModule('reminders'));" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
+                });
+                let el = document.getElementById('remindersList');
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No reminders saved yet.</p>';
+            }).catch(() => {
+                let el = document.getElementById('remindersList');
+                if(el) el.innerHTML = '<p class="text-slate-500 text-xs">No reminders saved yet.</p>';
+            });
         }
 
         function savePortalSettings() {
@@ -1398,6 +1535,8 @@
                 if(!doc.exists) return;
                 let exam = doc.data(), questions = exam.questions || [], timeLeft = (exam.duration || 10) * 60;
                 let contentEl = document.getElementById('studentModuleContent');
+                isSubmittingExam = false;
+                activeExamSession = { cbtId, questions };
 
                 function renderScreen() {
                     let m = Math.floor(timeLeft / 60), s = timeLeft % 60, qHtml = '';
@@ -1420,11 +1559,12 @@
                             <span class="text-red-400 font-extrabold text-sm">⏱️ Time Left: <span id="timerDisplay">${m}:${s < 10 ? '0' : ''}${s}</span></span>
                         </div>
                         <div class="space-y-3 mb-4">${qHtml}</div>
-                        <button onclick="submitExam('${cbtId}', ${JSON.stringify(questions).replace(/"/g, '&quot;')})" class="w-full bg-emerald-500 text-slate-950 font-bold text-xs py-3 rounded-xl shadow-lg">Submit Exam 🚀</button>
+                        <button onclick="submitExam('${cbtId}', ${JSON.stringify(questions).replace(/"/g, '&quot;')}, false)" class="w-full bg-emerald-500 text-slate-950 font-bold text-xs py-3 rounded-xl shadow-lg">Submit Exam 🚀</button>
                     `;
                 }
                 renderScreen();
 
+                if(activeTimer) clearInterval(activeTimer);
                 activeTimer = setInterval(() => {
                     timeLeft--;
                     let tEl = document.getElementById('timerDisplay');
@@ -1434,33 +1574,46 @@
                     }
                     if(timeLeft <= 0) {
                         clearInterval(activeTimer);
-                        alert('Time is up! Your exam will now be automatically submitted.');
-                        submitExam(cbtId, questions);
+                        submitExam(cbtId, questions, true);
                     }
                 }, 1000);
             });
         }
 
-        function submitExam(cbtId, questions) {
-            if(activeTimer) clearInterval(activeTimer);
+        function submitExam(cbtId, questions, autoSubmitted = false) {
+            if(isSubmittingExam || !activeExamSession) return;
+            isSubmittingExam = true;
+            if(activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+            activeExamSession = null;
+
             let score = 0;
             let answersGiven = {};
-            questions.forEach((q, idx) => {
+            (questions || []).forEach((q, idx) => {
                 let sel = document.querySelector(`input[name="q_${idx}"]:checked`);
                 let val = sel ? sel.value.toUpperCase() : '';
                 answersGiven[idx] = val;
-                if(val === q.correct.toUpperCase()) score++;
+                if(val === String(q.correct || '').toUpperCase()) score++;
             });
-            let percentage = Math.round((score / questions.length) * 100);
+            let totalCount = (questions || []).length;
+            let percentage = totalCount > 0 ? Math.round((score / totalCount) * 100) : 0;
+
+            if(!auth.currentUser) { isSubmittingExam = false; return; }
 
             db.collection('cbtResults').add({
-                studentEmail: auth.currentUser.email, cbtId, score, total: questions.length, percentage, answers: answersGiven,
+                studentEmail: auth.currentUser.email,
+                cbtId,
+                score,
+                total: totalCount,
+                percentage,
+                answers: answersGiven,
+                autoSubmitted: Boolean(autoSubmitted),
                 submittedAt: firebase.firestore.FieldValue.serverTimestamp()
             }).then(() => {
+                isSubmittingExam = false;
                 let correctionHtml = '';
-                questions.forEach((q, idx) => {
+                (questions || []).forEach((q, idx) => {
                     let studentAns = answersGiven[idx] || 'Not Answered';
-                    let isCorrect = studentAns.toUpperCase() === q.correct.toUpperCase();
+                    let isCorrect = studentAns.toUpperCase() === String(q.correct || '').toUpperCase();
                     correctionHtml += `
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-left space-y-1">
                             <p class="font-bold text-white text-xs">Q${idx+1}: ${escapeHtml(q.q)}</p>
@@ -1470,17 +1623,35 @@
                     `;
                 });
 
-                document.getElementById('studentModuleContent').innerHTML = `
-                    <div class="bg-slate-950 p-6 rounded-2xl text-center space-y-4">
-                        <h3 class="text-lg font-black text-amber-400">Exam Submitted Successfully!</h3>
-                        <div class="text-3xl font-black text-emerald-400">${score}/${questions.length} (${percentage}%)</div>
-                        <p class="text-xs text-slate-400">Review your corrections below:</p>
-                        <div class="space-y-2 max-h-72 overflow-y-auto text-left">${correctionHtml}</div>
-                        <button onclick="loadStudentModule('cbts')" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs">Back to Exams</button>
-                    </div>
-                `;
+                let modEl = document.getElementById('studentModuleContent');
+                if(modEl) {
+                    modEl.innerHTML = `
+                        <div class="bg-slate-950 p-6 rounded-2xl text-center space-y-4">
+                            <h3 class="text-lg font-black text-amber-400">${autoSubmitted ? 'Exam Auto-Submitted!' : 'Exam Submitted Successfully!'}</h3>
+                            ${autoSubmitted ? `<p class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 p-2 rounded-lg">Your session was submitted automatically because you left the exam or time expired.</p>` : ''}
+                            <div class="text-3xl font-black text-emerald-400">${score}/${totalCount} (${percentage}%)</div>
+                            <p class="text-xs text-slate-400">Review your corrections below:</p>
+                            <div class="space-y-2 max-h-72 overflow-y-auto text-left">${correctionHtml}</div>
+                            <button onclick="loadStudentModule('cbts')" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs">Back to Exams</button>
+                        </div>
+                    `;
+                }
+            }).catch(() => {
+                isSubmittingExam = false;
             });
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && activeExamSession && !isSubmittingExam) {
+                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (activeExamSession && !isSubmittingExam) {
+                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+            }
+        });
 
         function handleLogin(e) {
             e.preventDefault();
@@ -1540,7 +1711,13 @@
             });
         }
 
-        function handleLogout() { if(activeTimer) clearInterval(activeTimer); auth.signOut().then(() => switchView('loginView')); }
+        function handleLogout() {
+            if (activeExamSession && !isSubmittingExam) {
+                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+            }
+            if(activeTimer) clearInterval(activeTimer);
+            auth.signOut().then(() => switchView('loginView'));
+        }
         auth.onAuthStateChanged(user => { user ? routeUser(user.uid) : switchView('loginView'); });
     </script>
 </body>
