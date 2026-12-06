@@ -151,6 +151,10 @@
         let currentUserRole = 'student';
         let loggedInUserData = {};
 
+        function normalizeSubject(str) {
+            return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
         function toggleDrawer() { document.getElementById('navDrawer').classList.toggle('hidden'); }
 
         function switchView(viewId) {
@@ -307,16 +311,23 @@
                 titleEl.innerText = "📖 My Rich Notes & PDFs";
                 contentEl.innerHTML = `<div id="studentNotesList" class="space-y-4 text-xs">Loading notes...</div>`;
                 let assigned = loggedInUserData.assignedSubjects || [];
+                let normalizedAssigned = assigned.map(s => normalizeSubject(s)).filter(Boolean);
+
                 db.collection('notes').orderBy('createdAt', 'desc').get().then(snap => {
                     let html = '';
                     snap.forEach(doc => {
                         let n = doc.data();
-                        if(assigned.length === 0 || assigned.includes(n.subject)) {
+                        let noteSub = normalizeSubject(n.subject);
+                        let isAssigned = normalizedAssigned.length === 0 || normalizedAssigned.includes(noteSub);
+                        if(isAssigned) {
                             let formattedBody = renderRichBody(n.body);
                             html += `<div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2"><span class="text-[9px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded font-bold">${n.subject}</span><h4 class="font-extrabold text-white text-sm">${n.title}</h4><div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${formattedBody}</div>${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${n.fileName || 'document.pdf'}" class="text-[10px] text-blue-400 underline block mt-1">📄 Download PDF / Resource</a>` : ''}</div>`;
                         }
                     });
                     document.getElementById('studentNotesList').innerHTML = html || '<p class="text-slate-500 text-xs">No notes available for your assigned subjects.</p>';
+                }).catch(err => {
+                    console.error("Error loading notes:", err);
+                    document.getElementById('studentNotesList').innerHTML = `<p class="text-red-400 text-xs">Unable to load notes: ${err.message}</p>`;
                 });
             }
             else if (key === 'cbts') {
