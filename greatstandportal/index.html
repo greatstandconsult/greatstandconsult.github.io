@@ -265,6 +265,20 @@
             return text; // Already stored as rich HTML visual markup
         }
 
+        function toggleNoteReader(noteId) {
+            let panel = document.getElementById(`note_panel_${noteId}`);
+            let btn = document.getElementById(`note_btn_${noteId}`);
+            if (!panel || !btn) return;
+
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                btn.innerText = 'Hide Note';
+            } else {
+                panel.classList.add('hidden');
+                btn.innerText = 'View Note 📖';
+            }
+        }
+
         // ================= STUDENT MODULE ROUTER =================
         function loadStudentModule(key) {
             if(activeTimer) clearInterval(activeTimer);
@@ -309,7 +323,7 @@
             }
             else if (key === 'notes') {
                 titleEl.innerText = "📖 My Rich Notes & PDFs";
-                contentEl.innerHTML = `<div id="studentNotesList" class="space-y-4 text-xs">Loading notes...</div>`;
+                contentEl.innerHTML = `<p class="text-xs text-slate-400 mb-3">Select a note to view:</p><div id="studentNotesList" class="space-y-2.5 text-xs">Loading notes...</div>`;
                 let assigned = loggedInUserData.assignedSubjects || [];
                 let normalizedAssigned = assigned.map(s => normalizeSubject(s)).filter(Boolean);
 
@@ -321,7 +335,22 @@
                         let isAssigned = normalizedAssigned.length === 0 || normalizedAssigned.includes(noteSub);
                         if(isAssigned) {
                             let formattedBody = renderRichBody(n.body);
-                            html += `<div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2"><span class="text-[9px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded font-bold">${n.subject}</span><h4 class="font-extrabold text-white text-sm">${n.title}</h4><div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${formattedBody}</div>${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${n.fileName || 'document.pdf'}" class="text-[10px] text-blue-400 underline block mt-1">📄 Download PDF / Resource</a>` : ''}</div>`;
+                            let safeId = doc.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+                            html += `
+                                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                                    <div class="flex justify-between items-center gap-2">
+                                        <div class="min-w-0">
+                                            <span class="font-bold text-white text-xs block truncate">${n.title}</span>
+                                            <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${n.subject}${n.resourceUrl ? ' • PDF Included' : ''}</span>
+                                        </div>
+                                        <button id="note_btn_${safeId}" onclick="toggleNoteReader('${safeId}')" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">View Note 📖</button>
+                                    </div>
+                                    <div id="note_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5">
+                                        <div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${formattedBody}</div>
+                                        ${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${n.fileName || 'document.pdf'}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
+                                    </div>
+                                </div>
+                            `;
                         }
                     });
                     document.getElementById('studentNotesList').innerHTML = html || '<p class="text-slate-500 text-xs">No notes available for your assigned subjects.</p>';
