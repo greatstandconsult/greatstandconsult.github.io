@@ -11,22 +11,26 @@
         .view-section { display: none; }
         .view-section.active { display: block; }
 
-        /* Full-screen background layer for Login & Dashboard Home */
+        /* Background layer for Login & Dashboard Home */
         #portalBgLayer {
             position: fixed;
             inset: 0;
             z-index: 0;
             background-size: cover;
-            background-position: center 24%;
+            background-position: center 22%;
             background-repeat: no-repeat;
             pointer-events: none;
             transition: opacity 0.25s ease;
+        }
+        body.login-full-photo #portalBgLayer {
+            background-size: contain;
+            background-position: center 18%;
         }
         #portalBgScrim {
             position: fixed;
             inset: 0;
             z-index: 0;
-            background: linear-gradient(180deg, rgba(2, 6, 23, 0.34) 0%, rgba(2, 6, 23, 0.54) 100%);
+            background: linear-gradient(180deg, rgba(2, 6, 23, 0.22) 0%, rgba(2, 6, 23, 0.56) 100%);
             pointer-events: none;
             transition: opacity 0.25s ease;
         }
@@ -46,9 +50,9 @@
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme relative">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme login-full-photo relative">
 
-    <!-- FULL BACKGROUND PHOTO & LIGHT READABILITY SCRIM -->
+    <!-- BACKGROUND PHOTO & LIGHT READABILITY SCRIM -->
     <div id="portalBgLayer" class="opacity-0"></div>
     <div id="portalBgScrim" class="opacity-0"></div>
 
@@ -99,15 +103,15 @@
     <!-- MAIN CONTAINER -->
     <main class="relative z-10 max-w-md mx-auto w-full px-4 py-4 flex-grow flex flex-col justify-end">
 
-        <!-- LOGIN VIEW: Pushed down so both faces in the upper/mid background remain visible -->
-        <div id="loginView" class="view-section active w-full pt-40 pb-2">
-            <div class="bg-slate-900/75 backdrop-blur-sm holiday-card border border-slate-700/80 rounded-2xl p-5 shadow-2xl">
-                <div class="text-center mb-4">
-                    <span class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-1.5">🎄 Holiday &amp; New Year Edition</span>
-                    <h1 class="text-lg font-extrabold text-amber-400">Portal Login</h1>
-                    <p class="text-[11px] text-slate-200 mt-0.5">Great Stand Educational Consult • Enter your credentials.</p>
+        <!-- LOGIN VIEW: Full un-cropped photo above, compact login card below -->
+        <div id="loginView" class="view-section active w-full pt-48 pb-1">
+            <div class="bg-slate-900/80 backdrop-blur-sm holiday-card border border-slate-700/80 rounded-2xl p-4 shadow-2xl">
+                <div class="text-center mb-3">
+                    <span class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-1">🎄 Holiday &amp; New Year Edition</span>
+                    <h1 class="text-base font-extrabold text-amber-400">Portal Login</h1>
+                    <p class="text-[11px] text-slate-200">Great Stand Educational Consult • Enter your credentials.</p>
                 </div>
-                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-2.5">
                     <div>
                         <label class="block text-[10px] font-bold text-slate-200 mb-1 uppercase">Email Address</label>
                         <input type="email" id="loginEmail" required class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
@@ -220,6 +224,8 @@
             const bgScrim = document.getElementById('portalBgScrim');
             const isLoginActive = document.getElementById('loginView')?.classList.contains('active');
             const shouldShow = Boolean(currentBrandImageUrl) && (isLoginActive || isOnDashboardHome);
+
+            document.body.classList.toggle('login-full-photo', Boolean(isLoginActive));
 
             if (!bgLayer || !bgScrim) return;
 
