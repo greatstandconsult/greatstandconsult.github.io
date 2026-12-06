@@ -106,12 +106,13 @@
 
         <!-- STUDENT PORTAL VIEW -->
         <div id="standardView" class="view-section space-y-4">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
                 <div>
                     <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
                     <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1">Welcome</h2>
+                    <div id="studentExamTagsHeader" class="flex flex-wrap gap-1 mt-1.5"></div>
                 </div>
-                <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold">Online Student</span>
+                <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Online Student</span>
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
@@ -147,12 +148,17 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
 
+        const EXAM_OPTIONS = ['WAEC', 'JAMB UTME', 'Post-UTME', 'NECO'];
+
         let activeTimer = null;
         let currentUserRole = 'student';
         let loggedInUserData = {};
         let editingNoteId = null;
         let adminNotesCache = {};
         let adminPaymentsCache = [];
+        let studentsLookupCache = {};
+        let studentLoadedNotes = [];
+        let activeNoteSubjectFilter = 'all';
 
         function normalizeSubject(str) {
             return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -164,6 +170,17 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
+        }
+
+        function renderStudentExamBadges() {
+            let el = document.getElementById('studentExamTagsHeader');
+            if(!el) return;
+            let exams = Array.isArray(loggedInUserData.targetExams) ? loggedInUserData.targetExams : [];
+            if(exams.length === 0) {
+                el.innerHTML = `<span class="text-[9px] text-slate-400">No target exams selected yet</span>`;
+                return;
+            }
+            el.innerHTML = exams.map(ex => `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold">${escapeHtml(ex)}</span>`).join('');
         }
 
         function toggleDrawer() { document.getElementById('navDrawer').classList.toggle('hidden'); }
@@ -239,6 +256,7 @@
                     <a href="#" onclick="loadStudentModule('results')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏆 My Results & Corrections</a>
                     <a href="#" onclick="loadStudentModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📅 Class Timetable</a>
                     <a href="#" onclick="loadStudentModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">💳 My Payments</a>
+                    <a href="#" onclick="loadStudentModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">👤 My Exams & Profile</a>
                 `;
             }
         }
@@ -263,6 +281,75 @@
             }
         }
 
+        function openNotesForSubject(subjectName) {
+            activeNoteSubjectFilter = subjectName ? normalizeSubject(subjectName) : 'all';
+            loadStudentModule('notes');
+        }
+
+        function setStudentNoteFilter(filterKey) {
+            activeNoteSubjectFilter = filterKey || 'all';
+            renderFilteredStudentNotes();
+        }
+
+        function renderFilteredStudentNotes() {
+            let pillsEl = document.getElementById('studentNoteFilterPills');
+            let listEl = document.getElementById('studentNotesList');
+            if (!listEl) return;
+
+            let uniqueSubjects = [];
+            let seenSubs = new Set();
+            studentLoadedNotes.forEach(item => {
+                let rawSub = String(item.data.subject || '').trim();
+                let norm = normalizeSubject(rawSub);
+                if (norm && !seenSubs.has(norm)) {
+                    seenSubs.add(norm);
+                    uniqueSubjects.push({ label: rawSub, norm });
+                }
+            });
+
+            if (pillsEl) {
+                let pillsHtml = `<button type="button" onclick="setStudentNoteFilter('all')" class="text-[10px] px-2.5 py-1 rounded-full font-bold border ${activeNoteSubjectFilter === 'all' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-950 text-slate-300 border-slate-800'}">All (${studentLoadedNotes.length})</button>`;
+                uniqueSubjects.forEach(s => {
+                    let isSelected = activeNoteSubjectFilter === s.norm;
+                    pillsHtml += `<button type="button" onclick="setStudentNoteFilter('${escapeHtml(s.norm)}')" class="text-[10px] px-2.5 py-1 rounded-full font-bold border ${isSelected ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-950 text-slate-300 border-slate-800'}">${escapeHtml(s.label)}</button>`;
+                });
+                pillsEl.innerHTML = pillsHtml;
+            }
+
+            let visibleNotes = studentLoadedNotes.filter(item => {
+                if (activeNoteSubjectFilter === 'all') return true;
+                return normalizeSubject(item.data.subject) === activeNoteSubjectFilter;
+            });
+
+            if (visibleNotes.length === 0) {
+                listEl.innerHTML = '<p class="text-slate-500 text-xs">No notes available for this selection.</p>';
+                return;
+            }
+
+            let html = '';
+            visibleNotes.forEach(item => {
+                let n = item.data;
+                let formattedBody = renderRichBody(n.body);
+                let safeId = item.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+                html += `
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                        <div class="flex justify-between items-center gap-2">
+                            <div class="min-w-0">
+                                <span class="font-bold text-white text-xs block truncate">${escapeHtml(n.title)}</span>
+                                <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${escapeHtml(n.subject)}${n.resourceUrl ? ' • PDF Included' : ''}</span>
+                            </div>
+                            <button id="note_btn_${safeId}" onclick="toggleNoteReader('${safeId}')" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">View Note 📖</button>
+                        </div>
+                        <div id="note_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5">
+                            <div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${formattedBody}</div>
+                            ${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${escapeHtml(n.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            listEl.innerHTML = html;
+        }
+
         // ================= STUDENT MODULE ROUTER =================
         function loadStudentModule(key) {
             if(activeTimer) clearInterval(activeTimer);
@@ -272,18 +359,30 @@
 
             if (key === 'dashboard') {
                 titleEl.innerText = "🏠 Student Dashboard";
+                let subCount = loggedInUserData.assignedSubjects ? loggedInUserData.assignedSubjects.length : 0;
                 contentEl.innerHTML = `
                     <div class="space-y-4">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                                <span class="text-[10px] text-slate-400 uppercase font-bold block">Assigned Subjects</span>
-                                <span class="text-xl font-black text-amber-400">${loggedInUserData.assignedSubjects ? loggedInUserData.assignedSubjects.length : 0} Subjects</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="text-[9px] text-slate-400 uppercase font-bold block">Subjects</span>
+                                <span class="text-base font-black text-amber-400">${subCount}</span>
                             </div>
-                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                                <span class="text-[10px] text-slate-400 uppercase font-bold block">Status</span>
-                                <span class="text-xs font-black text-emerald-400 mt-1 block">Active Student</span>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="text-[9px] text-slate-400 uppercase font-bold block">CBT Taken</span>
+                                <span id="dashCbtCount" class="text-base font-black text-emerald-400">...</span>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="text-[9px] text-slate-400 uppercase font-bold block">Avg Score</span>
+                                <span id="dashCbtAvg" class="text-base font-black text-blue-400">...</span>
                             </div>
                         </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                            <button type="button" onclick="activeNoteSubjectFilter='all'; loadStudentModule('notes');" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Notes</button>
+                            <button type="button" onclick="loadStudentModule('cbts')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-emerald-400">🧪 CBT</button>
+                            <button type="button" onclick="loadStudentModule('timetable')" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-blue-400">📅 Timetable</button>
+                        </div>
+
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
                             <h4 class="text-xs font-bold text-amber-400">📢 Announcements & Campus Updates</h4>
                             <div id="studentDashAnnounce" class="space-y-2 text-xs text-slate-300">Loading announcements...</div>
@@ -291,6 +390,21 @@
                     </div>
                 `;
                 loadDashboardFeed('studentDashAnnounce');
+                if (auth.currentUser) {
+                    db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).get().then(snap => {
+                        let cEl = document.getElementById('dashCbtCount');
+                        let aEl = document.getElementById('dashCbtAvg');
+                        if (!cEl || !aEl) return;
+                        cEl.innerText = snap.size;
+                        if (snap.size === 0) {
+                            aEl.innerText = '0%';
+                            return;
+                        }
+                        let sum = 0;
+                        snap.forEach(d => { sum += Number(d.data().percentage || 0); });
+                        aEl.innerText = `${Math.round(sum / snap.size)}%`;
+                    }).catch(() => {});
+                }
             }
             else if (key === 'courses') {
                 titleEl.innerText = "🎓 My Assigned Subjects";
@@ -300,44 +414,43 @@
                     html = `<p class="text-xs text-amber-400 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20">No subjects assigned yet. Contact Super Admin.</p>`;
                 } else {
                     assigned.forEach(sub => {
-                        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(sub)}</span><span class="text-[10px] text-slate-400">Authorized curriculum</span></div><span class="text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">Enrolled</span></div>`;
+                        html += `
+                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
+                                <div class="min-w-0">
+                                    <span class="font-bold text-white block truncate">${escapeHtml(sub)}</span>
+                                    <span class="text-[10px] text-emerald-400 font-semibold">Enrolled</span>
+                                </div>
+                                <button type="button" onclick="openNotesForSubject('${escapeHtml(sub)}')" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">View Notes</button>
+                            </div>
+                        `;
                     });
                 }
                 contentEl.innerHTML = `<div class="space-y-2">${html}</div>`;
             }
             else if (key === 'notes') {
                 titleEl.innerText = "📖 My Rich Notes & PDFs";
-                contentEl.innerHTML = `<p class="text-xs text-slate-400 mb-3">Select a note to view:</p><div id="studentNotesList" class="space-y-2.5 text-xs">Loading notes...</div>`;
+                contentEl.innerHTML = `
+                    <div id="studentNoteFilterPills" class="flex flex-wrap gap-1.5 mb-3"></div>
+                    <div id="studentNotesList" class="space-y-2.5 text-xs">Loading notes...</div>
+                `;
                 let assigned = loggedInUserData.assignedSubjects || [];
                 let normalizedAssigned = assigned.map(s => normalizeSubject(s)).filter(Boolean);
 
                 db.collection('notes').orderBy('createdAt', 'desc').get().then(snap => {
-                    let html = '';
+                    studentLoadedNotes = [];
                     snap.forEach(doc => {
                         let n = doc.data();
                         let noteSub = normalizeSubject(n.subject);
                         let isAssigned = normalizedAssigned.length === 0 || normalizedAssigned.includes(noteSub);
                         if(isAssigned) {
-                            let formattedBody = renderRichBody(n.body);
-                            let safeId = doc.id.replace(/[^a-zA-Z0-9_-]/g, '_');
-                            html += `
-                                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
-                                    <div class="flex justify-between items-center gap-2">
-                                        <div class="min-w-0">
-                                            <span class="font-bold text-white text-xs block truncate">${escapeHtml(n.title)}</span>
-                                            <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${escapeHtml(n.subject)}${n.resourceUrl ? ' • PDF Included' : ''}</span>
-                                        </div>
-                                        <button id="note_btn_${safeId}" onclick="toggleNoteReader('${safeId}')" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">View Note 📖</button>
-                                    </div>
-                                    <div id="note_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5">
-                                        <div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${formattedBody}</div>
-                                        ${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${escapeHtml(n.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
-                                    </div>
-                                </div>
-                            `;
+                            studentLoadedNotes.push({ id: doc.id, data: n });
                         }
                     });
-                    document.getElementById('studentNotesList').innerHTML = html || '<p class="text-slate-500 text-xs">No notes available for your assigned subjects.</p>';
+                    let availableNorms = new Set(studentLoadedNotes.map(item => normalizeSubject(item.data.subject)));
+                    if (activeNoteSubjectFilter !== 'all' && !availableNorms.has(activeNoteSubjectFilter)) {
+                        activeNoteSubjectFilter = 'all';
+                    }
+                    renderFilteredStudentNotes();
                 }).catch(err => {
                     console.error("Error loading notes:", err);
                     document.getElementById('studentNotesList').innerHTML = `<p class="text-red-400 text-xs">Unable to load notes: ${escapeHtml(err.message)}</p>`;
@@ -405,6 +518,41 @@
                     document.getElementById('myPaymentsList').innerHTML = html || '<p class="text-slate-500 text-xs">No receipts found.</p>';
                 });
             }
+            else if (key === 'profile') {
+                titleEl.innerText = "👤 My Exams & Profile";
+                let selectedExams = Array.isArray(loggedInUserData.targetExams) ? loggedInUserData.targetExams : [];
+                let checkboxesHtml = EXAM_OPTIONS.map(ex => {
+                    let checked = selectedExams.includes(ex) ? 'checked' : '';
+                    return `<label class="flex items-center gap-2 bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-xs"><input type="checkbox" name="studentExamCheck" value="${escapeHtml(ex)}" ${checked}> <span>${escapeHtml(ex)}</span></label>`;
+                }).join('');
+
+                contentEl.innerHTML = `
+                    <div class="space-y-4 text-xs">
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Student Name</span>
+                            <span class="font-bold text-white text-sm block">${escapeHtml(loggedInUserData.name || 'Student')}</span>
+                            <span class="text-[11px] text-slate-400 block">${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}</span>
+                        </div>
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                            <p class="font-bold text-amber-400">🎯 Exams You Are Preparing For (Select All That Apply)</p>
+                            <div class="grid grid-cols-2 gap-2">${checkboxesHtml}</div>
+                            <button type="button" onclick="saveStudentTargetExams()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save My Exams 💾</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function saveStudentTargetExams() {
+            if(!auth.currentUser) return;
+            let checked = Array.from(document.querySelectorAll('input[name="studentExamCheck"]:checked')).map(cb => cb.value);
+            db.collection('users').doc(auth.currentUser.uid).set({ targetExams: checked }, { merge: true })
+                .then(() => {
+                    loggedInUserData.targetExams = checked;
+                    renderStudentExamBadges();
+                    alert('Your exam selections have been saved.');
+                })
+                .catch(err => alert('Could not save exams: ' + err.message));
         }
 
         // Toggle Correction Review
@@ -516,7 +664,7 @@
                 contentEl.innerHTML = `
                     <div class="space-y-3 text-xs">
                         <p class="text-slate-400 font-bold">Assign subjects (General, Sciences, Arts, Commercial):</p>
-                        <select id="targetStudentSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="">Loading students...</option></select>
+                        <select id="targetStudentSelect" onchange="applyStudentSubjectsToCheckboxes(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="">Loading students...</option></select>
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-3 max-h-72 overflow-y-auto">
                             <div>
                                 <span class="text-amber-400 font-black block mb-1">🌐 General Subjects</span>
@@ -552,10 +700,16 @@
                         <button onclick="saveStudentSubjects()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Assigned Subjects 🚀</button>
                     </div>
                 `;
+                studentsLookupCache = {};
                 db.collection('users').where('role', '==', 'student').get().then(snap => {
                     let opts = '<option value="">-- Choose Student --</option>';
-                    snap.forEach(d => { let u = d.data(); opts += `<option value="${d.id}">${escapeHtml(u.name || 'Student')} (${escapeHtml(u.email)})</option>`; });
-                    document.getElementById('targetStudentSelect').innerHTML = opts;
+                    snap.forEach(d => {
+                        let u = d.data();
+                        studentsLookupCache[d.id] = u;
+                        opts += `<option value="${d.id}">${escapeHtml(u.name || 'Student')} (${escapeHtml(u.email)})</option>`;
+                    });
+                    let sel = document.getElementById('targetStudentSelect');
+                    if (sel) sel.innerHTML = opts;
                 });
             }
             // Rich Notes Management & PDF (Create + Edit in Place + Delete)
@@ -749,7 +903,7 @@
 
             let secondaryApp = firebase.initializeApp(firebaseConfig, 'Sec_' + Date.now());
             secondaryApp.auth().createUserWithEmailAndPassword(email, password)
-                .then(cred => db.collection('users').doc(cred.user.uid).set({ name, email, role, status: 'active', assignedSubjects: [] }))
+                .then(cred => db.collection('users').doc(cred.user.uid).set({ name, email, role, status: 'active', assignedSubjects: [], targetExams: [] }))
                 .then(() => { alert('Account created successfully!'); secondaryApp.auth().signOut(); secondaryApp.delete(); loadModule('userManagement'); })
                 .catch(err => { alert(err.message); secondaryApp.auth().signOut(); secondaryApp.delete(); });
         }
@@ -797,6 +951,15 @@
             }
         }
 
+        function applyStudentSubjectsToCheckboxes(studentUid) {
+            let assigned = (studentUid && studentsLookupCache[studentUid] && Array.isArray(studentsLookupCache[studentUid].assignedSubjects))
+                ? studentsLookupCache[studentUid].assignedSubjects.map(s => normalizeSubject(s))
+                : [];
+            document.querySelectorAll('input[name="subjectCheck"]').forEach(cb => {
+                cb.checked = assigned.includes(normalizeSubject(cb.value));
+            });
+        }
+
         function saveStudentSubjects() {
             let studentUid = document.getElementById('targetStudentSelect').value;
             if(!studentUid) { alert('Select a student first.'); return; }
@@ -804,7 +967,12 @@
             let subjects = Array.from(checkboxes).map(cb => cb.value);
 
             db.collection('users').doc(studentUid).update({ assignedSubjects: subjects })
-                .then(() => alert('Subjects successfully assigned!'))
+                .then(() => {
+                    if(studentsLookupCache[studentUid]) {
+                        studentsLookupCache[studentUid].assignedSubjects = subjects;
+                    }
+                    alert('Subjects successfully assigned!');
+                })
                 .catch(err => alert('Error: ' + err.message));
         }
 
@@ -1188,7 +1356,7 @@
 
         function routeUser(uid) {
             db.collection('users').doc(uid).get().then(doc => {
-                let userData = doc.exists ? doc.data() : { role: 'student', name: 'Student', status: 'active', assignedSubjects: [] };
+                let userData = doc.exists ? doc.data() : { role: 'student', name: 'Student', status: 'active', assignedSubjects: [], targetExams: [] };
                 
                 if(userData.status === 'suspended') {
                     alert('Your account has been suspended by the Super Admin.');
@@ -1226,6 +1394,7 @@
                     loadModule('dashboard');
                 } else {
                     document.getElementById('standardUserName').innerText = `Welcome, ${userData.name || 'Student'}`;
+                    renderStudentExamBadges();
                     switchView('standardView');
                     loadStudentModule('dashboard');
                 }
