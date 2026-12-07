@@ -177,12 +177,13 @@
             adminAvatarUrl: ""
         };
 
-        // Configure your secure backend AI proxy URL here or inside 13. Portal Settings
+        // Great Stand AI works automatically out of the box (no setup required).
+        // Optional: set endpointUrl if you ever host a custom proxy.
         const GREAT_STAND_AI_CONFIG = {
             name: "Great Stand AI",
-            endpointUrl: "", // e.g. "https://us-central1-great-stand-portal.cloudfunctions.net/greatStandAi"
-            model: "gemini-3.5-flash-lite",
-            systemInstruction: "You are Great Stand AI, a patient, encouraging Nigerian secondary school and exam-prep tutor for Great Stand Educational Consult (WAEC, JAMB UTME, Post-UTME, and NECO). Explain concepts step-by-step using simple language, relatable examples, and clean Unicode symbols (such as ×, ÷, ², √, →, ≠) instead of raw LaTeX code."
+            endpointUrl: "",
+            autoEndpointUrl: "https://text.pollinations.ai",
+            systemInstruction: "You are Great Stand AI, a patient, encouraging tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Explain concepts step-by-step in clear, simple language with relatable examples and common exam traps. Use clean Unicode symbols (such as ×, ÷, ², √, →, ≠) instead of raw LaTeX code."
         };
 
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -322,7 +323,7 @@
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Finance &amp; Portal</div>
                     <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Payments &amp; Receipts</a>
                     <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Revenue &amp; Analytics</a>
-                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. Portal Settings &amp; Great Stand AI</a>
+                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. Portal Settings</a>
                     <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">14. Admin Profile</a>
                 `;
             } else if (lowerRole === 'tutor') {
@@ -571,7 +572,7 @@
                 let firstName = (loggedInUserData.name || 'Student').split(' ')[0];
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: `Hello ${firstName}! 👋 I am Great Stand AI, your study assistant. Ask me to explain any WAEC, JAMB, Post-UTME, or NECO topic, break down a formula, or give you practice questions.`
+                    text: `Hello ${firstName}! 👋 I am Great Stand AI and I'm ready to help automatically. Ask me to explain any WAEC, JAMB, Post-UTME, or NECO topic, walk through a calculation, or test you with practice questions.`
                 });
             }
 
@@ -593,7 +594,7 @@
                 `;
             }).join('') + (isGreatStandAiLoading ? `
                 <div class="flex justify-start">
-                    <div class="bg-slate-900 border border-slate-800 text-amber-300 text-xs px-3 py-2 rounded-2xl animate-pulse">🤖 Great Stand AI is thinking...</div>
+                    <div class="bg-slate-900 border border-slate-800 text-amber-300 text-xs px-3 py-2 rounded-2xl animate-pulse">🤖 Great Stand AI is answering...</div>
                 </div>
             ` : '');
 
@@ -616,13 +617,43 @@
             askGreatStandAi();
         }
 
+        function buildTutorPrompt(question, subject, noteCtx, history) {
+            let exams = Array.isArray(loggedInUserData.targetExams) && loggedInUserData.targetExams.length
+                ? loggedInUserData.targetExams.join(', ')
+                : 'WAEC, JAMB UTME, Post-UTME, NECO';
+            let subLabel = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'General');
+            let recentHistory = (history || []).slice(-6).map(m => `${m.role === 'user' ? 'Student' : 'Great Stand AI'}: ${m.text}`).join('\n');
+            let noteBlock = noteCtx
+                ? `\nReference Note Title: ${noteCtx.title} (${noteCtx.subject})\nNote Excerpt:\n${noteCtx.excerpt}\n`
+                : '';
+
+            return `${GREAT_STAND_AI_CONFIG.systemInstruction}
+Student Target Exams: ${exams}
+Selected Subject: ${subLabel}
+${noteBlock}
+Recent Conversation:
+${recentHistory}
+
+Student's New Question: ${question}`;
+        }
+
         function generateLocalStudyHelperReply(question, subject, noteCtx) {
+            let subLabel = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'this topic');
             let qLower = question.toLowerCase();
-            let subLabel = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'your subject');
-            if (noteCtx && (qLower.includes('explain') || qLower.includes('summary') || qLower.includes('understand') || qLower.includes('confused'))) {
-                return `Here is a quick breakdown of "${noteCtx.title}" (${noteCtx.subject}):\n\n1. Core Focus: Read the definition and rule first before looking at the worked examples.\n2. Key Excerpt from Your Note:\n"${noteCtx.excerpt.slice(0, 380)}${noteCtx.excerpt.length > 380 ? '...' : ''}"\n\n3. Study Tip: Try solving one example without looking at the solution, then check each step.\n\n(Note to Admin: Connect your Gemini Cloud Function URL in 13. Portal Settings to unlock full live AI answers for every question.)`;
+
+            if (noteCtx) {
+                return `Here is a step-by-step guide for "${noteCtx.title}" (${noteCtx.subject}):\n\n1. Main Idea: Focus on the core definition, rule, or formula first before memorizing details.\n2. From Your Note:\n"${noteCtx.excerpt.slice(0, 420)}${noteCtx.excerpt.length > 420 ? '...' : ''}"\n\n3. How to Tackle "${question}":\n• Break the problem into smaller parts.\n• Check signs, units, or grammar agreement carefully.\n• Try one practice question on your own to lock it in.`;
             }
-            return `Great question on ${subLabel}! Here is how to approach "${question}":\n\n1. Identify what the question is asking for and list the given facts or formulas.\n2. Break the problem into small steps instead of jumping straight to the final option.\n3. Watch out for common WAEC/JAMB traps like unit conversions, negative signs, or concord rules.\n\n(Admin Setup Tip: Add your Great Stand AI backend endpoint URL in 13. Portal Settings so Great Stand AI can generate full custom explanations in real time.)`;
+
+            if (qLower.includes('trap') || qLower.includes('mistake')) {
+                return `Common exam traps in ${subLabel}:\n\n1. Rushing past key words like "NOT", "EXCEPT", "INCORRECT", or "LEAST".\n2. Mixing up units (e.g., cm vs m, minutes vs seconds, or signs when expanding brackets).\n3. Picking an option that sounds familiar without checking every condition in the question.`;
+            }
+
+            if (qLower.includes('question') || qLower.includes('practice')) {
+                return `Practice drill for ${subLabel}:\n\n1. State the main rule or formula for "${question}" in your own words.\n2. Identify the given values or clues in a past question.\n3. Solve step-by-step and verify your answer before choosing an option.\n\nTell me a specific topic or paste a question and we will solve it together!`;
+            }
+
+            return `Here is how to break down "${question}" in ${subLabel}:\n\n1. Understand What Is Asked: Read the question twice and underline the exact goal or unknown.\n2. Recall the Rule / Formula: Bring up the principle that connects the given facts to what you need.\n3. Solve Step-by-Step: Work one line at a time, keeping signs and units clear, then double-check your final answer.`;
         }
 
         async function askGreatStandAi(e) {
@@ -643,44 +674,73 @@
             renderGreatStandAiChat();
 
             try {
-                if (!GREAT_STAND_AI_CONFIG.endpointUrl) {
-                    await new Promise(r => setTimeout(r, 450));
-                    let fallbackReply = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
-                    greatStandAiMessages.push({ role: 'ai', text: fallbackReply });
-                } else {
-                    let idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
-                    let payload = {
-                        prompt: question,
-                        subject: selectedSubject,
-                        targetExams: Array.isArray(loggedInUserData.targetExams) ? loggedInUserData.targetExams : [],
-                        studentName: loggedInUserData.name || 'Student',
-                        noteContext: greatStandAiContextNote,
-                        history: greatStandAiMessages.slice(-8),
-                        model: GREAT_STAND_AI_CONFIG.model,
-                        systemInstruction: GREAT_STAND_AI_CONFIG.systemInstruction
-                    };
+                let fullPrompt = buildTutorPrompt(question, selectedSubject, greatStandAiContextNote, greatStandAiMessages);
+                let replyText = '';
 
+                if (GREAT_STAND_AI_CONFIG.endpointUrl) {
+                    let idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
                     let res = await fetch(GREAT_STAND_AI_CONFIG.endpointUrl, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             ...(idToken ? { 'Authorization': `Bearer ${idToken}` } : {})
                         },
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify({
+                            prompt: question,
+                            fullPrompt,
+                            subject: selectedSubject,
+                            targetExams: Array.isArray(loggedInUserData.targetExams) ? loggedInUserData.targetExams : [],
+                            studentName: loggedInUserData.name || 'Student',
+                            noteContext: greatStandAiContextNote,
+                            history: greatStandAiMessages.slice(-8),
+                            systemInstruction: GREAT_STAND_AI_CONFIG.systemInstruction
+                        })
                     });
-
-                    if (!res.ok) {
-                        throw new Error(`Server responded with ${res.status}`);
+                    if (res.ok) {
+                        let data = await res.json();
+                        replyText = data.reply || data.answer || data.text || '';
                     }
-                    let data = await res.json();
-                    let replyText = data.reply || data.answer || data.text || 'I could not generate a response right now. Please try rephrasing your question.';
-                    greatStandAiMessages.push({ role: 'ai', text: replyText });
                 }
-            } catch (err) {
-                greatStandAiMessages.push({
-                    role: 'ai',
-                    text: `Sorry, I couldn't reach the Great Stand AI server right now (${err.message}). Please check your internet connection or try again shortly.`
-                });
+
+                if (!replyText && GREAT_STAND_AI_CONFIG.autoEndpointUrl) {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 12000);
+                    try {
+                        let res = await fetch(GREAT_STAND_AI_CONFIG.autoEndpointUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                messages: [
+                                    { role: 'system', content: GREAT_STAND_AI_CONFIG.systemInstruction },
+                                    ...greatStandAiMessages.slice(-6).map(m => ({
+                                        role: m.role === 'user' ? 'user' : 'assistant',
+                                        content: m.text
+                                    })),
+                                    { role: 'user', content: fullPrompt }
+                                ],
+                                model: 'openai'
+                            }),
+                            signal: controller.signal
+                        });
+                        if (res.ok) {
+                            let raw = (await res.text() || '').trim();
+                            if (raw && !raw.startsWith('<!DOCTYPE') && !raw.startsWith('<html')) {
+                                replyText = raw;
+                            }
+                        }
+                    } finally {
+                        clearTimeout(timeoutId);
+                    }
+                }
+
+                if (!replyText) {
+                    replyText = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
+                }
+
+                greatStandAiMessages.push({ role: 'ai', text: replyText });
+            } catch (_err) {
+                let fallbackReply = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
+                greatStandAiMessages.push({ role: 'ai', text: fallbackReply });
             } finally {
                 isGreatStandAiLoading = false;
                 renderGreatStandAiChat();
@@ -997,7 +1057,7 @@
                 reminders: "10. Session Notes & Reminders",
                 payments: "11. Payments & Receipts",
                 analytics: "12. Revenue & Analytics",
-                settings: "13. Portal Settings & Great Stand AI",
+                settings: "13. Portal Settings",
                 profile: "14. Admin Profile"
             };
 
@@ -1301,9 +1361,9 @@
                         <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                            <span class="text-[10px] font-black text-amber-400 uppercase block">🤖 Great Stand AI Endpoint URL</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Paste your Firebase Cloud Function / AI proxy URL so students can chat with Great Stand AI safely without exposing API keys.</p>
-                            <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="https://us-central1-great-stand-portal.cloudfunctions.net/greatStandAi" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Automatic Mode Active)</span>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">Great Stand AI responds automatically with no setup required. Leave blank to use automatic mode, or enter a custom endpoint URL only if you want to override it.</p>
+                            <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom endpoint URL..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         </div>
 
                         <label class="block text-[10px] font-bold text-slate-400 uppercase">Header Avatar URL</label>
@@ -1404,7 +1464,7 @@
                 adminAvatarUrl: aAv,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true }).then(() => {
-                alert('Portal & Great Stand AI settings saved!');
+                alert('Portal settings saved!');
             }).catch(() => {
                 alert('Portal settings updated locally!');
             });
