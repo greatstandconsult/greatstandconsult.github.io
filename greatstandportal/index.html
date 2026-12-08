@@ -179,7 +179,7 @@
         const GREAT_STAND_AI_CONFIG = {
             name: "Great Stand AI",
             endpointUrl: "",
-            systemInstruction: "You are Great Stand AI, a clear, thorough tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Honor exact requested counts and formats, explain concepts in plain, direct language with clear examples, and end with a helpful follow-up question using clean Unicode symbols (×, ÷, ², ³, √, →, ≠) rather than raw LaTeX."
+            systemInstruction: "You are Great Stand AI, an open, adaptable assistant inside Great Stand Educational Consult. Answer any question from any angle, perspective, or subject naturally and directly, honor requested counts or formats, avoid forcing a single rigid template or persona, and end with a helpful follow-up question."
         };
 
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -346,7 +346,7 @@
                 roleTitle.innerText = "STUDENT MENU";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadStudentModule('dashboard')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏠 Dashboard</a>
-                    <a href="#" onclick="loadStudentModule('aiTutor')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🤖 Great Stand AI (Study Helper)</a>
+                    <a href="#" onclick="loadStudentModule('aiTutor')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🤖 Great Stand AI (Open Assistant)</a>
                     <a href="#" onclick="loadStudentModule('courses')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🎓 My Assigned Subjects</a>
                     <a href="#" onclick="loadStudentModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📖 My Rich Notes &amp; PDFs</a>
                     <a href="#" onclick="loadStudentModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🧪 CBT / Tests</a>
@@ -545,7 +545,7 @@
             listEl.innerHTML = html;
         }
 
-        // ================= GREAT STAND AI ENGINE =================
+        // ================= OPEN, ANGLE-AWARE GREAT STAND AI ENGINE =================
         function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
             const canvas = document.createElement('canvas');
             canvas.width = 640;
@@ -553,9 +553,9 @@
             const ctx = canvas.getContext('2d');
             if (!ctx) return '';
 
-            const cleanTopic = String(topicText || 'Study Concept').trim();
+            const cleanTopic = String(topicText || 'Open Topic').trim();
             const lower = cleanTopic.toLowerCase();
-            const sub = String(subjectLabel || 'General').trim();
+            const sub = String(subjectLabel || 'Open').trim();
 
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -569,7 +569,7 @@
 
             ctx.fillStyle = '#fbbf24';
             ctx.font = 'bold 16px sans-serif';
-            ctx.fillText(`GREAT STAND AI • VISUAL STUDY DIAGRAM (${sub.toUpperCase()})`, 26, 36);
+            ctx.fillText(`GREAT STAND AI • VISUAL OVERVIEW (${sub.toUpperCase()})`, 26, 36);
 
             ctx.fillStyle = '#cbd5e1';
             ctx.font = '13px sans-serif';
@@ -599,9 +599,9 @@
                 });
             } else {
                 const steps = [
-                    { title: 'STEP 1: UNDERSTAND', line1: 'Define core rule', line2: '& given values', color: '#38bdf8' },
-                    { title: 'STEP 2: APPLY & SOLVE', line1: 'Show clear working', line2: '& check signs/units', color: '#fbbf24' },
-                    { title: 'STEP 3: VERIFY & TEST', line1: 'Review final answer', line2: '& solve past Qs', color: '#34d399' }
+                    { title: 'ANGLE 1: THE IDEA', line1: 'What it means', line2: '& why it matters', color: '#38bdf8' },
+                    { title: 'ANGLE 2: IN ACTION', line1: 'How it works in', line2: 'real situations', color: '#fbbf24' },
+                    { title: 'ANGLE 3: PERSPECTIVES', line1: 'Different views,', line2: 'trade-offs & details', color: '#34d399' }
                 ];
                 steps.forEach((st, idx) => {
                     const x = 36 + idx * 196;
@@ -623,7 +623,7 @@
 
             ctx.fillStyle = '#94a3b8';
             ctx.font = '11px sans-serif';
-            ctx.fillText('Great Stand Educational Consult • WAEC • JAMB UTME • Post-UTME • NECO', 26, 314);
+            ctx.fillText('Great Stand Educational Consult • Open Q&A Across Any Topic & Perspective', 26, 314);
 
             return canvas.toDataURL('image/png');
         }
@@ -828,7 +828,7 @@
             return 1;
         }
 
-        function buildConcordResponse(cleanQ, qLower) {
+        function buildConcordResponse(cleanQ) {
             const count = extractCountFromPhrase(cleanQ, 5);
             const exPerItem = extractExamplesCount(cleanQ, count);
 
@@ -861,7 +861,7 @@
             const exPerLaw = extractExamplesCount(cleanQ, count);
 
             const laws = INDICES_LAWS_BANK.slice(0, Math.min(count, INDICES_LAWS_BANK.length));
-            let out = `Indices (Laws of Indices) — Direct Guide:\n` +
+            let out = `Indices (Laws of Indices):\n` +
                 `An index (or exponent/power) shows how many times a base is multiplied by itself (e.g., a³ = a × a × a).\n\n`;
 
             laws.forEach((law, idx) => {
@@ -877,12 +877,25 @@
             return out.trim();
         }
 
-        function buildPhysicsResponse() {
-            return `Physics (Study of Matter, Energy, Space, Time & Forces):\n\n` +
-                `• What Physics Is: Physics is the natural science that studies how matter and energy behave and interact across the universe—from falling objects and moving cars to sound, light, electricity, and atoms.\n` +
-                `• Main Branches (WAEC / JAMB): Mechanics (motion, forces, work, energy, power), Thermal Physics (temperature, heat transfer, gas laws), Waves & Optics (sound, light, reflection, refraction), Electricity & Magnetism (current, voltage, resistance, electromagnetism), and Modern/Atomic Physics.\n` +
-                `• SI Units Matter: Always convert to standard SI units before substituting into formulas—such as distance in meters (m), time in seconds (s), mass in kilograms (kg), and force in newtons (N).\n` +
-                `• Worked Example (Speed & Force): A car of mass m = 1,200 kg accelerates at a = 2 m/s². Force F = m × a = 1,200 × 2 = 2,400 N.`;
+        function buildPhysicsResponse(qLower) {
+            const isShortDef = /^\s*(define|what is|what's)\s+physics\s*[?.!]*\s*$/i.test(qLower);
+            if (isShortDef) {
+                return `Physics is the branch of science that studies matter, energy, space, time, and how forces make things move or interact—from everyday motion, heat, sound, and light to electricity and atoms.`;
+            }
+            return `Physics:\n` +
+                `Physics is the science of how matter and energy behave and interact, covering motion, forces, heat, waves, light, electricity, magnetism, and atomic structure.\n\n` +
+                `• Everyday & Practical Angles: Explains how vehicles brake, how lenses focus light, how circuits power appliances, and how pressure and temperature change in gases and liquids.\n` +
+                `• Key Habit: Pay attention to units (like m, s, kg, N, V, A) and what quantity a question is actually asking for.`;
+        }
+
+        function buildChemistryResponse(qLower) {
+            const isShortDef = /^\s*(define|what is|what's)\s+chemistry\s*[?.!]*\s*$/i.test(qLower);
+            if (isShortDef) {
+                return `Chemistry is the branch of science that studies matter—what substances are made of (atoms, elements, compounds, and mixtures), their properties, and how they react or transform into new substances.`;
+            }
+            return `Chemistry:\n` +
+                `Chemistry studies the composition, structure, properties, and changes of matter—how atoms bond, how elements and compounds behave, and how chemical reactions occur.\n\n` +
+                `• Different Angles: Can be approached through daily life (cooking, rusting, soap, medicine, batteries), lab observation and reactions, or quantitative relationships (equations, moles, concentrations).`;
         }
 
         function buildDifferentiationResponse(cleanQ, qLower) {
@@ -893,52 +906,98 @@
                 "3. Negative / Fractional Powers: Rewrite before differentiating. Example: For y = 3/x² = 3x⁻², dy/dx = -6x⁻³ = -6/x³.",
                 "4. Gradient at a Point: Substitute x into dy/dx. Example: For y = x² - 4x + 1 at x = 3, dy/dx = 2(3) - 4 = 2."
             ];
-            return `Differentiation (Finding dy/dx — Rate of Change & Gradient):\n\n` +
+            return `Differentiation (Finding dy/dx):\n\n` +
                 examples.slice(0, Math.min(count, examples.length)).join('\n\n');
         }
 
-        function buildDynamicTopicResponse(cleanQ, subject, noteCtx) {
-            const sub = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'General Study');
-            const topic = cleanQ.replace(/^(explain|what is|what's|define|tell me about|how to|solve|give me)\s+/i, '').trim() || cleanQ;
-            const ctxNote = noteCtx
-                ? `\n\nFrom your saved note "${noteCtx.title}": ${noteCtx.excerpt.slice(0, 260)}${noteCtx.excerpt.length > 260 ? '...' : ''}`
-                : '';
-
-            return `${topic} (${sub}):\n\n` +
-                `• Core Meaning: ${topic} centers on identifying the key rule, relationship, or process that connects the given facts to what is asked.\n` +
-                `• Worked Example: Start with what is given → apply the main rule or formula for ${topic} (using ×, ÷, ², √, →) step-by-step → simplify cleanly and check signs/units.\n` +
-                `• Key Exam Tip: Read what the question specifically asks for first, show every step clearly, and double-check arithmetic or definitions before finalizing.${ctxNote}`;
+        function detectAngle(qLower) {
+            if (/\b(compare|difference|vs\.?|versus|contrast|between)\b/.test(qLower)) return 'compare';
+            if (/\b(pros\s+and\s+cons|advantages\s+and\s+disadvantages|benefits\s+and\s+(drawbacks|risks)|trade-?offs?)\b/.test(qLower)) return 'pros_cons';
+            if (/\b(how\s+to|steps?|process|method|procedure|guide)\b/.test(qLower)) return 'steps';
+            if (/\b(perspective|viewpoint|angle|side|opinion|debate|why do people)\b/.test(qLower)) return 'perspective';
+            if (/^\s*(define|what is|what's|who is|meaning of)\b/.test(qLower)) return 'define';
+            return 'open';
         }
 
-        function buildConversationalFollowUp(question, subject, history) {
+        function buildOpenAngleResponse(cleanQ, qLower, subject, noteCtx) {
+            const angle = detectAngle(qLower);
+            const topic = cleanQ
+                .replace(/^(please\s+)?(can you\s+)?(explain|what is|what's|define|tell me about|how to|give me)\s+/i, '')
+                .replace(/[?.!]+$/, '')
+                .trim() || cleanQ;
+
+            const ctxNote = noteCtx
+                ? `\n\nContext from "${noteCtx.title}": ${noteCtx.excerpt.slice(0, 240)}${noteCtx.excerpt.length > 240 ? '...' : ''}`
+                : '';
+
+            if (angle === 'define') {
+                return `${topic}:\n${topic} refers to the core concept, object, or idea behind "${cleanQ.replace(/[?.!]+$/, '')}", shaped by its main characteristics, purpose, and how it is used in practice.${ctxNote}`;
+            }
+
+            if (angle === 'compare') {
+                return `Comparing "${topic}":\n` +
+                    `• Shared Ground: Both sides relate to the same broader theme or function.\n` +
+                    `• Key Differences: They differ in how they work, what they prioritize, or the situations where each fits best.\n` +
+                    `• Choosing Between Them: Pick the option that matches your exact goal, constraints, or context.${ctxNote}`;
+            }
+
+            if (angle === 'pros_cons') {
+                return `Different Sides of "${topic}":\n` +
+                    `• Strengths / Benefits: Can save time, solve a specific problem, or open useful possibilities when applied well.\n` +
+                    `• Limitations / Risks: Can bring trade-offs, costs, or pitfalls if overused or applied in the wrong situation.${ctxNote}`;
+            }
+
+            if (angle === 'steps') {
+                return `Approaching "${topic}" Step by Step:\n` +
+                    `1. Clarify the goal and what you already have.\n` +
+                    `2. Take the first practical step and check how it behaves.\n` +
+                    `3. Adjust, refine, and verify the outcome against what you need.${ctxNote}`;
+            }
+
+            if (angle === 'perspective') {
+                return `Looking at "${topic}" From Multiple Perspectives:\n` +
+                    `• Practical View: Focuses on real-world results, usability, and everyday impact.\n` +
+                    `• Analytical / Critical View: Looks at underlying causes, assumptions, and potential drawbacks.\n` +
+                    `• Personal / Contextual View: Depends on an individual's goals, background, and situation.${ctxNote}`;
+            }
+
+            const subTag = subject && subject !== 'General' ? ` (${subject})` : '';
+            return `${topic}${subTag}:\n` +
+                `Here is an open look at "${topic}"—what it involves, why people care about it, and how it can be approached depending on what angle you want to explore.${ctxNote}`;
+        }
+
+        function buildConversationalFollowUp(question, history) {
             const q = String(question || '').trim();
             const qLower = q.toLowerCase();
             const activeTopic = lastDiscussedTopic || q;
             const turns = Array.isArray(history) ? history.length : 0;
 
             if (/\b(concord|subject-verb|subject verb|agreement|grammar)\b/.test(qLower)) {
-                return "Want me to give you a few WAEC/JAMB fill-in-the-blank questions on concord to test yourself, or zoom in on any specific rule?";
+                return "Want to try a few practice sentences on concord, or look at a particular rule in more detail?";
             }
             if (/\b(indice|index|exponent|power)\b/.test(qLower)) {
-                return "Would you like to solve a few index simplification problems step-by-step next, or try a practice question?";
+                return "Would you like to work through a practice problem on indices, or explore a specific law?";
             }
             if (/\b(physics)\b/.test(qLower)) {
-                return "Which branch of Physics do you want to tackle first—Mechanics, Waves & Light, Electricity, or a worked calculation?";
+                return "What angle of physics interests you right now—everyday examples, a specific topic, or a problem to solve?";
+            }
+            if (/\b(chemistry)\b/.test(qLower)) {
+                return "What angle of chemistry do you want to explore—everyday reactions, specific topics, or practice questions?";
             }
             if (/\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower)) {
                 return turns > 2
-                    ? "Want to try finding dy/dx for y = 3x⁴ - 2x² + 5 on your own right here, or move to product/chain rule next?"
-                    : "Would you like to try a practice question on differentiation next, or look at product/chain rule?";
+                    ? "Want to try differentiating an expression together, or move on to another idea?"
+                    : "Would you like to try a practice question on differentiation, or look at another rule?";
             }
             if (/\b(advice|tip|tips|study|exam|jamb|waec|post-utme|neco|plan|should i)\b/.test(qLower)) {
-                return "Which subject or part of your daily routine feels toughest to stay consistent with right now?";
+                return "What is on your mind right now that you'd like to talk through or plan out?";
             }
             if (/\b(image|diagram|draw|picture|visual|chart|graph)\b/.test(qLower)) {
-                return "Would you like me to explain any part of that diagram in simpler steps or draw a different one?";
+                return "What would you like to explore or adjust next?";
             }
 
             const shortTopic = activeTopic.length > 55 ? `${activeTopic.slice(0, 52)}...` : activeTopic;
-            return `Would you like a practice question on "${shortTopic}" next, or should we go deeper into a specific part of it?`;
+            return `What angle or next question on "${shortTopic}" would you like to explore?`;
         }
 
         function generateLocalStudyHelperReply(question, subject, noteCtx, history = []) {
@@ -954,12 +1013,14 @@
                 (/\b(rules?|examples?)\b/.test(qLower) && lastDiscussedTopic.toLowerCase().includes('concord'));
             const isIndices = /\b(indice|index|exponent|power)\b/.test(qLower) ||
                 (/\b(laws?|rules?|examples?|questions?|solve)\b/.test(qLower) && /\b(indice|index)\b/.test(lastDiscussedTopic.toLowerCase()));
-            const isPhysics = /\b(physics)\b/.test(qLower) && !/\b(differentiation|concord|indice|index)\b/.test(qLower);
+            const isPhysics = /\b(physics)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|chemistry)\b/.test(qLower);
+            const isChemistry = /\b(chemistry)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|physics)\b/.test(qLower);
             const isDiff = /\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower);
 
             if (isConcord) lastDiscussedTopic = 'Concord';
             else if (isIndices) lastDiscussedTopic = 'Indices';
             else if (isPhysics) lastDiscussedTopic = 'Physics';
+            else if (isChemistry) lastDiscussedTopic = 'Chemistry';
             else if (isDiff) lastDiscussedTopic = 'Differentiation';
             else lastDiscussedTopic = cleanQ;
 
@@ -969,28 +1030,30 @@
 
             let body = '';
             if (isConcord) {
-                body = buildConcordResponse(cleanQ, qLower);
+                body = buildConcordResponse(cleanQ);
             } else if (isIndices) {
                 body = buildIndicesResponse(cleanQ, qLower);
             } else if (isPhysics) {
-                body = buildPhysicsResponse();
+                body = buildPhysicsResponse(qLower);
+            } else if (isChemistry) {
+                body = buildChemistryResponse(qLower);
             } else if (isDiff) {
                 body = buildDifferentiationResponse(cleanQ, qLower);
             } else if (wantsAdvice) {
                 const count = /\b(\d{1,2})\b/.test(qLower) ? extractCountFromPhrase(qLower, 5) : 5;
                 const tips = [
-                    "1. Active Recall Over Re-reading: Close your notes and explain the concept or write key rules from memory.",
-                    "2. Past Questions Right After Study: Solve WAEC, JAMB, or Post-UTME questions on the exact topic while it is fresh.",
-                    "3. Mistake Log: Note every error (sign mistake, misread question, or wrong rule) so you don't repeat it.",
-                    "4. Hard Topics First: Study challenging topics when your mind is freshest, and keep a steady daily schedule.",
-                    "5. Timed Practice & Rest: Practice under time limits before exams and get proper sleep so your memory holds."
+                    "1. Start from what you actually want to achieve and keep it realistic.",
+                    "2. Break big tasks into small actions you can finish today.",
+                    "3. Test your understanding by explaining things in your own words.",
+                    "4. Notice where you get stuck and adjust your approach early.",
+                    "5. Balance steady effort with proper rest so you stay clear-headed."
                 ];
-                body = `Practical Study & Exam Advice:\n\n` + tips.slice(0, Math.min(count, tips.length)).join('\n\n');
+                body = `Ideas & Practical Tips:\n\n` + tips.slice(0, Math.min(count, tips.length)).join('\n\n');
             } else {
-                body = buildDynamicTopicResponse(cleanQ, subLabel, noteCtx);
+                body = buildOpenAngleResponse(cleanQ, qLower, subLabel, noteCtx);
             }
 
-            const followUp = buildConversationalFollowUp(cleanQ, subLabel, history);
+            const followUp = buildConversationalFollowUp(cleanQ, history);
             const text = `${body}\n\n${followUp}`;
 
             return { text, imageDataUrl };
@@ -1016,10 +1079,10 @@
 
             if (!logEl) return;
             if (greatStandAiMessages.length === 0) {
-                let firstName = (loggedInUserData.name || 'Student').split(' ')[0];
+                let firstName = (loggedInUserData.name || 'Friend').split(' ')[0];
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: `Hi ${firstName}! Ask me anything—questions, rules, worked examples, notes, advice, or diagrams—and we can keep going step by step.\n\nWhat would you like to start with today?`
+                    text: `Hi ${firstName}! Ask me anything from any angle or subject—ideas, questions, explanations, comparisons, advice, or diagrams.\n\nWhat's on your mind?`
                 });
             }
 
@@ -1096,10 +1159,10 @@
                             prompt: question,
                             subject: selectedSubject,
                             targetExams: Array.isArray(loggedInUserData.targetExams) ? loggedInUserData.targetExams : [],
-                            studentName: loggedInUserData.name || 'Student',
+                            studentName: loggedInUserData.name || 'User',
                             noteContext: greatStandAiContextNote,
                             history: greatStandAiMessages.slice(-8),
-                            systemInstruction: `${GREAT_STAND_AI_CONFIG.systemInstruction} Always answer directly and end with a helpful follow-up question to continue the conversation.`
+                            systemInstruction: `${GREAT_STAND_AI_CONFIG.systemInstruction} Answer from any requested angle or perspective without forcing a fixed template, and end with a helpful follow-up question.`
                         })
                     });
                     if (res.ok) {
@@ -1204,10 +1267,10 @@
                 }
             }
             else if (key === 'aiTutor') {
-                titleEl.innerText = "🤖 Great Stand AI • Study Tutor";
+                titleEl.innerText = "🤖 Great Stand AI • Open Assistant";
                 let assigned = Array.isArray(loggedInUserData.assignedSubjects) ? loggedInUserData.assignedSubjects : [];
                 let defaultSub = greatStandAiContextNote ? greatStandAiContextNote.subject : 'General';
-                let subjectOpts = `<option value="General">Subject: General / All Subjects</option>` +
+                let subjectOpts = `<option value="General">Subject: General / Any Topic</option>` +
                     assigned.map(s => `<option value="${escapeHtml(s)}" ${normalizeSubject(s) === normalizeSubject(defaultSub) ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
 
                 contentEl.innerHTML = `
@@ -1750,8 +1813,8 @@
                         <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Standalone In-Portal Engine)</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Runs directly inside index.html with direct answers, requested rule/example counts, topic guides, diagrams, and follow-up questions. Leave blank unless you later attach an external endpoint.</p>
+                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Open Assistant Engine)</span>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">Answers open questions from any angle or perspective inside index.html, or connects to an optional custom endpoint if you add one.</p>
                             <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom endpoint URL..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         </div>
 
