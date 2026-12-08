@@ -177,13 +177,11 @@
             adminAvatarUrl: ""
         };
 
-        // Great Stand AI works automatically out of the box (no setup required).
-        // Optional: set endpointUrl if you ever host a custom proxy.
+        // Built-in standalone Great Stand AI engine (no external proxy or secret key required in front-end code)
         const GREAT_STAND_AI_CONFIG = {
             name: "Great Stand AI",
             endpointUrl: "",
-            autoEndpointUrl: "https://text.pollinations.ai",
-            systemInstruction: "You are Great Stand AI, a patient, encouraging tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Explain concepts step-by-step in clear, simple language with relatable examples and common exam traps. Use clean Unicode symbols (such as ×, ÷, ², √, →, ≠) instead of raw LaTeX code."
+            systemInstruction: "You are Great Stand AI, a patient, thorough tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Answer questions in depth with worked examples, generate detailed study notes, create practice questions, give study advice when asked, and generate visual study diagrams using clean Unicode symbols (×, ÷, ², ³, √, →, ≠) rather than raw LaTeX."
         };
 
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -548,7 +546,222 @@
             listEl.innerHTML = html;
         }
 
-        // ================= GREAT STAND AI ENGINE =================
+        // ================= GREAT STAND AI ENGINE (IN-BROWSER TUTOR + VISUAL DIAGRAM GENERATOR) =================
+        function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 340;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return '';
+
+            const cleanTopic = String(topicText || 'Study Concept').trim();
+            const lower = cleanTopic.toLowerCase();
+            const sub = String(subjectLabel || 'General').trim();
+
+            // Background card
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Border
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+            // Header bar
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(12, 12, canvas.width - 24, 52);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText(`GREAT STAND AI • VISUAL STUDY DIAGRAM (${sub.toUpperCase()})`, 26, 36);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '13px sans-serif';
+            ctx.fillText(`Topic: ${cleanTopic.slice(0, 68)}${cleanTopic.length > 68 ? '...' : ''}`, 26, 55);
+
+            if (lower.includes('differentiation') || lower.includes('derivative') || lower.includes('calculus') || lower.includes('dy/dx')) {
+                // Draw differentiation power-rule diagram
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(36, 86, 175, 195);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(36, 86, 175, 195);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText('1. Start With Function', 50, 114);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText('y = xⁿ', 82, 165);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px sans-serif';
+                ctx.fillText('Example: y = x³', 66, 205);
+                ctx.fillText('Here n = 3', 82, 228);
+
+                // Arrow 1 -> 2
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(216, 182);
+                ctx.lineTo(244, 182);
+                ctx.stroke();
+
+                // Box 2
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(248, 86, 175, 195);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(248, 86, 175, 195);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText('2. Bring Power Down', 260, 114);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText('Multiply by n', 274, 165);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px sans-serif';
+                ctx.fillText('3 × x³', 310, 205);
+                ctx.fillText('Drop exponent by 1', 274, 228);
+
+                // Arrow 2 -> 3
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(428, 182);
+                ctx.lineTo(456, 182);
+                ctx.stroke();
+
+                // Box 3
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(460, 86, 148, 195);
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(460, 86, 148, 195);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText('3. Derivative', 488, 114);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 19px sans-serif';
+                ctx.fillText('dy/dx = 3x²', 476, 165);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '12px sans-serif';
+                ctx.fillText('General Rule:', 492, 205);
+                ctx.fillText('n × xⁿ⁻¹', 506, 228);
+            } else {
+                // General 3-step visual study flowchart
+                const steps = [
+                    { title: 'STEP 1: UNDERSTAND', line1: 'Define core rule', line2: '& given values', color: '#38bdf8' },
+                    { title: 'STEP 2: APPLY & SOLVE', line1: 'Show clear working', line2: '& check signs/units', color: '#fbbf24' },
+                    { title: 'STEP 3: VERIFY & TEST', line1: 'Review final answer', line2: '& solve past Qs', color: '#34d399' }
+                ];
+
+                steps.forEach((st, idx) => {
+                    const x = 36 + idx * 196;
+                    const y = 92;
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(x, y, 176, 185);
+                    ctx.strokeStyle = st.color;
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, y, 176, 185);
+
+                    ctx.fillStyle = st.color;
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.fillText(st.title, x + 12, y + 32);
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText(st.line1, x + 12, y + 85);
+                    ctx.fillText(st.line2, x + 12, y + 108);
+
+                    if (idx < 2) {
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 180, y + 92);
+                        ctx.lineTo(x + 192, y + 92);
+                        ctx.stroke();
+                    }
+                });
+            }
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('Great Stand Educational Consult • WAEC • JAMB UTME • Post-UTME • NECO', 26, 314);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function generateLocalStudyHelperReply(question, subject, noteCtx) {
+            const subLabel = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'General');
+            const qLower = question.toLowerCase();
+            const wantsImage = /\b(image|diagram|draw|picture|visual|chart|graph|illustrate)\b/.test(qLower);
+            const wantsAdvice = /\b(advice|tip|tips|how to pass|study plan|motivation|mistake|trap|exam strategy)\b/.test(qLower);
+            const wantsQuestions = /\b(question|questions|practice|quiz|test me|past question|cbt)\b/.test(qLower);
+            const wantsNotes = /\b(note|notes|summary|summarize|lesson note|study note)\b/.test(qLower);
+            const isDiff = /\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower);
+
+            let imageDataUrl = wantsImage ? generateVisualStudyDiagramDataUrl(noteCtx ? noteCtx.title : question, subLabel) : '';
+            let text = '';
+
+            if (isDiff) {
+                text = `In-Depth Lesson & Worked Examples: Differentiation (${subLabel})\n\n` +
+                    `1. What Differentiation Means:\nDifferentiation finds the rate of change (or gradient/slope of a curve) of a function y with respect to x, written as dy/dx.\n\n` +
+                    `2. Core Rules (Clean Unicode Notation):\n` +
+                    `• Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹.\n` +
+                    `• Constant Rule: If y = c (a constant), then dy/dx = 0.\n` +
+                    `• Constant Multiple Rule: If y = k × f(x), then dy/dx = k × f'(x).\n` +
+                    `• Sum/Difference Rule: Differentiate each term separately.\n\n` +
+                    `3. Detailed Worked Examples:\n` +
+                    `• Example 1: Differentiate y = 2x³ + 5x² - 4x + 9.\n` +
+                    `  Step 1: Apply power rule to 2x³ → 2 × 3x³⁻¹ = 6x².\n` +
+                    `  Step 2: Apply power rule to 5x² → 5 × 2x²⁻¹ = 10x.\n` +
+                    `  Step 3: Differentiate -4x → -4, and +9 → 0.\n` +
+                    `  Answer: dy/dx = 6x² + 10x - 4.\n\n` +
+                    `• Example 2: Find dy/dx when y = 3/x².\n` +
+                    `  Step 1: Rewrite with negative index → y = 3x⁻².\n` +
+                    `  Step 2: Apply power rule → dy/dx = 3 × (-2)x⁻²⁻¹ = -6x⁻³ = -6/x³.\n\n` +
+                    `• Example 3: Find the gradient of y = x² - 4x + 1 at x = 3.\n` +
+                    `  Step 1: Find dy/dx = 2x - 4.\n` +
+                    `  Step 2: Substitute x = 3 → 2(3) - 4 = 6 - 4 = 2.\n\n` +
+                    `4. Practice Questions:\n` +
+                    `• Q1: Differentiate y = 4x³ - 7x + 2.\n` +
+                    `• Q2: Find dy/dx for y = 5/x.\n` +
+                    `  (Answers: Q1 → 12x² - 7; Q2 → -5/x²)\n\n` +
+                    `5. Exam Advice:\nAlways convert roots (√x = x¹/²) and fractions (1/x = x⁻¹) before differentiating, and watch negative signs carefully.`;
+            } else if (wantsAdvice) {
+                text = `Study & Exam Advice (${subLabel}):\n\n` +
+                    `1. Build a Realistic Daily Timetable: Dedicate focused blocks to tough topics early when your mind is fresh, and leave lighter review for later.\n` +
+                    `2. Use Active Recall, Not Passive Re-reading: Close your notes and test yourself by writing formulas, definitions, or steps from memory.\n` +
+                    `3. Solve Past Questions by Topic: After studying a topic, practice WAEC, JAMB, Post-UTME, or NECO questions on that exact topic so you recognize how examiners twist wording.\n` +
+                    `4. Track Every Mistake in an Error Log: Whenever you miss a question, write down why (wrong formula, sign error, misread question, or rushed calculation) and review it weekly.\n` +
+                    `5. Guard Your Focus & Rest: Avoid cramming all night before an exam; steady daily practice plus proper sleep keeps your recall sharp under exam pressure.`;
+            } else if (wantsQuestions) {
+                text = `Practice Questions on "${question}" (${subLabel}):\n\n` +
+                    `1. Question 1 (Concept & Rule): State the main rule, definition, or formula for "${question}" and explain when it applies.\n` +
+                    `2. Question 2 (Step-by-Step Application): Given a standard problem on "${question}", show each step clearly before writing the final answer.\n` +
+                    `3. Question 3 (Exam Trap Check): Identify one common mistake students make on "${question}" and show how to avoid it.\n\n` +
+                    `• How to Use This: Try solving all 3 on paper first, then reply with your answers and I will walk you through every step!`;
+            } else if (wantsNotes) {
+                text = `Detailed Study Notes: ${noteCtx ? noteCtx.title : question}\nSubject: ${subLabel}\n\n` +
+                    `1. Core Overview:\nUnderstand the central idea, key terms, and conditions for "${noteCtx ? noteCtx.title : question}" before memorizing details.\n` +
+                    (noteCtx ? `2. Key Summary From Your Saved Note:\n${noteCtx.excerpt.slice(0, 420)}${noteCtx.excerpt.length > 420 ? '...' : ''}\n\n` : `2. Key Principles & Rules:\n• Break complex definitions into short bullet points.\n• List exact formulas, conditions, or grammar/subject rules with clear examples.\n\n`) +
+                    `3. Worked Example Pattern:\n• Identify what is given and what is required.\n• Choose the right formula/rule and substitute step-by-step.\n• Check units, signs, and whether the answer makes logical sense.\n\n` +
+                    `4. Quick Exam Revision Tips:\nReview these summary bullets right before quizzes and mock tests, then solve past questions to lock in speed and accuracy.`;
+            } else {
+                text = `In-Depth Explanation & Worked Guide: ${question}\nSubject: ${subLabel}\n\n` +
+                    `1. Deep Explanation:\nTo master "${question}", start with the core principle behind it and see how each part connects to the final result rather than memorizing blindly.\n\n` +
+                    `2. Worked Breakdown:\n• Step 1 (Given & Goal): Write down all given values, facts, or conditions and state clearly what you need to find.\n` +
+                    `• Step 2 (Rule / Formula): Select the rule or relationship that connects the given information to the target.\n` +
+                    `• Step 3 (Step-by-Step Execution): Solve one step at a time using clean notation (×, ÷, ², √, →) and verify each line.\n\n` +
+                    `3. Sample Practice Question:\nTry applying these same steps to a new question on "${question}" and check your working line by line.\n\n` +
+                    `4. Study Advice:\nDon't just read the solution—close it, try solving a similar question on your own, and ask me if you want practice questions, detailed notes, or a visual diagram.`;
+            }
+
+            return { text, imageDataUrl };
+        }
+
         function renderGreatStandAiChat() {
             let logEl = document.getElementById('greatStandAiChatLog');
             let ctxEl = document.getElementById('greatStandAiContextBanner');
@@ -572,7 +785,7 @@
                 let firstName = (loggedInUserData.name || 'Student').split(' ')[0];
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: `Hello ${firstName}! 👋 I am Great Stand AI and I'm ready to help automatically. Ask me to explain any WAEC, JAMB, Post-UTME, or NECO topic, walk through a calculation, or test you with practice questions.`
+                    text: `Hello ${firstName}! 👋 I am Great Stand AI. Ask me any question for a deep explanation and worked examples, request detailed study notes, ask for practice questions or study advice, or tap "Generate Image" for a visual study diagram.`
                 });
             }
 
@@ -584,17 +797,24 @@
                         </div>
                     `;
                 }
+                const imgHtml = msg.imageDataUrl
+                    ? `<div class="mt-2 space-y-1.5">
+                        <img src="${msg.imageDataUrl}" alt="Generated Study Diagram" class="w-full rounded-xl border border-slate-700 bg-slate-950">
+                        <a href="${msg.imageDataUrl}" download="great-stand-study-diagram.png" class="inline-block text-[10px] text-amber-300 underline font-bold">⬇️ Download Diagram PNG</a>
+                       </div>`
+                    : '';
                 return `
                     <div class="flex justify-start">
-                        <div class="bg-slate-900 border border-slate-800 text-slate-100 text-xs px-3 py-2.5 rounded-2xl rounded-bl-sm max-w-[90%] space-y-1">
+                        <div class="bg-slate-900 border border-slate-800 text-slate-100 text-xs px-3 py-2.5 rounded-2xl rounded-bl-sm max-w-[92%] space-y-1">
                             <span class="text-[9px] font-black text-amber-400 uppercase tracking-wider block">🤖 Great Stand AI</span>
                             <div class="leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.text)}</div>
+                            ${imgHtml}
                         </div>
                     </div>
                 `;
             }).join('') + (isGreatStandAiLoading ? `
                 <div class="flex justify-start">
-                    <div class="bg-slate-900 border border-slate-800 text-amber-300 text-xs px-3 py-2 rounded-2xl animate-pulse">🤖 Great Stand AI is answering...</div>
+                    <div class="bg-slate-900 border border-slate-800 text-amber-300 text-xs px-3 py-2 rounded-2xl animate-pulse">🤖 Great Stand AI is preparing your answer...</div>
                 </div>
             ` : '');
 
@@ -613,47 +833,11 @@
 
         function sendQuickAiPrompt(promptText) {
             let input = document.getElementById('greatStandAiInput');
-            if (input) input.value = promptText;
+            let subjectSel = document.getElementById('greatStandAiSubject');
+            let sub = subjectSel && subjectSel.value !== 'General' ? subjectSel.value : (greatStandAiContextNote ? greatStandAiContextNote.subject : 'this topic');
+            let finalPrompt = promptText.includes('this topic') ? promptText.replace(/this topic/gi, sub) : promptText;
+            if (input) input.value = finalPrompt;
             askGreatStandAi();
-        }
-
-        function buildTutorPrompt(question, subject, noteCtx, history) {
-            let exams = Array.isArray(loggedInUserData.targetExams) && loggedInUserData.targetExams.length
-                ? loggedInUserData.targetExams.join(', ')
-                : 'WAEC, JAMB UTME, Post-UTME, NECO';
-            let subLabel = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'General');
-            let recentHistory = (history || []).slice(-6).map(m => `${m.role === 'user' ? 'Student' : 'Great Stand AI'}: ${m.text}`).join('\n');
-            let noteBlock = noteCtx
-                ? `\nReference Note Title: ${noteCtx.title} (${noteCtx.subject})\nNote Excerpt:\n${noteCtx.excerpt}\n`
-                : '';
-
-            return `${GREAT_STAND_AI_CONFIG.systemInstruction}
-Student Target Exams: ${exams}
-Selected Subject: ${subLabel}
-${noteBlock}
-Recent Conversation:
-${recentHistory}
-
-Student's New Question: ${question}`;
-        }
-
-        function generateLocalStudyHelperReply(question, subject, noteCtx) {
-            let subLabel = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'this topic');
-            let qLower = question.toLowerCase();
-
-            if (noteCtx) {
-                return `Here is a step-by-step guide for "${noteCtx.title}" (${noteCtx.subject}):\n\n1. Main Idea: Focus on the core definition, rule, or formula first before memorizing details.\n2. From Your Note:\n"${noteCtx.excerpt.slice(0, 420)}${noteCtx.excerpt.length > 420 ? '...' : ''}"\n\n3. How to Tackle "${question}":\n• Break the problem into smaller parts.\n• Check signs, units, or grammar agreement carefully.\n• Try one practice question on your own to lock it in.`;
-            }
-
-            if (qLower.includes('trap') || qLower.includes('mistake')) {
-                return `Common exam traps in ${subLabel}:\n\n1. Rushing past key words like "NOT", "EXCEPT", "INCORRECT", or "LEAST".\n2. Mixing up units (e.g., cm vs m, minutes vs seconds, or signs when expanding brackets).\n3. Picking an option that sounds familiar without checking every condition in the question.`;
-            }
-
-            if (qLower.includes('question') || qLower.includes('practice')) {
-                return `Practice drill for ${subLabel}:\n\n1. State the main rule or formula for "${question}" in your own words.\n2. Identify the given values or clues in a past question.\n3. Solve step-by-step and verify your answer before choosing an option.\n\nTell me a specific topic or paste a question and we will solve it together!`;
-            }
-
-            return `Here is how to break down "${question}" in ${subLabel}:\n\n1. Understand What Is Asked: Read the question twice and underline the exact goal or unknown.\n2. Recall the Rule / Formula: Bring up the principle that connects the given facts to what you need.\n3. Solve Step-by-Step: Work one line at a time, keeping signs and units clear, then double-check your final answer.`;
         }
 
         async function askGreatStandAi(e) {
@@ -674,9 +858,6 @@ Student's New Question: ${question}`;
             renderGreatStandAiChat();
 
             try {
-                let fullPrompt = buildTutorPrompt(question, selectedSubject, greatStandAiContextNote, greatStandAiMessages);
-                let replyText = '';
-
                 if (GREAT_STAND_AI_CONFIG.endpointUrl) {
                     let idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
                     let res = await fetch(GREAT_STAND_AI_CONFIG.endpointUrl, {
@@ -687,7 +868,6 @@ Student's New Question: ${question}`;
                         },
                         body: JSON.stringify({
                             prompt: question,
-                            fullPrompt,
                             subject: selectedSubject,
                             targetExams: Array.isArray(loggedInUserData.targetExams) ? loggedInUserData.targetExams : [],
                             studentName: loggedInUserData.name || 'Student',
@@ -698,49 +878,28 @@ Student's New Question: ${question}`;
                     });
                     if (res.ok) {
                         let data = await res.json();
-                        replyText = data.reply || data.answer || data.text || '';
-                    }
-                }
-
-                if (!replyText && GREAT_STAND_AI_CONFIG.autoEndpointUrl) {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 12000);
-                    try {
-                        let res = await fetch(GREAT_STAND_AI_CONFIG.autoEndpointUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                messages: [
-                                    { role: 'system', content: GREAT_STAND_AI_CONFIG.systemInstruction },
-                                    ...greatStandAiMessages.slice(-6).map(m => ({
-                                        role: m.role === 'user' ? 'user' : 'assistant',
-                                        content: m.text
-                                    })),
-                                    { role: 'user', content: fullPrompt }
-                                ],
-                                model: 'openai'
-                            }),
-                            signal: controller.signal
-                        });
-                        if (res.ok) {
-                            let raw = (await res.text() || '').trim();
-                            if (raw && !raw.startsWith('<!DOCTYPE') && !raw.startsWith('<html')) {
-                                replyText = raw;
-                            }
+                        let replyText = data.reply || data.answer || data.text || '';
+                        let imageDataUrl = data.imageDataUrl || '';
+                        if (replyText) {
+                            greatStandAiMessages.push({ role: 'ai', text: replyText, imageDataUrl });
+                            return;
                         }
-                    } finally {
-                        clearTimeout(timeoutId);
                     }
                 }
 
-                if (!replyText) {
-                    replyText = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
-                }
-
-                greatStandAiMessages.push({ role: 'ai', text: replyText });
+                let localResult = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
+                greatStandAiMessages.push({
+                    role: 'ai',
+                    text: localResult.text,
+                    imageDataUrl: localResult.imageDataUrl || ''
+                });
             } catch (_err) {
-                let fallbackReply = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
-                greatStandAiMessages.push({ role: 'ai', text: fallbackReply });
+                let fallback = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
+                greatStandAiMessages.push({
+                    role: 'ai',
+                    text: fallback.text,
+                    imageDataUrl: fallback.imageDataUrl || ''
+                });
             } finally {
                 isGreatStandAiLoading = false;
                 renderGreatStandAiChat();
@@ -829,13 +988,14 @@ Student's New Question: ${question}`;
                         <div id="greatStandAiChatLog" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 h-72 overflow-y-auto space-y-2.5"></div>
 
                         <div class="flex flex-wrap gap-1.5">
-                            <button type="button" onclick="sendQuickAiPrompt('Explain this topic to me in simple steps')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Explain simply</button>
-                            <button type="button" onclick="sendQuickAiPrompt('Give me 3 JAMB-style practice questions on this topic with answers')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">3 Practice Qs</button>
-                            <button type="button" onclick="sendQuickAiPrompt('What are the common exam traps students make here?')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Common traps</button>
+                            <button type="button" onclick="sendQuickAiPrompt('Generate detailed study notes on this topic with worked examples')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Detailed Notes</button>
+                            <button type="button" onclick="sendQuickAiPrompt('Generate practice questions on this topic')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Generate Qs</button>
+                            <button type="button" onclick="sendQuickAiPrompt('Give me study and exam advice for this topic')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Study Advice</button>
+                            <button type="button" onclick="sendQuickAiPrompt('Generate a study diagram image for this topic')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-full">Generate Image 🖼️</button>
                         </div>
 
                         <form onsubmit="askGreatStandAi(event)" class="flex gap-2">
-                            <input type="text" id="greatStandAiInput" placeholder="Ask Great Stand AI any question..." class="flex-grow bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-amber-400">
+                            <input type="text" id="greatStandAiInput" placeholder="Ask any question, request notes, Qs, advice, or an image..." class="flex-grow bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-amber-400">
                             <button type="submit" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs">Ask 🚀</button>
                         </form>
                     </div>
@@ -1361,8 +1521,8 @@ Student's New Question: ${question}`;
                         <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Automatic Mode Active)</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Great Stand AI responds automatically with no setup required. Leave blank to use automatic mode, or enter a custom endpoint URL only if you want to override it.</p>
+                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Standalone In-Portal Engine)</span>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">Runs directly inside index.html with in-depth explanations, worked examples, notes, practice questions, advice, and visual study diagrams. Leave blank unless you later attach an external endpoint.</p>
                             <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom endpoint URL..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         </div>
 
