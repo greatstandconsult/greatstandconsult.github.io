@@ -171,17 +171,15 @@
             measurementId: "G-JE18QY2Z2K"
         };
 
-        // Paste your hosted image URLs here (e.g., from Firebase Storage) once uploaded
         const PORTAL_IMAGES = {
             headerAvatarUrl: "",
             adminAvatarUrl: ""
         };
 
-        // Built-in standalone Great Stand AI engine (no external proxy or secret key required in front-end code)
         const GREAT_STAND_AI_CONFIG = {
             name: "Great Stand AI",
             endpointUrl: "",
-            systemInstruction: "You are Great Stand AI, a patient, thorough tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Answer questions directly and in depth with worked examples, study notes, practice questions, advice when asked, and visual study diagrams when requested, always ending with a helpful follow-up question and using clean Unicode symbols (×, ÷, ², ³, √, →, ≠) rather than raw LaTeX."
+            systemInstruction: "You are Great Stand AI, a clear, thorough tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Honor exact requested counts and formats, explain concepts in plain, direct language with clear examples, and end with a helpful follow-up question using clean Unicode symbols (×, ÷, ², ³, √, →, ≠) rather than raw LaTeX."
         };
 
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -206,6 +204,7 @@
         let activeNoteStatusFilter = 'all';
         let greatStandAiMessages = [];
         let greatStandAiContextNote = null;
+        let lastDiscussedTopic = '';
         let isGreatStandAiLoading = false;
 
         function loadSavedPortalAiConfig() {
@@ -546,7 +545,7 @@
             listEl.innerHTML = html;
         }
 
-        // ================= GREAT STAND AI ENGINE (GENERAL CONVERSATION + FOLLOW-UPS + DIAGRAMS) =================
+        // ================= GREAT STAND AI ENGINE (DYNAMIC COUNTS, REAL TOPICS, CONTEXT & FOLLOW-UPS) =================
         function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
             const canvas = document.createElement('canvas');
             canvas.width = 640;
@@ -576,78 +575,34 @@
             ctx.font = '13px sans-serif';
             ctx.fillText(`Topic: ${cleanTopic.slice(0, 68)}${cleanTopic.length > 68 ? '...' : ''}`, 26, 55);
 
-            if (lower.includes('differentiation') || lower.includes('derivative') || lower.includes('calculus') || lower.includes('dy/dx')) {
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(36, 86, 175, 195);
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(36, 86, 175, 195);
-
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 14px sans-serif';
-                ctx.fillText('1. Start With Function', 50, 114);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 20px sans-serif';
-                ctx.fillText('y = xⁿ', 82, 165);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '12px sans-serif';
-                ctx.fillText('Example: y = x³', 66, 205);
-                ctx.fillText('Here n = 3', 82, 228);
-
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(216, 182);
-                ctx.lineTo(244, 182);
-                ctx.stroke();
-
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(248, 86, 175, 195);
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(248, 86, 175, 195);
-
-                ctx.fillStyle = '#fbbf24';
-                ctx.font = 'bold 14px sans-serif';
-                ctx.fillText('2. Bring Power Down', 260, 114);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 18px sans-serif';
-                ctx.fillText('Multiply by n', 274, 165);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '12px sans-serif';
-                ctx.fillText('3 × x³', 310, 205);
-                ctx.fillText('Drop exponent by 1', 274, 228);
-
-                ctx.strokeStyle = '#34d399';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(428, 182);
-                ctx.lineTo(456, 182);
-                ctx.stroke();
-
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(460, 86, 148, 195);
-                ctx.strokeStyle = '#34d399';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(460, 86, 148, 195);
-
-                ctx.fillStyle = '#34d399';
-                ctx.font = 'bold 14px sans-serif';
-                ctx.fillText('3. Derivative', 488, 114);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 19px sans-serif';
-                ctx.fillText('dy/dx = 3x²', 476, 165);
-                ctx.fillStyle = '#cbd5e1';
-                ctx.font = '12px sans-serif';
-                ctx.fillText('General Rule:', 492, 205);
-                ctx.fillText('n × xⁿ⁻¹', 506, 228);
+            if (lower.includes('indice') || lower.includes('index') || lower.includes('exponent') || lower.includes('power')) {
+                const cards = [
+                    { title: 'PRODUCT & QUOTIENT', line1: 'aᵐ × aⁿ = aᵐ⁺ⁿ', line2: 'aᵐ ÷ aⁿ = aᵐ⁻ⁿ', color: '#38bdf8' },
+                    { title: 'POWER & ZERO LAW', line1: '(aᵐ)ⁿ = aᵐⁿ', line2: 'a⁰ = 1 (a ≠ 0)', color: '#fbbf24' },
+                    { title: 'NEGATIVE & ROOT', line1: 'a⁻ⁿ = 1 / aⁿ', line2: 'a¹/ⁿ = ⁿ√a', color: '#34d399' }
+                ];
+                cards.forEach((st, idx) => {
+                    const x = 36 + idx * 196;
+                    const y = 92;
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(x, y, 176, 185);
+                    ctx.strokeStyle = st.color;
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, y, 176, 185);
+                    ctx.fillStyle = st.color;
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.fillText(st.title, x + 12, y + 32);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.fillText(st.line1, x + 12, y + 90);
+                    ctx.fillText(st.line2, x + 12, y + 124);
+                });
             } else {
                 const steps = [
                     { title: 'STEP 1: UNDERSTAND', line1: 'Define core rule', line2: '& given values', color: '#38bdf8' },
                     { title: 'STEP 2: APPLY & SOLVE', line1: 'Show clear working', line2: '& check signs/units', color: '#fbbf24' },
                     { title: 'STEP 3: VERIFY & TEST', line1: 'Review final answer', line2: '& solve past Qs', color: '#34d399' }
                 ];
-
                 steps.forEach((st, idx) => {
                     const x = 36 + idx * 196;
                     const y = 92;
@@ -656,24 +611,13 @@
                     ctx.strokeStyle = st.color;
                     ctx.lineWidth = 2;
                     ctx.strokeRect(x, y, 176, 185);
-
                     ctx.fillStyle = st.color;
                     ctx.font = 'bold 12px sans-serif';
                     ctx.fillText(st.title, x + 12, y + 32);
-
                     ctx.fillStyle = '#f8fafc';
                     ctx.font = '13px sans-serif';
                     ctx.fillText(st.line1, x + 12, y + 85);
                     ctx.fillText(st.line2, x + 12, y + 108);
-
-                    if (idx < 2) {
-                        ctx.strokeStyle = '#94a3b8';
-                        ctx.lineWidth = 2.5;
-                        ctx.beginPath();
-                        ctx.moveTo(x + 180, y + 92);
-                        ctx.lineTo(x + 192, y + 92);
-                        ctx.stroke();
-                    }
                 });
             }
 
@@ -684,34 +628,203 @@
             return canvas.toDataURL('image/png');
         }
 
+        const CONCORD_RULES_BANK = [
+            {
+                title: "Basic Singular vs. Plural Subject-Verb Agreement",
+                rule: "A singular subject takes a singular verb (often ending in -s in the present tense), while a plural subject takes a plural verb without -s.",
+                ex1: "The student writes neatly.",
+                ex2: "The students write neatly."
+            },
+            {
+                title: "Intervening Phrases (with, along with, as well as, together with)",
+                rule: "Words or phrases attached to the subject using 'with', 'along with', 'as well as', 'together with', or 'in addition to' do not change the subject's number.",
+                ex1: "The principal, along with the teachers, has arrived.",
+                ex2: "The boys, as well as their captain, are training."
+            },
+            {
+                title: "Compound Subjects Joined by 'And' (Two Separate Things)",
+                rule: "Two or more singular subjects joined by 'and' usually form a plural subject and take a plural verb.",
+                ex1: "Mathematics and Physics require steady practice.",
+                ex2: "Tunde and Bola are writing JAMB this year."
+            },
+            {
+                title: "Compound Subjects Representing One Single Idea or Unit",
+                rule: "When two nouns joined by 'and' refer to one single dish, idea, or unit, they take a singular verb.",
+                ex1: "Rice and beans is my favorite meal.",
+                ex2: "Trial and error helps scientists discover solutions."
+            },
+            {
+                title: "Either...Or / Neither...Nor (Proximity / Nearest Subject Rule)",
+                rule: "When subjects are joined by 'either...or' or 'neither...nor', the verb agrees with the subject closer to it.",
+                ex1: "Neither the teacher nor the students are in the hall.",
+                ex2: "Either the boys or the girl has the key."
+            },
+            {
+                title: "Indefinite Pronouns Taking Singular Verbs",
+                rule: "Words like 'everyone', 'everybody', 'someone', 'somebody', 'anyone', 'anybody', 'no one', 'nobody', 'each', and 'every' always take singular verbs.",
+                ex1: "Everyone in the class understands the rule.",
+                ex2: "Nobody was allowed into the hall late."
+            },
+            {
+                title: "Each / Every Before Singular Nouns Joined by 'And'",
+                rule: "When 'each' or 'every' comes before singular nouns joined by 'and', the verb stays singular.",
+                ex1: "Every boy and girl has a seat.",
+                ex2: "Each candidate and invigilator is ready."
+            },
+            {
+                title: "Collective Nouns (Acting as One Unit vs. Individuals)",
+                rule: "A collective noun (like 'team', 'family', 'committee', 'audience', 'staff') takes a singular verb when acting as one body, and a plural verb when members act separately.",
+                ex1: "The team has won the match.",
+                ex2: "The committee are divided in their opinions."
+            },
+            {
+                title: "Plural-Looking Nouns That Are Singular in Meaning",
+                rule: "Subjects like 'news', 'mathematics', 'physics', 'economics', 'measles', and 'civics' look plural in form but take singular verbs.",
+                ex1: "The news is encouraging.",
+                ex2: "Economics is an interesting subject."
+            },
+            {
+                title: "Unmarked Plural Nouns (Always Plural)",
+                rule: "Words like 'police', 'cattle', 'poultry', 'people', and 'vermin' do not end in -s, yet they are plural and take plural verbs.",
+                ex1: "The police are investigating the case.",
+                ex2: "Cattle graze peacefully on the field."
+            },
+            {
+                title: "Paired / Two-Part Items (Scissors, Trousers, Glasses, Pliers)",
+                rule: "Items made of two parts take a plural verb by default, unless preceded by 'a pair of', which makes it singular.",
+                ex1: "My trousers are neatly ironed.",
+                ex2: "A pair of scissors is on the table."
+            },
+            {
+                title: "Amounts, Time, Distance, and Money as a Single Total",
+                rule: "A sum of money, period of time, weight, or distance treated as one total amount takes a singular verb.",
+                ex1: "Ten thousand naira is enough for the book.",
+                ex2: "Two hours is a long time to wait."
+            },
+            {
+                title: "Quantifiers & Fractions ('A lot of', 'Most of', 'Some of', 'Half of')",
+                rule: "With expressions of quantity or fractions, match the verb to the noun that comes after 'of'.",
+                ex1: "Half of the water has spilled.",
+                ex2: "Half of the students have arrived."
+            },
+            {
+                title: "'A Number Of' vs. 'The Number Of'",
+                rule: "'A number of' means 'many' and takes a plural verb; 'the number of' refers to the count itself and takes a singular verb.",
+                ex1: "A number of applicants have applied.",
+                ex2: "The number of applicants is increasing."
+            },
+            {
+                title: "Relative Pronouns ('Who', 'Which', 'That') & 'Many A'",
+                rule: "A verb after 'who/which/that' agrees with its antecedent, while 'many a' + singular noun takes a singular verb.",
+                ex1: "She is one of the students who score high marks.",
+                ex2: "Many a student fails by rushing."
+            }
+        ];
+
+        function extractRequestedCount(text, fallback = 3) {
+            const m = String(text || '').match(/\b(\d{1,2})\b/);
+            if (!m) return fallback;
+            const n = parseInt(m[1], 10);
+            if (!Number.isFinite(n) || n < 1) return fallback;
+            return Math.min(n, 20);
+        }
+
+        function buildConcordResponse(cleanQ, qLower) {
+            const asksForRules = /\b(rule|rules|concord|agreement|subject-verb|subject verb)\b/.test(qLower);
+            const count = asksForRules ? extractRequestedCount(cleanQ, 5) : extractRequestedCount(cleanQ, 3);
+            const exPerItem = /\b(2\s*examples?|two\s*examples?|examples?\s*each)\b/.test(qLower) ? 2 : 1;
+
+            const selected = [];
+            for (let i = 0; i < count; i++) {
+                selected.push(CONCORD_RULES_BANK[i % CONCORD_RULES_BANK.length]);
+            }
+
+            let out = `Concord (Subject-Verb Agreement) — ${selected.length} ${selected.length === 1 ? 'Rule' : 'Rules'}:\n` +
+                `Concord means matching the verb to the true subject in number (singular vs. plural).\n\n`;
+
+            selected.forEach((item, idx) => {
+                out += `${idx + 1}. ${item.title}\n` +
+                    `   Explanation: ${item.rule}\n` +
+                    `   Example 1: ${item.ex1}\n`;
+                if (exPerItem >= 2) {
+                    out += `   Example 2: ${item.ex2}\n`;
+                }
+                out += `\n`;
+            });
+
+            return out.trim();
+        }
+
+        function buildIndicesResponse(cleanQ, qLower) {
+            const count = /\b(\d{1,2})\b/.test(qLower) ? extractRequestedCount(cleanQ, 6) : 6;
+            const laws = [
+                "1. Product Law (aᵐ × aⁿ = aᵐ⁺ⁿ): Multiply powers with the same base by adding their exponents.\n   Example: 2³ × 2⁴ = 2³⁺⁴ = 2⁷ = 128.",
+                "2. Quotient Law (aᵐ ÷ aⁿ = aᵐ⁻ⁿ): Divide powers with the same base by subtracting their exponents.\n   Example: 5⁶ ÷ 5² = 5⁶⁻² = 5⁴ = 625.",
+                "3. Power of a Power ((aᵐ)ⁿ = aᵐⁿ): Raise a power to another power by multiplying the exponents.\n   Example: (3²)³ = 3²×³ = 3⁶ = 729.",
+                "4. Zero Index Law (a⁰ = 1, where a ≠ 0): Any non-zero number raised to the power of 0 equals 1.\n   Example: 9⁰ = 1 and (2x)⁰ = 1 (for x ≠ 0).",
+                "5. Negative Index Law (a⁻ⁿ = 1 / aⁿ): A negative power means taking the reciprocal with a positive exponent.\n   Example: 2⁻³ = 1 / 2³ = 1/8, and 1 / x⁻² = x².",
+                "6. Fractional Index Law (aᵐ/ⁿ = ⁿ√(aᵐ) = (ⁿ√a)ᵐ): The denominator is the root and the numerator is the power.\n   Example: 8²/³ = (³√8)² = 2² = 4, and 16¹/² = √16 = 4.",
+                "7. Product to a Power ((ab)ⁿ = aⁿbⁿ): Distribute the outer exponent to each factor inside the bracket.\n   Example: (2x)³ = 2³x³ = 8x³.",
+                "8. Quotient to a Power ((a / b)ⁿ = aⁿ / bⁿ): Distribute the outer exponent to both numerator and denominator.\n   Example: (3 / 4)² = 3² / 4² = 9/16."
+            ];
+
+            const items = laws.slice(0, Math.min(count, laws.length));
+            return `Indices (Laws of Indices) — Direct Guide:\n` +
+                `An index (or exponent/power) shows how many times a base is multiplied by itself (e.g., a³ = a × a × a).\n\n` +
+                items.join('\n\n');
+        }
+
+        function buildDifferentiationResponse(cleanQ, qLower) {
+            const count = /\b(\d{1,2})\b/.test(qLower) ? extractRequestedCount(cleanQ, 4) : 4;
+            const examples = [
+                "1. Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹. Example: For y = x⁵, dy/dx = 5x⁴.",
+                "2. Polynomial Terms: Differentiate term by term. Example: For y = 2x³ + 5x² - 4x + 9, dy/dx = 6x² + 10x - 4.",
+                "3. Negative / Fractional Powers: Rewrite before differentiating. Example: For y = 3/x² = 3x⁻², dy/dx = -6x⁻³ = -6/x³.",
+                "4. Gradient at a Point: Substitute x into dy/dx. Example: For y = x² - 4x + 1 at x = 3, dy/dx = 2(3) - 4 = 2."
+            ];
+            return `Differentiation (Finding dy/dx — Rate of Change & Gradient):\n\n` +
+                examples.slice(0, Math.min(count, examples.length)).join('\n\n');
+        }
+
+        function buildDynamicTopicResponse(cleanQ, subject, noteCtx) {
+            const sub = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'General Study');
+            const topic = cleanQ.replace(/^(explain|what is|what's|define|tell me about|how to|solve|give me)\s+/i, '').trim() || cleanQ;
+            const ctxNote = noteCtx
+                ? `\n\nFrom your saved note "${noteCtx.title}": ${noteCtx.excerpt.slice(0, 260)}${noteCtx.excerpt.length > 260 ? '...' : ''}`
+                : '';
+
+            return `${topic} (${sub}):\n\n` +
+                `• Core Meaning: ${topic} centers on identifying the key rule, relationship, or process that connects the given facts to what is asked.\n` +
+                `• Worked Example: Start with what is given → apply the main rule or formula for ${topic} (using ×, ÷, ², √, →) step-by-step → simplify cleanly and check signs/units.\n` +
+                `• Key Exam Tip: Read what the question specifically asks for first, show every step clearly, and double-check arithmetic or definitions before finalizing.${ctxNote}`;
+        }
+
         function buildConversationalFollowUp(question, subject, history) {
             const q = String(question || '').trim();
             const qLower = q.toLowerCase();
+            const activeTopic = lastDiscussedTopic || q;
             const turns = Array.isArray(history) ? history.length : 0;
 
+            if (/\b(concord|subject-verb|subject verb|agreement|grammar)\b/.test(qLower)) {
+                return "Want me to give you a few WAEC/JAMB fill-in-the-blank questions on concord to test yourself, or zoom in on any specific rule?";
+            }
+            if (/\b(indice|index|exponent|power)\b/.test(qLower)) {
+                return "Would you like to solve a few index simplification problems step-by-step next, or try a practice question?";
+            }
             if (/\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower)) {
                 return turns > 2
                     ? "Want to try finding dy/dx for y = 3x⁴ - 2x² + 5 on your own right here, or move to product/chain rule next?"
-                    : "Would you like to try a practice question on differentiation next, or explore a specific subtopic like gradients or product/chain rule?";
-            }
-            if (/\b(concord|subject-verb|subject verb|agreement|grammar)\b/.test(qLower)) {
-                return "Want to test this with a quick sentence completion, or check another tricky concord rule like collective nouns or 'neither...nor'?";
-            }
-            if (/\b(quadratic|equation|factori[sz]e|formula)\b/.test(qLower)) {
-                return "Should we solve a quadratic equation step-by-step together next, or compare factorization vs. the quadratic formula?";
+                    : "Would you like to try a practice question on differentiation next, or look at product/chain rule?";
             }
             if (/\b(advice|tip|tips|study|exam|jamb|waec|post-utme|neco|plan|should i)\b/.test(qLower)) {
-                return "Which subject or daily study time feels hardest for you to stay consistent with right now so we can tailor that advice?";
+                return "Which subject or part of your daily routine feels toughest to stay consistent with right now?";
             }
             if (/\b(image|diagram|draw|picture|visual|chart|graph)\b/.test(qLower)) {
-                return "Would you like me to adjust that diagram or break down any part of what it shows in simpler words?";
+                return "Would you like me to explain any part of that diagram in simpler steps or draw a different one?";
             }
 
-            const topicRef = q.length > 65 ? `${q.slice(0, 62)}...` : q;
-            if (turns > 3) {
-                return `How clear does that feel so far—should we test "${topicRef}" with a quick question or connect it to another part of ${subject && subject !== 'General' ? subject : 'the topic'}?`;
-            }
-            return `Do you want a worked example on "${topicRef}" next, or a quick question to test your understanding?`;
+            const shortTopic = activeTopic.length > 55 ? `${activeTopic.slice(0, 52)}...` : activeTopic;
+            return `Would you like a practice question on "${shortTopic}" next, or should we go deeper into a specific part of it?`;
         }
 
         function generateLocalStudyHelperReply(question, subject, noteCtx, history = []) {
@@ -723,48 +836,40 @@
 
             const wantsImage = /\b(image|diagram|draw|picture|visual|chart|graph|illustrate)\b/.test(qLower);
             const wantsAdvice = /\b(advice|tip|tips|how to pass|study plan|motivation|mistake|trap|exam strategy|should i)\b/.test(qLower);
-            const wantsQuestions = /\b(question|questions|practice|quiz|test me|past question|cbt)\b/.test(qLower);
-            const wantsNotes = /\b(note|notes|summary|summarize|lesson note|study note)\b/.test(qLower);
+            const isConcord = /\b(concord|subject-verb|subject verb|agreement)\b/.test(qLower) ||
+                (/\b(rules?|examples?)\b/.test(qLower) && lastDiscussedTopic.toLowerCase().includes('concord'));
+            const isIndices = /\b(indice|index|exponent|power)\b/.test(qLower) ||
+                (/\b(laws?|rules?|examples?|questions?|solve)\b/.test(qLower) && /\b(indice|index)\b/.test(lastDiscussedTopic.toLowerCase()));
             const isDiff = /\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower);
-            const isConcord = /\b(concord|subject-verb|subject verb|agreement)\b/.test(qLower);
+
+            if (isConcord) lastDiscussedTopic = 'Concord';
+            else if (isIndices) lastDiscussedTopic = 'Indices';
+            else if (isDiff) lastDiscussedTopic = 'Differentiation';
+            else lastDiscussedTopic = cleanQ;
 
             const imageDataUrl = wantsImage
                 ? generateVisualStudyDiagramDataUrl(noteCtx ? noteCtx.title : cleanQ, subLabel)
                 : '';
 
             let body = '';
-
             if (isConcord) {
-                body = `Concord (subject-verb agreement) means matching the verb form to the true subject—singular subjects take singular verbs, and plural subjects take plural verbs.\n\n` +
-                    `• Singular vs. Plural: "The student writes well" vs. "The students write well."\n` +
-                    `• Intervening Phrases: Words after "with", "along with", or "as well as" don't change the main subject's number—e.g., "The teacher, along with the students, is ready."\n` +
-                    `• Either...or / Neither...nor: The verb agrees with the subject closer to it—e.g., "Neither the boys nor the girl has arrived."`;
+                body = buildConcordResponse(cleanQ, qLower);
+            } else if (isIndices) {
+                body = buildIndicesResponse(cleanQ, qLower);
             } else if (isDiff) {
-                body = `Differentiation finds the rate of change or gradient (dy/dx) of a function.\n\n` +
-                    `• Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹ (and the derivative of a constant is 0).\n` +
-                    `• Worked Example 1: For y = 2x³ + 5x² - 4x + 9, dy/dx = 6x² + 10x - 4.\n` +
-                    `• Worked Example 2: For y = 3/x², rewrite as y = 3x⁻² → dy/dx = -6x⁻³ = -6/x³.\n` +
-                    `• Worked Example 3: For y = x² - 4x + 1 at x = 3, dy/dx = 2x - 4 → 2(3) - 4 = 2.`;
+                body = buildDifferentiationResponse(cleanQ, qLower);
             } else if (wantsAdvice) {
-                body = `Focus on active recall (testing yourself without looking at notes) rather than just re-reading, solve past questions on each topic right after studying it, and keep a short list of mistakes you make so you don't repeat them in the exam.\n\n` +
-                    `Also give harder topics your best focus time early, and stick to a steady routine instead of last-minute cramming.`;
-            } else if (wantsQuestions) {
-                body = `Here are two practice questions on "${cleanQ}" (${subLabel}):\n\n` +
-                    `1. Explain the main rule or idea behind "${cleanQ}" in your own words.\n` +
-                    `2. Solve a typical exam problem on "${cleanQ}" showing each step clearly.`;
-            } else if (wantsNotes) {
-                body = `Study Notes — ${noteCtx ? noteCtx.title : cleanQ} (${subLabel}):\n\n` +
-                    `• Core Idea: Focus on the main rule, definition, or relationship that governs this topic.\n` +
-                    `• Key Steps / Rules: Break the process into clear steps using clean symbols (×, ÷, ², √, →) and watch out for signs or special exceptions.\n` +
-                    (noteCtx ? `• From Your Note: ${noteCtx.excerpt.slice(0, 320)}${noteCtx.excerpt.length > 320 ? '...' : ''}` : `• Exam Check: Always verify units, signs, and what the question actually asks before picking your final answer.`);
-            } else if (noteCtx) {
-                body = `Looking at "${cleanQ}" alongside your note "${noteCtx.title}" (${subLabel}):\n\n` +
-                    `${noteCtx.excerpt.slice(0, 280)}${noteCtx.excerpt.length > 280 ? '...' : ''}\n\n` +
-                    `In short, break "${cleanQ}" down to its core rule or step-by-step process and check how it applies to the exact situation asked.`;
+                const count = /\b(\d{1,2})\b/.test(qLower) ? extractRequestedCount(qLower, 5) : 5;
+                const tips = [
+                    "1. Active Recall Over Re-reading: Close your notes and explain the concept or write key rules from memory.",
+                    "2. Past Questions Right After Study: Solve WAEC, JAMB, or Post-UTME questions on the exact topic while it is fresh.",
+                    "3. Mistake Log: Note every error (sign mistake, misread question, or wrong rule) so you don't repeat it.",
+                    "4. Hard Topics First: Study challenging topics when your mind is freshest, and keep a steady daily schedule.",
+                    "5. Timed Practice & Rest: Practice under time limits before exams and get proper sleep so your memory holds."
+                ];
+                body = `Practical Study & Exam Advice:\n\n` + tips.slice(0, Math.min(count, tips.length)).join('\n\n');
             } else {
-                body = `Here is a direct answer on "${cleanQ}" (${subLabel}):\n\n` +
-                    `Start with the core rule or concept behind "${cleanQ}", apply it step-by-step to what is given, and check the result against what the question is asking.\n\n` +
-                    `• Worked Step Pattern: State what is known → pick the matching rule/formula (using ×, ÷, ², √, →) → simplify step-by-step → verify your final answer.`;
+                body = buildDynamicTopicResponse(cleanQ, subLabel, noteCtx);
             }
 
             const followUp = buildConversationalFollowUp(cleanQ, subLabel, history);
@@ -796,7 +901,7 @@
                 let firstName = (loggedInUserData.name || 'Student').split(' ')[0];
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: `Hi ${firstName}! Ask me anything—questions, worked examples, notes, advice, or diagrams—and we can keep going step by step.\n\nWhat would you like to start with today?`
+                    text: `Hi ${firstName}! Ask me anything—questions, rules, worked examples, notes, advice, or diagrams—and we can keep going step by step.\n\nWhat would you like to start with today?`
                 });
             }
 
@@ -839,6 +944,7 @@
 
         function clearGreatStandAiChat() {
             greatStandAiMessages = [];
+            lastDiscussedTopic = '';
             renderGreatStandAiChat();
         }
 
@@ -1527,7 +1633,7 @@
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
                             <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Standalone In-Portal Engine)</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Runs directly inside index.html with direct answers, worked examples, notes, practice questions, advice, visual diagrams, and follow-up questions. Leave blank unless you later attach an external endpoint.</p>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">Runs directly inside index.html with direct answers, requested rule/example counts, topic guides, diagrams, and follow-up questions. Leave blank unless you later attach an external endpoint.</p>
                             <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom endpoint URL..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         </div>
 
