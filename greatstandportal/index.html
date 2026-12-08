@@ -178,9 +178,11 @@
 
         const GREAT_STAND_AI_CONFIG = {
             name: "Great Stand AI",
+            geminiApiKey: "",
+            geminiModel: "gemini-2.5-flash",
             endpointUrl: "",
             enableThinking: true,
-            systemInstruction: "You are Great Stand AI, a thorough, open, and deeply helpful assistant inside Great Stand Educational Consult. Think carefully before answering: break down every part of the user's question, honor exact counts and detailed requests (such as every requested law and every requested worked example), provide complete explanations rather than brief summaries, do not miss any requested detail, and end with a helpful follow-up question."
+            systemInstruction: "You are Great Stand AI inside Great Stand Educational Consult. Think carefully through every part of the user's question before answering. Give thorough, clear, well-structured explanations rather than brief summaries. Honor exact counts and specific sub-requests (for example, if asked for 10 rights or all laws of indices with worked examples, include every single one clearly without skipping any). Format math formulas, fractions, and symbols cleanly with readable Unicode characters rather than raw LaTeX code so they copy cleanly into notes and WhatsApp groups. End with one helpful follow-up question."
         };
 
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -213,6 +215,8 @@
             db.collection('portalConfig').doc('ai').get().then(doc => {
                 if (doc.exists) {
                     let data = doc.data() || {};
+                    if (data.geminiApiKey) GREAT_STAND_AI_CONFIG.geminiApiKey = String(data.geminiApiKey).trim();
+                    if (data.geminiModel) GREAT_STAND_AI_CONFIG.geminiModel = String(data.geminiModel).trim();
                     if (data.endpointUrl) GREAT_STAND_AI_CONFIG.endpointUrl = String(data.endpointUrl).trim();
                     if (typeof data.enableThinking === 'boolean') GREAT_STAND_AI_CONFIG.enableThinking = data.enableThinking;
                     if (data.headerAvatarUrl) PORTAL_IMAGES.headerAvatarUrl = String(data.headerAvatarUrl).trim();
@@ -548,7 +552,7 @@
             listEl.innerHTML = html;
         }
 
-        // ================= DETAILED THINKING & OPEN ENGINE =================
+        // ================= GEMINI + DETAILED ENGINE =================
         function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
             const canvas = document.createElement('canvas');
             canvas.width = 640;
@@ -631,355 +635,73 @@
             return canvas.toDataURL('image/png');
         }
 
-        const CONCORD_RULES_BANK = [
-            {
-                title: "Basic Singular vs. Plural Subject-Verb Agreement",
-                rule: "A singular subject takes a singular verb (often ending in -s in the present tense), while a plural subject takes a plural verb without -s.",
-                ex1: "The student writes neatly.",
-                ex2: "The students write neatly."
-            },
-            {
-                title: "Intervening Phrases (with, along with, as well as, together with)",
-                rule: "Words or phrases attached to the subject using 'with', 'along with', 'as well as', 'together with', or 'in addition to' do not change the subject's number.",
-                ex1: "The principal, along with the teachers, has arrived.",
-                ex2: "The boys, as well as their captain, are training."
-            },
-            {
-                title: "Compound Subjects Joined by 'And' (Two Separate Things)",
-                rule: "Two or more singular subjects joined by 'and' usually form a plural subject and take a plural verb.",
-                ex1: "Mathematics and Physics require steady practice.",
-                ex2: "Tunde and Bola are writing JAMB this year."
-            },
-            {
-                title: "Compound Subjects Representing One Single Idea or Unit",
-                rule: "When two nouns joined by 'and' refer to one single dish, idea, or unit, they take a singular verb.",
-                ex1: "Rice and beans is my favorite meal.",
-                ex2: "Trial and error helps scientists discover solutions."
-            },
-            {
-                title: "Either...Or / Neither...Nor (Proximity / Nearest Subject Rule)",
-                rule: "When subjects are joined by 'either...or' or 'neither...nor', the verb agrees with the subject closer to it.",
-                ex1: "Neither the teacher nor the students are in the hall.",
-                ex2: "Either the boys or the girl has the key."
-            },
-            {
-                title: "Indefinite Pronouns Taking Singular Verbs",
-                rule: "Words like 'everyone', 'everybody', 'someone', 'somebody', 'anyone', 'anybody', 'no one', 'nobody', 'each', and 'every' always take singular verbs.",
-                ex1: "Everyone in the class understands the rule.",
-                ex2: "Nobody was allowed into the hall late."
-            },
-            {
-                title: "Each / Every Before Singular Nouns Joined by 'And'",
-                rule: "When 'each' or 'every' comes before singular nouns joined by 'and', the verb stays singular.",
-                ex1: "Every boy and girl has a seat.",
-                ex2: "Each candidate and invigilator is ready."
-            },
-            {
-                title: "Collective Nouns (Acting as One Unit vs. Individuals)",
-                rule: "A collective noun (like 'team', 'family', 'committee', 'audience', 'staff') takes a singular verb when acting as one body, and a plural verb when members act separately.",
-                ex1: "The team has won the match.",
-                ex2: "The committee are divided in their opinions."
-            },
-            {
-                title: "Plural-Looking Nouns That Are Singular in Meaning",
-                rule: "Subjects like 'news', 'mathematics', 'physics', 'economics', 'measles', and 'civics' look plural in form but take singular verbs.",
-                ex1: "The news is encouraging.",
-                ex2: "Economics is an interesting subject."
-            },
-            {
-                title: "Unmarked Plural Nouns (Always Plural)",
-                rule: "Words like 'police', 'cattle', 'poultry', 'people', and 'vermin' do not end in -s, yet they are plural and take plural verbs.",
-                ex1: "The police are investigating the case.",
-                ex2: "Cattle graze peacefully on the field."
-            }
-        ];
+        async function callGeminiDirect({ prompt, subject, noteContext, history, apiKey, model, enableThinking, systemInstruction }) {
+            const cleanKey = String(apiKey || '').trim();
+            if (!cleanKey) return '';
 
-        const INDICES_LAWS_BANK = [
-            {
-                title: "Product Law (aᵐ × aⁿ = aᵐ⁺ⁿ)",
-                rule: "When multiplying numbers or algebraic terms that have the same base, keep the base and add their indices together.",
-                examples: [
-                    "2³ × 2⁴ = 2^(3+4) = 2⁷ = 128",
-                    "x² × x⁵ = x^(2+5) = x⁷",
-                    "3¹ × 3³ = 3^(1+3) = 3⁴ = 81",
-                    "5² × 5³ = 5^(2+3) = 5⁵ = 3,125"
-                ]
-            },
-            {
-                title: "Quotient Law (aᵐ ÷ aⁿ = aᵐ⁻ⁿ)",
-                rule: "When dividing numbers or algebraic terms with the same base, keep the base and subtract the denominator's index from the numerator's index.",
-                examples: [
-                    "2⁶ ÷ 2² = 2^(6-2) = 2⁴ = 16",
-                    "x⁷ ÷ x³ = x^(7-3) = x⁴",
-                    "10⁵ ÷ 10² = 10^(5-2) = 10³ = 1,000",
-                    "y⁸ ÷ y² = y^(8-2) = y⁶"
-                ]
-            },
-            {
-                title: "Power of a Power ((aᵐ)ⁿ = aᵐⁿ)",
-                rule: "When an index expression is raised to another power, keep the base and multiply the inner index by the outer index.",
-                examples: [
-                    "(2²)³ = 2^(2×3) = 2⁶ = 64",
-                    "(x³)⁴ = x^(3×4) = x¹²",
-                    "(5²)² = 5^(2×2) = 5⁴ = 625",
-                    "(3²)³ = 3^(2×3) = 3⁶ = 729"
-                ]
-            },
-            {
-                title: "Zero Index Law (a⁰ = 1, where a ≠ 0)",
-                rule: "Any non-zero base raised to the power of 0 equals 1.",
-                examples: [
-                    "7⁰ = 1",
-                    "100⁰ = 1",
-                    "(3x)⁰ = 1 (for x ≠ 0)",
-                    "(a²b³)⁰ = 1 (for a, b ≠ 0)"
-                ]
-            },
-            {
-                title: "Negative Index Law (a⁻ⁿ = 1 / aⁿ and 1 / a⁻ⁿ = aⁿ)",
-                rule: "A negative index means taking the reciprocal of the base and changing the sign of the index to positive.",
-                examples: [
-                    "2⁻³ = 1 / 2³ = 1/8",
-                    "5⁻² = 1 / 5² = 1/25",
-                    "x⁻¹ = 1 / x",
-                    "1 / 3⁻² = 3² = 9"
-                ]
-            },
-            {
-                title: "Fractional Index Law (aᵐ/ⁿ = ⁿ√(aᵐ) = (ⁿ√a)ᵐ)",
-                rule: "In a fractional index m/n, the denominator n represents the nth root and the numerator m represents the power.",
-                examples: [
-                    "16¹/² = √16 = 4",
-                    "27¹/³ = ³√27 = 3",
-                    "8²/³ = (³√8)² = 2² = 4",
-                    "9³/² = (√9)³ = 3³ = 27"
-                ]
-            },
-            {
-                title: "Product to a Power ((ab)ⁿ = aⁿbⁿ)",
-                rule: "When a product of factors inside brackets is raised to a power, apply that outer power to every factor inside the bracket.",
-                examples: [
-                    "(2x)³ = 2³ × x³ = 8x³",
-                    "(3y)² = 3² × y² = 9y²",
-                    "(ab)⁴ = a⁴b⁴",
-                    "(2x²)³ = 2³ × (x²)³ = 8x⁶"
-                ]
-            }
-        ];
+            const modelName = String(model || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
 
-        function extractCountFromPhrase(text, fallback = 3) {
-            const m = String(text || '').match(/\b(\d{1,2})\b/);
-            if (!m) return fallback;
-            const n = parseInt(m[1], 10);
-            if (!Number.isFinite(n) || n < 1) return fallback;
-            return Math.min(n, 20);
-        }
+            const extraContext = [
+                subject && subject !== 'General' ? `Selected subject: ${subject}.` : '',
+                noteContext ? `Connected lesson note (${noteContext.title}): ${noteContext.excerpt}` : ''
+            ].filter(Boolean).join(' ');
 
-        function extractExamplesCount(text, itemCount) {
-            const q = String(text || '').toLowerCase();
-            const perMatches = [...q.matchAll(/\b(\d{1,2})\s*(?:worked\s+)?examples?\b/g)];
-            if (perMatches.length > 0) {
-                for (let i = perMatches.length - 1; i >= 0; i--) {
-                    const val = parseInt(perMatches[i][1], 10);
-                    if (Number.isFinite(val) && val >= 1 && val !== itemCount) {
-                        return Math.min(val, 6);
-                    }
+            const sysText = [systemInstruction, extraContext].filter(Boolean).join(' ');
+
+            const contents = [
+                ...(Array.isArray(history) ? history : [])
+                    .filter((m) => m && (m.role === 'user' || m.role === 'ai') && m.text)
+                    .map((m) => ({
+                        role: m.role === 'ai' ? 'model' : 'user',
+                        parts: [{ text: String(m.text) }]
+                    })),
+                {
+                    role: 'user',
+                    parts: [{ text: String(prompt) }]
                 }
-                const lastVal = parseInt(perMatches[perMatches.length - 1][1], 10);
-                if (Number.isFinite(lastVal) && lastVal >= 1) return Math.min(lastVal, 6);
-            }
-            if (/\b(each|every)\b/.test(q) && /\bexample\b/.test(q)) return 4;
-            if (/\b(two|2)\s+examples?\b/.test(q) || /\bexamples?\b/.test(q)) {
-                return 2;
-            }
-            return 1;
-        }
-
-        function buildConcordResponse(cleanQ) {
-            const count = extractCountFromPhrase(cleanQ, 5);
-            const exPerItem = extractExamplesCount(cleanQ, count);
-
-            const selected = [];
-            for (let i = 0; i < count; i++) {
-                selected.push(CONCORD_RULES_BANK[i % CONCORD_RULES_BANK.length]);
-            }
-
-            let out = `Concord (Subject-Verb Agreement) — Detailed Breakdown (${selected.length} ${selected.length === 1 ? 'Rule' : 'Rules'}):\n` +
-                `Concord is the grammatical agreement between the subject of a sentence and its verb in number (singular vs. plural) and person.\n\n`;
-
-            selected.forEach((item, idx) => {
-                out += `${idx + 1}. ${item.title}\n` +
-                    `   Explanation: ${item.rule}\n` +
-                    `   Example 1: ${item.ex1}\n`;
-                if (exPerItem >= 2) {
-                    out += `   Example 2: ${item.ex2}\n`;
-                }
-                out += `\n`;
-            });
-
-            return out.trim();
-        }
-
-        function buildIndicesResponse(cleanQ, qLower) {
-            const asksForAll = /\ball\b/.test(qLower) || /\b(laws?|rules?)\b/.test(qLower);
-            const count = asksForAll
-                ? INDICES_LAWS_BANK.length
-                : extractCountFromPhrase(cleanQ, INDICES_LAWS_BANK.length);
-            const exPerLaw = extractExamplesCount(cleanQ, count);
-
-            const laws = INDICES_LAWS_BANK.slice(0, Math.min(count, INDICES_LAWS_BANK.length));
-            let out = `All ${laws.length} Laws of Indices — Detailed Explanation & Worked Examples:\n` +
-                `An index (plural: indices) or exponent shows how many times a base number or variable is multiplied by itself (for example, a³ = a × a × a, where 'a' is the base and '3' is the index).\n\n`;
-
-            laws.forEach((law, idx) => {
-                out += `${idx + 1}. ${law.title}\n` +
-                    `   Explanation: ${law.rule}\n`;
-                const exList = law.examples.slice(0, Math.max(exPerLaw, 1));
-                exList.forEach((ex, eIdx) => {
-                    out += `   Worked Example ${eIdx + 1}: ${ex}\n`;
-                });
-                out += `\n`;
-            });
-
-            return out.trim();
-        }
-
-        function buildAgricultureResponse() {
-            return `Agriculture — Detailed Overview:\n` +
-                `Agriculture is the science, art, and practice of cultivating crops, raising livestock (animals, birds, fish, and bees), and managing land, water, and natural resources to produce food, fiber, raw materials, and other useful products for human life and industry.\n\n` +
-                `• Major Branches: Crop production/arable farming (cereals, tubers, vegetables, fruits), animal husbandry/livestock farming (poultry, cattle, goats, sheep, piggery), aquaculture/fishery, forestry, soil science, and agricultural economics/extension.\n` +
-                `• Importance & Role: Provides food security and nutrition; supplies raw materials for industries (such as cocoa, cotton, rubber, palm oil, and timber); creates jobs and income; and supports trade and economic development.\n` +
-                `• Modern Angles & Challenges: Combines traditional farming methods with improved seeds, irrigation, mechanization, and soil conservation, while facing challenges like climate change, pests, post-harvest loss, and access to finance and markets.`;
-        }
-
-        function buildPhysicsResponse() {
-            return `Physics — Detailed Overview:\n` +
-                `Physics is the fundamental branch of natural science that studies matter, energy, space, time, and the forces that govern how objects move, interact, and change.\n\n` +
-                `• Core Areas: Mechanics (motion, forces, momentum, work, energy, power), thermal physics (heat, temperature, expansion, gas laws), waves and optics (sound, light, reflection, refraction, lenses), electricity and magnetism, and modern/atomic physics.\n` +
-                `• How It Connects to Reality: Explains everyday phenomena from how cars stop and how bridges carry loads to how household appliances, radio signals, and optical instruments work.\n` +
-                `• Problem-Solving Approach: Identify what is given, note the exact units, choose the relevant principle or formula, substitute carefully step by step, and verify whether the answer makes physical sense.`;
-        }
-
-        function buildChemistryResponse() {
-            return `Chemistry — Detailed Overview:\n` +
-                `Chemistry is the branch of science that studies matter—what substances are composed of, their atomic and molecular structure, their physical and chemical properties, and how they react or transform into new substances.\n\n` +
-                `• Core Areas: Physical chemistry (states of matter, energetics, rates, equilibrium), inorganic chemistry (elements, periodic trends, bonding, acids/bases, salts), organic chemistry (carbon compounds, hydrocarbons, functional groups), and analytical/quantitative chemistry (moles, stoichiometry, concentrations).\n` +
-                `• Everyday & Practical Relevance: Shapes everything from water treatment, fertilizers, medicines, plastics, and fuels to cooking, corrosion, and battery technology.\n` +
-                `• Key Study Focus: Understand particle behavior and bonding first, balance chemical equations accurately, and connect macroscopic observations to microscopic particles.`;
-        }
-
-        function buildDifferentiationResponse(cleanQ, qLower) {
-            const count = /\b(\d{1,2})\b/.test(qLower) ? extractCountFromPhrase(qLower, 4) : 4;
-            const examples = [
-                "1. Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹. Worked Example: For y = x⁵, dy/dx = 5x⁴.",
-                "2. Term-by-Term Polynomial Rule: Differentiate each term separately. Worked Example: For y = 2x³ + 5x² - 4x + 9, dy/dx = 6x² + 10x - 4.",
-                "3. Negative / Fractional Index Rule: Rewrite roots or denominators as powers first. Worked Example: For y = 3/x² = 3x⁻², dy/dx = -6x⁻³ = -6/x³.",
-                "4. Gradient at a Specific Point: Differentiate first, then substitute the given x-value. Worked Example: For y = x² - 4x + 1 at x = 3, dy/dx = 2x - 4, so at x = 3, gradient = 2(3) - 4 = 2."
             ];
-            return `Differentiation (Calculus — Finding dy/dx) — Detailed Guide:\n` +
-                `Differentiation measures the rate of change of a function—geometrically, the gradient (slope) of the tangent to a curve at a given point.\n\n` +
-                examples.slice(0, Math.min(count, examples.length)).join('\n\n');
-        }
 
-        function detectAngle(qLower) {
-            if (/\b(compare|difference|vs\.?|versus|contrast|between)\b/.test(qLower)) return 'compare';
-            if (/\b(pros\s+and\s+cons|advantages\s+and\s+disadvantages|benefits\s+and\s+(drawbacks|risks)|trade-?offs?)\b/.test(qLower)) return 'pros_cons';
-            if (/\b(how\s+to|steps?|process|method|procedure|guide)\b/.test(qLower)) return 'steps';
-            if (/\b(perspective|viewpoint|angle|side|opinion|debate|why do people)\b/.test(qLower)) return 'perspective';
-            if (/^\s*(define|what is|what's|who is|meaning of)\b/.test(qLower)) return 'define';
-            return 'open';
-        }
+            const generationConfig = {
+                temperature: 0.4,
+                ...(enableThinking !== false ? {
+                    thinkingConfig: {
+                        thinkingLevel: 'MEDIUM'
+                    }
+                } : {})
+            };
 
-        function buildOpenAngleResponse(cleanQ, qLower, subject, noteCtx) {
-            const angle = detectAngle(qLower);
-            const topic = cleanQ
-                .replace(/^(please\s+)?(can you\s+)?(explain|what is|what's|define|tell me about|how to|give me)\s+/i, '')
-                .replace(/[?.!]+$/, '')
-                .trim() || cleanQ;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': cleanKey
+                },
+                body: JSON.stringify({
+                    system_instruction: {
+                        parts: [{ text: sysText }]
+                    },
+                    contents,
+                    generationConfig
+                })
+            });
 
-            const ctxNote = noteCtx
-                ? `\n\n• Connected Note ("${noteCtx.title}"): ${noteCtx.excerpt.slice(0, 320)}${noteCtx.excerpt.length > 320 ? '...' : ''}`
-                : '';
-
-            const subTag = subject && subject !== 'General' ? ` (${subject})` : '';
-
-            if (angle === 'define') {
-                return `${topic}${subTag} — Detailed Definition & Breakdown:\n` +
-                    `${topic} refers to the subject or concept centered on "${cleanQ.replace(/[?.!]+$/, '')}", encompassing its core meaning, key elements, practical applications, and broader significance.\n\n` +
-                    `• Core Meaning: Captures the essential identity and purpose of ${topic} in plain, clear terms.\n` +
-                    `• Key Components & Scope: Covers the main parts, categories, or principles that make up ${topic}.\n` +
-                    `• Practical & Real-World Context: Shows how ${topic} operates in real life and why it matters.${ctxNote}`;
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data?.error?.message || `Gemini request failed (${res.status})`);
             }
 
-            if (angle === 'compare') {
-                return `Detailed Comparison — ${topic}${subTag}:\n` +
-                    `• Core Idea: Examines what each side represents and the main problem or purpose each addresses.\n` +
-                    `• Key Differences: Highlights how they contrast in structure, method, speed, cost, or suitability.\n` +
-                    `• When Each Fits Best: Explains which option to choose depending on your goals, resources, and situation.${ctxNote}`;
-            }
-
-            if (angle === 'pros_cons') {
-                return `Balanced Breakdown — ${topic}${subTag}:\n` +
-                    `• Advantages & Strengths: Outlines the main benefits, efficiency gains, and opportunities ${topic} offers.\n` +
-                    `• Limitations & Drawbacks: Covers potential challenges, trade-offs, costs, or risks to watch out for.\n` +
-                    `• Practical Takeaway: Shows how to maximize the benefits while managing the limitations.${ctxNote}`;
-            }
-
-            if (angle === 'steps') {
-                return `Step-by-Step Breakdown — ${topic}${subTag}:\n` +
-                    `1. Define the Goal & Starting Point: Clarify the exact outcome you want and what resources or facts you already have.\n` +
-                    `2. Plan the Sequence: Break the task into logical stages so each step builds cleanly on the previous one.\n` +
-                    `3. Execute Carefully: Work through each step methodically without skipping key details.\n` +
-                    `4. Review & Refine: Check the result against your goal, fix any weak spots, and confirm everything is complete.${ctxNote}`;
-            }
-
-            if (angle === 'perspective') {
-                return `Multi-Angle Analysis — ${topic}${subTag}:\n` +
-                    `• Foundational View: Looks at the basic facts, definitions, and how ${topic} works at its core.\n` +
-                    `• Practical / Real-World View: Examines how ${topic} plays out in day-to-day situations and decision-making.\n` +
-                    `• Critical / Alternative View: Considers different interpretations, counterarguments, or edge cases.${ctxNote}`;
-            }
-
-            return `${topic}${subTag} — Detailed Exploration:\n` +
-                `Here is a thorough look at "${cleanQ.replace(/[?.!]+$/, '')}" across its main dimensions:\n\n` +
-                `• Core Idea: What ${topic} is and the central principle behind it.\n` +
-                `• Key Details & Structure: The main parts, factors, or steps involved.\n` +
-                `• Practical Relevance & Perspectives: How it applies in practice and the different angles from which it can be viewed.${ctxNote}`;
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            return parts
+                .filter((p) => p && typeof p.text === 'string' && !p.thought)
+                .map((p) => p.text)
+                .join('\n')
+                .trim();
         }
 
         function buildConversationalFollowUp(question, history) {
             const q = String(question || '').trim();
-            const qLower = q.toLowerCase();
             const activeTopic = lastDiscussedTopic || q;
-            const turns = Array.isArray(history) ? history.length : 0;
-
-            if (/\b(concord|subject-verb|subject verb|agreement|grammar)\b/.test(qLower)) {
-                return "Would you like to practice identifying the true subject in tricky sentences, or dive deeper into a specific concord rule?";
-            }
-            if (/\b(indice|index|exponent|power)\b/.test(qLower)) {
-                return "Would you like to solve step-by-step practice questions combining these laws of indices, or focus on one specific law?";
-            }
-            if (/\b(agric|agriculture|farming|crop|livestock)\b/.test(qLower)) {
-                return "Which aspect of agriculture would you like to go deeper into—branches of agriculture, soil/crop practices, livestock, or exam/real-world topics?";
-            }
-            if (/\b(physics)\b/.test(qLower)) {
-                return "Which branch or angle of physics would you like to unpack next—mechanics, waves/optics, electricity, or worked calculations?";
-            }
-            if (/\b(chemistry)\b/.test(qLower)) {
-                return "Which part of chemistry would you like to explore further—chemical bonding, reactions, mole calculations, or everyday applications?";
-            }
-            if (/\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower)) {
-                return turns > 2
-                    ? "Would you like to work through a full differentiation problem step by step, or move on to another topic?"
-                    : "Would you like to try a practice problem on differentiation, or look at another rule?";
-            }
-            if (/\b(advice|tip|tips|study|exam|jamb|waec|post-utme|neco|plan|should i)\b/.test(qLower)) {
-                return "What specific goal or situation are you working on right now that you'd like to map out in detail?";
-            }
-            if (/\b(image|diagram|draw|picture|visual|chart|graph)\b/.test(qLower)) {
-                return "Would you like to expand on any part of this diagram or explore another angle?";
-            }
-
             const shortTopic = activeTopic.length > 55 ? `${activeTopic.slice(0, 52)}...` : activeTopic;
             return `Which part or angle of "${shortTopic}" would you like me to expand on next?`;
         }
@@ -991,58 +713,16 @@
                 ? subject
                 : (noteCtx ? noteCtx.subject : 'General');
 
+            lastDiscussedTopic = cleanQ;
             const wantsImage = /\b(image|diagram|draw|picture|visual|chart|graph|illustrate)\b/.test(qLower);
-            const wantsAdvice = /\b(advice|tip|tips|how to pass|study plan|motivation|mistake|trap|exam strategy|should i)\b/.test(qLower);
-            const isAgriculture = /\b(agric|agriculture|farming|crop|livestock)\b/.test(qLower);
-            const isConcord = /\b(concord|subject-verb|subject verb|agreement)\b/.test(qLower) ||
-                (/\b(rules?|examples?)\b/.test(qLower) && lastDiscussedTopic.toLowerCase().includes('concord'));
-            const isIndices = /\b(indice|index|exponent|power)\b/.test(qLower) ||
-                (/\b(laws?|rules?|examples?|questions?|solve)\b/.test(qLower) && /\b(indice|index)\b/.test(lastDiscussedTopic.toLowerCase()));
-            const isPhysics = /\b(physics)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|chemistry|agric)\b/.test(qLower);
-            const isChemistry = /\b(chemistry)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|physics|agric)\b/.test(qLower);
-            const isDiff = /\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower);
-
-            if (isAgriculture) lastDiscussedTopic = 'Agriculture';
-            else if (isConcord) lastDiscussedTopic = 'Concord';
-            else if (isIndices) lastDiscussedTopic = 'Indices';
-            else if (isPhysics) lastDiscussedTopic = 'Physics';
-            else if (isChemistry) lastDiscussedTopic = 'Chemistry';
-            else if (isDiff) lastDiscussedTopic = 'Differentiation';
-            else lastDiscussedTopic = cleanQ;
-
             const imageDataUrl = wantsImage
                 ? generateVisualStudyDiagramDataUrl(noteCtx ? noteCtx.title : cleanQ, subLabel)
                 : '';
 
-            let body = '';
-            if (isAgriculture) {
-                body = buildAgricultureResponse();
-            } else if (isConcord) {
-                body = buildConcordResponse(cleanQ);
-            } else if (isIndices) {
-                body = buildIndicesResponse(cleanQ, qLower);
-            } else if (isPhysics) {
-                body = buildPhysicsResponse();
-            } else if (isChemistry) {
-                body = buildChemistryResponse();
-            } else if (isDiff) {
-                body = buildDifferentiationResponse(cleanQ, qLower);
-            } else if (wantsAdvice) {
-                const count = /\b(\d{1,2})\b/.test(qLower) ? extractCountFromPhrase(qLower, 5) : 5;
-                const tips = [
-                    "1. Clarify the Exact Goal: Define what success looks like before jumping into action so your effort stays focused.",
-                    "2. Break It Into Manageable Steps: Turn broad goals into clear daily or weekly actions you can actually finish.",
-                    "3. Explain & Test Understanding: Put ideas into your own words and test yourself actively rather than only re-reading.",
-                    "4. Spot Gaps & Adjust Early: Pay attention to where you get stuck or make repeated mistakes and fix the root cause.",
-                    "5. Stay Consistent & Rest Well: Steady regular progress beats last-minute cramming and keeps your mind sharp."
-                ];
-                body = `Detailed Practical Tips & Guidance:\n\n` + tips.slice(0, Math.min(count, tips.length)).join('\n\n');
-            } else {
-                body = buildOpenAngleResponse(cleanQ, qLower, subLabel, noteCtx);
-            }
-
-            const followUp = buildConversationalFollowUp(cleanQ, history);
-            const text = `${body}\n\n${followUp}`;
+            const text =
+                `${cleanQ.replace(/[?.!]+$/, '')} (${subLabel}) — Setup Note:\n` +
+                `Great Stand AI is ready to think through and answer any question in full detail once a Gemini API key is saved in Portal Settings (13. Portal Settings → Gemini API Key).\n\n` +
+                `${buildConversationalFollowUp(cleanQ, history)}`;
 
             return { text, imageDataUrl };
         }
@@ -1135,10 +815,32 @@
             greatStandAiMessages.push({ role: 'user', text: question });
             input.value = '';
             isGreatStandAiLoading = true;
-            greatStandAiThinkingLabel = `Analyzing "${question.slice(0, 48)}${question.length > 48 ? '...' : ''}" and gathering full details...`;
+            greatStandAiThinkingLabel = `Thinking through "${question.slice(0, 48)}${question.length > 48 ? '...' : ''}" and preparing a full response...`;
             renderGreatStandAiChat();
 
+            const wantsImage = /\b(image|diagram|draw|picture|visual|chart|graph|illustrate)\b/.test(question.toLowerCase());
+            const localDiagram = wantsImage
+                ? generateVisualStudyDiagramDataUrl(greatStandAiContextNote ? greatStandAiContextNote.title : question, selectedSubject)
+                : '';
+
             try {
+                if (GREAT_STAND_AI_CONFIG.geminiApiKey) {
+                    const replyText = await callGeminiDirect({
+                        prompt: question,
+                        subject: selectedSubject,
+                        noteContext: greatStandAiContextNote,
+                        history: greatStandAiMessages.slice(-8),
+                        apiKey: GREAT_STAND_AI_CONFIG.geminiApiKey,
+                        model: GREAT_STAND_AI_CONFIG.geminiModel,
+                        enableThinking: GREAT_STAND_AI_CONFIG.enableThinking !== false,
+                        systemInstruction: GREAT_STAND_AI_CONFIG.systemInstruction
+                    });
+                    if (replyText) {
+                        greatStandAiMessages.push({ role: 'ai', text: replyText, imageDataUrl: localDiagram });
+                        return;
+                    }
+                }
+
                 if (GREAT_STAND_AI_CONFIG.endpointUrl) {
                     let idToken = auth.currentUser ? await auth.currentUser.getIdToken() : '';
                     let res = await fetch(GREAT_STAND_AI_CONFIG.endpointUrl, {
@@ -1162,7 +864,7 @@
                     if (res.ok) {
                         let data = await res.json();
                         let replyText = data.reply || data.answer || data.text || '';
-                        let imageDataUrl = data.imageDataUrl || '';
+                        let imageDataUrl = data.imageDataUrl || localDiagram || '';
                         if (replyText) {
                             greatStandAiMessages.push({ role: 'ai', text: replyText, imageDataUrl });
                             return;
@@ -1170,7 +872,7 @@
                     }
                 }
 
-                await new Promise(resolve => setTimeout(resolve, 260));
+                await new Promise(resolve => setTimeout(resolve, 250));
                 let localResult = generateLocalStudyHelperReply(
                     question,
                     selectedSubject,
@@ -1182,17 +884,11 @@
                     text: localResult.text,
                     imageDataUrl: localResult.imageDataUrl || ''
                 });
-            } catch (_err) {
-                let fallback = generateLocalStudyHelperReply(
-                    question,
-                    selectedSubject,
-                    greatStandAiContextNote,
-                    greatStandAiMessages
-                );
+            } catch (err) {
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: fallback.text,
-                    imageDataUrl: fallback.imageDataUrl || ''
+                    text: `Gemini error: ${err.message || 'Could not reach Gemini API.'}\n\nCheck your Gemini API key and model in Portal Settings (13. Portal Settings), then try again.`,
+                    imageDataUrl: localDiagram
                 });
             } finally {
                 isGreatStandAiLoading = false;
@@ -1809,12 +1505,14 @@
                         <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Thinking &amp; Detail Endpoint)</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Connect an AI backend endpoint for full reasoning on any question, or keep the built-in detailed engine active.</p>
-                            <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom endpoint URL..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Direct Gemini Setup)</span>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">Paste your Gemini API key below for direct thinking &amp; detailed answers right inside the portal—no extra host required.</p>
+                            <input type="password" id="settingGeminiKey" value="${escapeHtml(GREAT_STAND_AI_CONFIG.geminiApiKey)}" placeholder="Gemini API Key (AIza...)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <input type="text" id="settingGeminiModel" value="${escapeHtml(GREAT_STAND_AI_CONFIG.geminiModel || 'gemini-2.5-flash')}" placeholder="Model (e.g. gemini-2.5-flash)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom backend URL (leave blank to use Gemini key)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                             <label class="flex items-center gap-2 text-[11px] text-slate-200 pt-1">
                                 <input type="checkbox" id="settingEnableThinking" ${GREAT_STAND_AI_CONFIG.enableThinking !== false ? 'checked' : ''}>
-                                <span>Show thinking step &amp; request detailed responses</span>
+                                <span>Enable thinking mode &amp; detailed responses</span>
                             </label>
                         </div>
 
@@ -1899,6 +1597,8 @@
 
         function savePortalSettings() {
             let val = document.getElementById('settingBrandName').value.trim();
+            let gemKey = document.getElementById('settingGeminiKey')?.value.trim() || '';
+            let gemModel = document.getElementById('settingGeminiModel')?.value.trim() || 'gemini-2.5-flash';
             let aiUrl = document.getElementById('settingAiEndpoint')?.value.trim() || '';
             let enableThinking = document.getElementById('settingEnableThinking')?.checked !== false;
             let hAv = document.getElementById('settingHeaderAvatar')?.value.trim() || '';
@@ -1906,6 +1606,8 @@
             if(val) {
                 document.getElementById('brandTitleText').innerText = val;
             }
+            GREAT_STAND_AI_CONFIG.geminiApiKey = gemKey;
+            GREAT_STAND_AI_CONFIG.geminiModel = gemModel;
             GREAT_STAND_AI_CONFIG.endpointUrl = aiUrl;
             GREAT_STAND_AI_CONFIG.enableThinking = enableThinking;
             PORTAL_IMAGES.headerAvatarUrl = hAv;
@@ -1913,6 +1615,8 @@
             applyPortalImages();
 
             db.collection('portalConfig').doc('ai').set({
+                geminiApiKey: gemKey,
+                geminiModel: gemModel,
                 endpointUrl: aiUrl,
                 enableThinking,
                 headerAvatarUrl: hAv,
@@ -1920,8 +1624,8 @@
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true }).then(() => {
                 alert('Portal settings saved!');
-            }).catch(() => {
-                alert('Portal settings updated locally!');
+            }).catch(err => {
+                alert('Saved locally, but Firestore update returned: ' + err.message);
             });
         }
 
