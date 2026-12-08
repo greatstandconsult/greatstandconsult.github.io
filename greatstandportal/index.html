@@ -181,7 +181,7 @@
         const GREAT_STAND_AI_CONFIG = {
             name: "Great Stand AI",
             endpointUrl: "",
-            systemInstruction: "You are Great Stand AI, a patient, thorough tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Answer questions in depth with worked examples, generate detailed study notes, create practice questions, give study advice when asked, and generate visual study diagrams using clean Unicode symbols (×, ÷, ², ³, √, →, ≠) rather than raw LaTeX."
+            systemInstruction: "You are Great Stand AI, a patient, thorough tutor for Great Stand Educational Consult preparing students for WAEC, JAMB UTME, Post-UTME, and NECO. Answer questions directly and in depth with worked examples, study notes, practice questions, advice when asked, and visual study diagrams when requested, always ending with a helpful follow-up question and using clean Unicode symbols (×, ÷, ², ³, √, →, ≠) rather than raw LaTeX."
         };
 
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -546,7 +546,7 @@
             listEl.innerHTML = html;
         }
 
-        // ================= GREAT STAND AI ENGINE (IN-BROWSER TUTOR + VISUAL DIAGRAM GENERATOR) =================
+        // ================= GREAT STAND AI ENGINE (GENERAL CONVERSATION + FOLLOW-UPS + DIAGRAMS) =================
         function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
             const canvas = document.createElement('canvas');
             canvas.width = 640;
@@ -558,16 +558,13 @@
             const lower = cleanTopic.toLowerCase();
             const sub = String(subjectLabel || 'General').trim();
 
-            // Background card
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Border
             ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 3;
             ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
-            // Header bar
             ctx.fillStyle = '#1e293b';
             ctx.fillRect(12, 12, canvas.width - 24, 52);
 
@@ -580,7 +577,6 @@
             ctx.fillText(`Topic: ${cleanTopic.slice(0, 68)}${cleanTopic.length > 68 ? '...' : ''}`, 26, 55);
 
             if (lower.includes('differentiation') || lower.includes('derivative') || lower.includes('calculus') || lower.includes('dy/dx')) {
-                // Draw differentiation power-rule diagram
                 ctx.fillStyle = '#1e293b';
                 ctx.fillRect(36, 86, 175, 195);
                 ctx.strokeStyle = '#38bdf8';
@@ -598,7 +594,6 @@
                 ctx.fillText('Example: y = x³', 66, 205);
                 ctx.fillText('Here n = 3', 82, 228);
 
-                // Arrow 1 -> 2
                 ctx.strokeStyle = '#fbbf24';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
@@ -606,7 +601,6 @@
                 ctx.lineTo(244, 182);
                 ctx.stroke();
 
-                // Box 2
                 ctx.fillStyle = '#1e293b';
                 ctx.fillRect(248, 86, 175, 195);
                 ctx.strokeStyle = '#fbbf24';
@@ -624,7 +618,6 @@
                 ctx.fillText('3 × x³', 310, 205);
                 ctx.fillText('Drop exponent by 1', 274, 228);
 
-                // Arrow 2 -> 3
                 ctx.strokeStyle = '#34d399';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
@@ -632,7 +625,6 @@
                 ctx.lineTo(456, 182);
                 ctx.stroke();
 
-                // Box 3
                 ctx.fillStyle = '#1e293b';
                 ctx.fillRect(460, 86, 148, 195);
                 ctx.strokeStyle = '#34d399';
@@ -650,7 +642,6 @@
                 ctx.fillText('General Rule:', 492, 205);
                 ctx.fillText('n × xⁿ⁻¹', 506, 228);
             } else {
-                // General 3-step visual study flowchart
                 const steps = [
                     { title: 'STEP 1: UNDERSTAND', line1: 'Define core rule', line2: '& given values', color: '#38bdf8' },
                     { title: 'STEP 2: APPLY & SOLVE', line1: 'Show clear working', line2: '& check signs/units', color: '#fbbf24' },
@@ -693,71 +684,91 @@
             return canvas.toDataURL('image/png');
         }
 
-        function generateLocalStudyHelperReply(question, subject, noteCtx) {
-            const subLabel = subject && subject !== 'General' ? subject : (noteCtx ? noteCtx.subject : 'General');
-            const qLower = question.toLowerCase();
+        function buildConversationalFollowUp(question, subject, history) {
+            const q = String(question || '').trim();
+            const qLower = q.toLowerCase();
+            const turns = Array.isArray(history) ? history.length : 0;
+
+            if (/\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower)) {
+                return turns > 2
+                    ? "Want to try finding dy/dx for y = 3x⁴ - 2x² + 5 on your own right here, or move to product/chain rule next?"
+                    : "Would you like to try a practice question on differentiation next, or explore a specific subtopic like gradients or product/chain rule?";
+            }
+            if (/\b(concord|subject-verb|subject verb|agreement|grammar)\b/.test(qLower)) {
+                return "Want to test this with a quick sentence completion, or check another tricky concord rule like collective nouns or 'neither...nor'?";
+            }
+            if (/\b(quadratic|equation|factori[sz]e|formula)\b/.test(qLower)) {
+                return "Should we solve a quadratic equation step-by-step together next, or compare factorization vs. the quadratic formula?";
+            }
+            if (/\b(advice|tip|tips|study|exam|jamb|waec|post-utme|neco|plan|should i)\b/.test(qLower)) {
+                return "Which subject or daily study time feels hardest for you to stay consistent with right now so we can tailor that advice?";
+            }
+            if (/\b(image|diagram|draw|picture|visual|chart|graph)\b/.test(qLower)) {
+                return "Would you like me to adjust that diagram or break down any part of what it shows in simpler words?";
+            }
+
+            const topicRef = q.length > 65 ? `${q.slice(0, 62)}...` : q;
+            if (turns > 3) {
+                return `How clear does that feel so far—should we test "${topicRef}" with a quick question or connect it to another part of ${subject && subject !== 'General' ? subject : 'the topic'}?`;
+            }
+            return `Do you want a worked example on "${topicRef}" next, or a quick question to test your understanding?`;
+        }
+
+        function generateLocalStudyHelperReply(question, subject, noteCtx, history = []) {
+            const cleanQ = String(question || '').trim();
+            const qLower = cleanQ.toLowerCase();
+            const subLabel = subject && subject !== 'General'
+                ? subject
+                : (noteCtx ? noteCtx.subject : 'General');
+
             const wantsImage = /\b(image|diagram|draw|picture|visual|chart|graph|illustrate)\b/.test(qLower);
-            const wantsAdvice = /\b(advice|tip|tips|how to pass|study plan|motivation|mistake|trap|exam strategy)\b/.test(qLower);
+            const wantsAdvice = /\b(advice|tip|tips|how to pass|study plan|motivation|mistake|trap|exam strategy|should i)\b/.test(qLower);
             const wantsQuestions = /\b(question|questions|practice|quiz|test me|past question|cbt)\b/.test(qLower);
             const wantsNotes = /\b(note|notes|summary|summarize|lesson note|study note)\b/.test(qLower);
             const isDiff = /\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower);
+            const isConcord = /\b(concord|subject-verb|subject verb|agreement)\b/.test(qLower);
 
-            let imageDataUrl = wantsImage ? generateVisualStudyDiagramDataUrl(noteCtx ? noteCtx.title : question, subLabel) : '';
-            let text = '';
+            const imageDataUrl = wantsImage
+                ? generateVisualStudyDiagramDataUrl(noteCtx ? noteCtx.title : cleanQ, subLabel)
+                : '';
 
-            if (isDiff) {
-                text = `In-Depth Lesson & Worked Examples: Differentiation (${subLabel})\n\n` +
-                    `1. What Differentiation Means:\nDifferentiation finds the rate of change (or gradient/slope of a curve) of a function y with respect to x, written as dy/dx.\n\n` +
-                    `2. Core Rules (Clean Unicode Notation):\n` +
-                    `• Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹.\n` +
-                    `• Constant Rule: If y = c (a constant), then dy/dx = 0.\n` +
-                    `• Constant Multiple Rule: If y = k × f(x), then dy/dx = k × f'(x).\n` +
-                    `• Sum/Difference Rule: Differentiate each term separately.\n\n` +
-                    `3. Detailed Worked Examples:\n` +
-                    `• Example 1: Differentiate y = 2x³ + 5x² - 4x + 9.\n` +
-                    `  Step 1: Apply power rule to 2x³ → 2 × 3x³⁻¹ = 6x².\n` +
-                    `  Step 2: Apply power rule to 5x² → 5 × 2x²⁻¹ = 10x.\n` +
-                    `  Step 3: Differentiate -4x → -4, and +9 → 0.\n` +
-                    `  Answer: dy/dx = 6x² + 10x - 4.\n\n` +
-                    `• Example 2: Find dy/dx when y = 3/x².\n` +
-                    `  Step 1: Rewrite with negative index → y = 3x⁻².\n` +
-                    `  Step 2: Apply power rule → dy/dx = 3 × (-2)x⁻²⁻¹ = -6x⁻³ = -6/x³.\n\n` +
-                    `• Example 3: Find the gradient of y = x² - 4x + 1 at x = 3.\n` +
-                    `  Step 1: Find dy/dx = 2x - 4.\n` +
-                    `  Step 2: Substitute x = 3 → 2(3) - 4 = 6 - 4 = 2.\n\n` +
-                    `4. Practice Questions:\n` +
-                    `• Q1: Differentiate y = 4x³ - 7x + 2.\n` +
-                    `• Q2: Find dy/dx for y = 5/x.\n` +
-                    `  (Answers: Q1 → 12x² - 7; Q2 → -5/x²)\n\n` +
-                    `5. Exam Advice:\nAlways convert roots (√x = x¹/²) and fractions (1/x = x⁻¹) before differentiating, and watch negative signs carefully.`;
+            let body = '';
+
+            if (isConcord) {
+                body = `Concord (subject-verb agreement) means matching the verb form to the true subject—singular subjects take singular verbs, and plural subjects take plural verbs.\n\n` +
+                    `• Singular vs. Plural: "The student writes well" vs. "The students write well."\n` +
+                    `• Intervening Phrases: Words after "with", "along with", or "as well as" don't change the main subject's number—e.g., "The teacher, along with the students, is ready."\n` +
+                    `• Either...or / Neither...nor: The verb agrees with the subject closer to it—e.g., "Neither the boys nor the girl has arrived."`;
+            } else if (isDiff) {
+                body = `Differentiation finds the rate of change or gradient (dy/dx) of a function.\n\n` +
+                    `• Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹ (and the derivative of a constant is 0).\n` +
+                    `• Worked Example 1: For y = 2x³ + 5x² - 4x + 9, dy/dx = 6x² + 10x - 4.\n` +
+                    `• Worked Example 2: For y = 3/x², rewrite as y = 3x⁻² → dy/dx = -6x⁻³ = -6/x³.\n` +
+                    `• Worked Example 3: For y = x² - 4x + 1 at x = 3, dy/dx = 2x - 4 → 2(3) - 4 = 2.`;
             } else if (wantsAdvice) {
-                text = `Study & Exam Advice (${subLabel}):\n\n` +
-                    `1. Build a Realistic Daily Timetable: Dedicate focused blocks to tough topics early when your mind is fresh, and leave lighter review for later.\n` +
-                    `2. Use Active Recall, Not Passive Re-reading: Close your notes and test yourself by writing formulas, definitions, or steps from memory.\n` +
-                    `3. Solve Past Questions by Topic: After studying a topic, practice WAEC, JAMB, Post-UTME, or NECO questions on that exact topic so you recognize how examiners twist wording.\n` +
-                    `4. Track Every Mistake in an Error Log: Whenever you miss a question, write down why (wrong formula, sign error, misread question, or rushed calculation) and review it weekly.\n` +
-                    `5. Guard Your Focus & Rest: Avoid cramming all night before an exam; steady daily practice plus proper sleep keeps your recall sharp under exam pressure.`;
+                body = `Focus on active recall (testing yourself without looking at notes) rather than just re-reading, solve past questions on each topic right after studying it, and keep a short list of mistakes you make so you don't repeat them in the exam.\n\n` +
+                    `Also give harder topics your best focus time early, and stick to a steady routine instead of last-minute cramming.`;
             } else if (wantsQuestions) {
-                text = `Practice Questions on "${question}" (${subLabel}):\n\n` +
-                    `1. Question 1 (Concept & Rule): State the main rule, definition, or formula for "${question}" and explain when it applies.\n` +
-                    `2. Question 2 (Step-by-Step Application): Given a standard problem on "${question}", show each step clearly before writing the final answer.\n` +
-                    `3. Question 3 (Exam Trap Check): Identify one common mistake students make on "${question}" and show how to avoid it.\n\n` +
-                    `• How to Use This: Try solving all 3 on paper first, then reply with your answers and I will walk you through every step!`;
+                body = `Here are two practice questions on "${cleanQ}" (${subLabel}):\n\n` +
+                    `1. Explain the main rule or idea behind "${cleanQ}" in your own words.\n` +
+                    `2. Solve a typical exam problem on "${cleanQ}" showing each step clearly.`;
             } else if (wantsNotes) {
-                text = `Detailed Study Notes: ${noteCtx ? noteCtx.title : question}\nSubject: ${subLabel}\n\n` +
-                    `1. Core Overview:\nUnderstand the central idea, key terms, and conditions for "${noteCtx ? noteCtx.title : question}" before memorizing details.\n` +
-                    (noteCtx ? `2. Key Summary From Your Saved Note:\n${noteCtx.excerpt.slice(0, 420)}${noteCtx.excerpt.length > 420 ? '...' : ''}\n\n` : `2. Key Principles & Rules:\n• Break complex definitions into short bullet points.\n• List exact formulas, conditions, or grammar/subject rules with clear examples.\n\n`) +
-                    `3. Worked Example Pattern:\n• Identify what is given and what is required.\n• Choose the right formula/rule and substitute step-by-step.\n• Check units, signs, and whether the answer makes logical sense.\n\n` +
-                    `4. Quick Exam Revision Tips:\nReview these summary bullets right before quizzes and mock tests, then solve past questions to lock in speed and accuracy.`;
+                body = `Study Notes — ${noteCtx ? noteCtx.title : cleanQ} (${subLabel}):\n\n` +
+                    `• Core Idea: Focus on the main rule, definition, or relationship that governs this topic.\n` +
+                    `• Key Steps / Rules: Break the process into clear steps using clean symbols (×, ÷, ², √, →) and watch out for signs or special exceptions.\n` +
+                    (noteCtx ? `• From Your Note: ${noteCtx.excerpt.slice(0, 320)}${noteCtx.excerpt.length > 320 ? '...' : ''}` : `• Exam Check: Always verify units, signs, and what the question actually asks before picking your final answer.`);
+            } else if (noteCtx) {
+                body = `Looking at "${cleanQ}" alongside your note "${noteCtx.title}" (${subLabel}):\n\n` +
+                    `${noteCtx.excerpt.slice(0, 280)}${noteCtx.excerpt.length > 280 ? '...' : ''}\n\n` +
+                    `In short, break "${cleanQ}" down to its core rule or step-by-step process and check how it applies to the exact situation asked.`;
             } else {
-                text = `In-Depth Explanation & Worked Guide: ${question}\nSubject: ${subLabel}\n\n` +
-                    `1. Deep Explanation:\nTo master "${question}", start with the core principle behind it and see how each part connects to the final result rather than memorizing blindly.\n\n` +
-                    `2. Worked Breakdown:\n• Step 1 (Given & Goal): Write down all given values, facts, or conditions and state clearly what you need to find.\n` +
-                    `• Step 2 (Rule / Formula): Select the rule or relationship that connects the given information to the target.\n` +
-                    `• Step 3 (Step-by-Step Execution): Solve one step at a time using clean notation (×, ÷, ², √, →) and verify each line.\n\n` +
-                    `3. Sample Practice Question:\nTry applying these same steps to a new question on "${question}" and check your working line by line.\n\n` +
-                    `4. Study Advice:\nDon't just read the solution—close it, try solving a similar question on your own, and ask me if you want practice questions, detailed notes, or a visual diagram.`;
+                body = `Here is a direct answer on "${cleanQ}" (${subLabel}):\n\n` +
+                    `Start with the core rule or concept behind "${cleanQ}", apply it step-by-step to what is given, and check the result against what the question is asking.\n\n` +
+                    `• Worked Step Pattern: State what is known → pick the matching rule/formula (using ×, ÷, ², √, →) → simplify step-by-step → verify your final answer.`;
             }
+
+            const followUp = buildConversationalFollowUp(cleanQ, subLabel, history);
+            const text = `${body}\n\n${followUp}`;
 
             return { text, imageDataUrl };
         }
@@ -785,7 +796,7 @@
                 let firstName = (loggedInUserData.name || 'Student').split(' ')[0];
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: `Hello ${firstName}! 👋 I am Great Stand AI. Ask me any question for a deep explanation and worked examples, request detailed study notes, ask for practice questions or study advice, or tap "Generate Image" for a visual study diagram.`
+                    text: `Hi ${firstName}! Ask me anything—questions, worked examples, notes, advice, or diagrams—and we can keep going step by step.\n\nWhat would you like to start with today?`
                 });
             }
 
@@ -814,7 +825,7 @@
                 `;
             }).join('') + (isGreatStandAiLoading ? `
                 <div class="flex justify-start">
-                    <div class="bg-slate-900 border border-slate-800 text-amber-300 text-xs px-3 py-2 rounded-2xl animate-pulse">🤖 Great Stand AI is preparing your answer...</div>
+                    <div class="bg-slate-900 border border-slate-800 text-amber-300 text-xs px-3 py-2 rounded-2xl animate-pulse">🤖 Great Stand AI is replying...</div>
                 </div>
             ` : '');
 
@@ -829,15 +840,6 @@
         function clearGreatStandAiChat() {
             greatStandAiMessages = [];
             renderGreatStandAiChat();
-        }
-
-        function sendQuickAiPrompt(promptText) {
-            let input = document.getElementById('greatStandAiInput');
-            let subjectSel = document.getElementById('greatStandAiSubject');
-            let sub = subjectSel && subjectSel.value !== 'General' ? subjectSel.value : (greatStandAiContextNote ? greatStandAiContextNote.subject : 'this topic');
-            let finalPrompt = promptText.includes('this topic') ? promptText.replace(/this topic/gi, sub) : promptText;
-            if (input) input.value = finalPrompt;
-            askGreatStandAi();
         }
 
         async function askGreatStandAi(e) {
@@ -873,7 +875,7 @@
                             studentName: loggedInUserData.name || 'Student',
                             noteContext: greatStandAiContextNote,
                             history: greatStandAiMessages.slice(-8),
-                            systemInstruction: GREAT_STAND_AI_CONFIG.systemInstruction
+                            systemInstruction: `${GREAT_STAND_AI_CONFIG.systemInstruction} Always answer directly and end with a helpful follow-up question to continue the conversation.`
                         })
                     });
                     if (res.ok) {
@@ -887,14 +889,24 @@
                     }
                 }
 
-                let localResult = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
+                let localResult = generateLocalStudyHelperReply(
+                    question,
+                    selectedSubject,
+                    greatStandAiContextNote,
+                    greatStandAiMessages
+                );
                 greatStandAiMessages.push({
                     role: 'ai',
                     text: localResult.text,
                     imageDataUrl: localResult.imageDataUrl || ''
                 });
             } catch (_err) {
-                let fallback = generateLocalStudyHelperReply(question, selectedSubject, greatStandAiContextNote);
+                let fallback = generateLocalStudyHelperReply(
+                    question,
+                    selectedSubject,
+                    greatStandAiContextNote,
+                    greatStandAiMessages
+                );
                 greatStandAiMessages.push({
                     role: 'ai',
                     text: fallback.text,
@@ -985,17 +997,10 @@
 
                         <div id="greatStandAiContextBanner" class="hidden bg-blue-500/10 border border-blue-500/30 text-blue-200 text-[11px] px-3 py-2 rounded-xl"></div>
 
-                        <div id="greatStandAiChatLog" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 h-72 overflow-y-auto space-y-2.5"></div>
-
-                        <div class="flex flex-wrap gap-1.5">
-                            <button type="button" onclick="sendQuickAiPrompt('Generate detailed study notes on this topic with worked examples')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Detailed Notes</button>
-                            <button type="button" onclick="sendQuickAiPrompt('Generate practice questions on this topic')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Generate Qs</button>
-                            <button type="button" onclick="sendQuickAiPrompt('Give me study and exam advice for this topic')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full">Study Advice</button>
-                            <button type="button" onclick="sendQuickAiPrompt('Generate a study diagram image for this topic')" class="text-[10px] bg-slate-950 hover:bg-slate-800 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-full">Generate Image 🖼️</button>
-                        </div>
+                        <div id="greatStandAiChatLog" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 h-80 overflow-y-auto space-y-2.5"></div>
 
                         <form onsubmit="askGreatStandAi(event)" class="flex gap-2">
-                            <input type="text" id="greatStandAiInput" placeholder="Ask any question, request notes, Qs, advice, or an image..." class="flex-grow bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-amber-400">
+                            <input type="text" id="greatStandAiInput" placeholder="Ask any question..." class="flex-grow bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-amber-400">
                             <button type="submit" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs">Ask 🚀</button>
                         </form>
                     </div>
@@ -1522,7 +1527,7 @@
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
                             <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Standalone In-Portal Engine)</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Runs directly inside index.html with in-depth explanations, worked examples, notes, practice questions, advice, and visual study diagrams. Leave blank unless you later attach an external endpoint.</p>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">Runs directly inside index.html with direct answers, worked examples, notes, practice questions, advice, visual diagrams, and follow-up questions. Leave blank unless you later attach an external endpoint.</p>
                             <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom endpoint URL..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         </div>
 
