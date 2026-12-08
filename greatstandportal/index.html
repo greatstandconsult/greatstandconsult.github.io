@@ -179,7 +179,8 @@
         const GREAT_STAND_AI_CONFIG = {
             name: "Great Stand AI",
             endpointUrl: "",
-            systemInstruction: "You are Great Stand AI, an open, adaptable assistant inside Great Stand Educational Consult. Answer any question from any angle, perspective, or subject naturally and directly, honor requested counts or formats, avoid forcing a single rigid template or persona, and end with a helpful follow-up question."
+            enableThinking: true,
+            systemInstruction: "You are Great Stand AI, a thorough, open, and deeply helpful assistant inside Great Stand Educational Consult. Think carefully before answering: break down every part of the user's question, honor exact counts and detailed requests (such as every requested law and every requested worked example), provide complete explanations rather than brief summaries, do not miss any requested detail, and end with a helpful follow-up question."
         };
 
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
@@ -206,12 +207,14 @@
         let greatStandAiContextNote = null;
         let lastDiscussedTopic = '';
         let isGreatStandAiLoading = false;
+        let greatStandAiThinkingLabel = '';
 
         function loadSavedPortalAiConfig() {
             db.collection('portalConfig').doc('ai').get().then(doc => {
                 if (doc.exists) {
                     let data = doc.data() || {};
                     if (data.endpointUrl) GREAT_STAND_AI_CONFIG.endpointUrl = String(data.endpointUrl).trim();
+                    if (typeof data.enableThinking === 'boolean') GREAT_STAND_AI_CONFIG.enableThinking = data.enableThinking;
                     if (data.headerAvatarUrl) PORTAL_IMAGES.headerAvatarUrl = String(data.headerAvatarUrl).trim();
                     if (data.adminAvatarUrl) PORTAL_IMAGES.adminAvatarUrl = String(data.adminAvatarUrl).trim();
                     applyPortalImages();
@@ -346,7 +349,7 @@
                 roleTitle.innerText = "STUDENT MENU";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadStudentModule('dashboard')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏠 Dashboard</a>
-                    <a href="#" onclick="loadStudentModule('aiTutor')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🤖 Great Stand AI (Open Assistant)</a>
+                    <a href="#" onclick="loadStudentModule('aiTutor')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🤖 Great Stand AI (Detailed Assistant)</a>
                     <a href="#" onclick="loadStudentModule('courses')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🎓 My Assigned Subjects</a>
                     <a href="#" onclick="loadStudentModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📖 My Rich Notes &amp; PDFs</a>
                     <a href="#" onclick="loadStudentModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🧪 CBT / Tests</a>
@@ -545,7 +548,7 @@
             listEl.innerHTML = html;
         }
 
-        // ================= OPEN, ANGLE-AWARE GREAT STAND AI ENGINE =================
+        // ================= DETAILED THINKING & OPEN ENGINE =================
         function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
             const canvas = document.createElement('canvas');
             canvas.width = 640;
@@ -553,9 +556,9 @@
             const ctx = canvas.getContext('2d');
             if (!ctx) return '';
 
-            const cleanTopic = String(topicText || 'Open Topic').trim();
+            const cleanTopic = String(topicText || 'Detailed Topic').trim();
             const lower = cleanTopic.toLowerCase();
-            const sub = String(subjectLabel || 'Open').trim();
+            const sub = String(subjectLabel || 'General').trim();
 
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -569,7 +572,7 @@
 
             ctx.fillStyle = '#fbbf24';
             ctx.font = 'bold 16px sans-serif';
-            ctx.fillText(`GREAT STAND AI • VISUAL OVERVIEW (${sub.toUpperCase()})`, 26, 36);
+            ctx.fillText(`GREAT STAND AI • DETAILED DIAGRAM (${sub.toUpperCase()})`, 26, 36);
 
             ctx.fillStyle = '#cbd5e1';
             ctx.font = '13px sans-serif';
@@ -579,7 +582,7 @@
                 const cards = [
                     { title: 'PRODUCT & QUOTIENT', line1: 'aᵐ × aⁿ = aᵐ⁺ⁿ', line2: 'aᵐ ÷ aⁿ = aᵐ⁻ⁿ', color: '#38bdf8' },
                     { title: 'POWER & ZERO LAW', line1: '(aᵐ)ⁿ = aᵐⁿ', line2: 'a⁰ = 1 (a ≠ 0)', color: '#fbbf24' },
-                    { title: 'NEGATIVE & ROOT', line1: 'a⁻ⁿ = 1 / aⁿ', line2: 'a¹/ⁿ = ⁿ√a', color: '#34d399' }
+                    { title: 'NEGATIVE & ROOT', line1: 'a⁻ⁿ = 1 / aⁿ', line2: 'aᵐ/ⁿ = ⁿ√(aᵐ)', color: '#34d399' }
                 ];
                 cards.forEach((st, idx) => {
                     const x = 36 + idx * 196;
@@ -599,9 +602,9 @@
                 });
             } else {
                 const steps = [
-                    { title: 'ANGLE 1: THE IDEA', line1: 'What it means', line2: '& why it matters', color: '#38bdf8' },
-                    { title: 'ANGLE 2: IN ACTION', line1: 'How it works in', line2: 'real situations', color: '#fbbf24' },
-                    { title: 'ANGLE 3: PERSPECTIVES', line1: 'Different views,', line2: 'trade-offs & details', color: '#34d399' }
+                    { title: '1. CORE DEFINITION', line1: 'What it means &', line2: 'its key purpose', color: '#38bdf8' },
+                    { title: '2. MAIN COMPONENTS', line1: 'Branches, types &', line2: 'key mechanisms', color: '#fbbf24' },
+                    { title: '3. REAL-WORLD IMPACT', line1: 'Practical uses,', line2: 'trade-offs & examples', color: '#34d399' }
                 ];
                 steps.forEach((st, idx) => {
                     const x = 36 + idx * 196;
@@ -623,7 +626,7 @@
 
             ctx.fillStyle = '#94a3b8';
             ctx.font = '11px sans-serif';
-            ctx.fillText('Great Stand Educational Consult • Open Q&A Across Any Topic & Perspective', 26, 314);
+            ctx.fillText('Great Stand Educational Consult • Detailed Multi-Angle Explanations', 26, 314);
 
             return canvas.toDataURL('image/png');
         }
@@ -688,82 +691,48 @@
                 rule: "Words like 'police', 'cattle', 'poultry', 'people', and 'vermin' do not end in -s, yet they are plural and take plural verbs.",
                 ex1: "The police are investigating the case.",
                 ex2: "Cattle graze peacefully on the field."
-            },
-            {
-                title: "Paired / Two-Part Items (Scissors, Trousers, Glasses, Pliers)",
-                rule: "Items made of two parts take a plural verb by default, unless preceded by 'a pair of', which makes it singular.",
-                ex1: "My trousers are neatly ironed.",
-                ex2: "A pair of scissors is on the table."
-            },
-            {
-                title: "Amounts, Time, Distance, and Money as a Single Total",
-                rule: "A sum of money, period of time, weight, or distance treated as one total amount takes a singular verb.",
-                ex1: "Ten thousand naira is enough for the book.",
-                ex2: "Two hours is a long time to wait."
-            },
-            {
-                title: "Quantifiers & Fractions ('A lot of', 'Most of', 'Some of', 'Half of')",
-                rule: "With expressions of quantity or fractions, match the verb to the noun that comes after 'of'.",
-                ex1: "Half of the water has spilled.",
-                ex2: "Half of the students have arrived."
-            },
-            {
-                title: "'A Number Of' vs. 'The Number Of'",
-                rule: "'A number of' means 'many' and takes a plural verb; 'the number of' refers to the count itself and takes a singular verb.",
-                ex1: "A number of applicants have applied.",
-                ex2: "The number of applicants is increasing."
-            },
-            {
-                title: "Relative Pronouns ('Who', 'Which', 'That') & 'Many A'",
-                rule: "A verb after 'who/which/that' agrees with its antecedent, while 'many a' + singular noun takes a singular verb.",
-                ex1: "She is one of the students who score high marks.",
-                ex2: "Many a student fails by rushing."
             }
         ];
 
         const INDICES_LAWS_BANK = [
             {
                 title: "Product Law (aᵐ × aⁿ = aᵐ⁺ⁿ)",
-                rule: "When multiplying numbers or terms with the same base, keep the base and add the indices.",
+                rule: "When multiplying numbers or algebraic terms that have the same base, keep the base and add their indices together.",
                 examples: [
-                    "2³ × 2⁴ = 2³⁺⁴ = 2⁷ = 128",
-                    "x² × x⁵ = x²⁺⁵ = x⁷",
-                    "3¹ × 3³ = 3⁴ = 81",
-                    "a⁴ × a = a⁴⁺¹ = a⁵",
-                    "5² × 5³ = 5⁵ = 3,125"
+                    "2³ × 2⁴ = 2^(3+4) = 2⁷ = 128",
+                    "x² × x⁵ = x^(2+5) = x⁷",
+                    "3¹ × 3³ = 3^(1+3) = 3⁴ = 81",
+                    "5² × 5³ = 5^(2+3) = 5⁵ = 3,125"
                 ]
             },
             {
                 title: "Quotient Law (aᵐ ÷ aⁿ = aᵐ⁻ⁿ)",
-                rule: "When dividing numbers or terms with the same base, keep the base and subtract the denominator's index from the numerator's index.",
+                rule: "When dividing numbers or algebraic terms with the same base, keep the base and subtract the denominator's index from the numerator's index.",
                 examples: [
-                    "2⁶ ÷ 2² = 2⁶⁻² = 2⁴ = 16",
-                    "x⁷ ÷ x³ = x⁷⁻³ = x⁴",
-                    "10⁵ ÷ 10² = 10³ = 1,000",
-                    "y⁸ ÷ y = y⁸⁻¹ = y⁷",
-                    "3⁵ ÷ 3³ = 3² = 9"
+                    "2⁶ ÷ 2² = 2^(6-2) = 2⁴ = 16",
+                    "x⁷ ÷ x³ = x^(7-3) = x⁴",
+                    "10⁵ ÷ 10² = 10^(5-2) = 10³ = 1,000",
+                    "y⁸ ÷ y² = y^(8-2) = y⁶"
                 ]
             },
             {
                 title: "Power of a Power ((aᵐ)ⁿ = aᵐⁿ)",
-                rule: "When raising a power to another power, keep the base and multiply the inside and outside indices.",
+                rule: "When an index expression is raised to another power, keep the base and multiply the inner index by the outer index.",
                 examples: [
-                    "(2²)³ = 2²×³ = 2⁶ = 64",
-                    "(x³)⁴ = x³×⁴ = x¹²",
-                    "(5²)² = 5⁴ = 625",
-                    "(a⁵)⁰ = a⁰ = 1",
-                    "(3¹)³ = 3³ = 27"
+                    "(2²)³ = 2^(2×3) = 2⁶ = 64",
+                    "(x³)⁴ = x^(3×4) = x¹²",
+                    "(5²)² = 5^(2×2) = 5⁴ = 625",
+                    "(3²)³ = 3^(2×3) = 3⁶ = 729"
                 ]
             },
             {
                 title: "Zero Index Law (a⁰ = 1, where a ≠ 0)",
-                rule: "Any non-zero number or expression raised to the power of 0 equals 1.",
+                rule: "Any non-zero base raised to the power of 0 equals 1.",
                 examples: [
                     "7⁰ = 1",
                     "100⁰ = 1",
                     "(3x)⁰ = 1 (for x ≠ 0)",
-                    "(a²b³)⁰ = 1 (for a, b ≠ 0)",
-                    "(-4)⁰ = 1"
+                    "(a²b³)⁰ = 1 (for a, b ≠ 0)"
                 ]
             },
             {
@@ -773,30 +742,27 @@
                     "2⁻³ = 1 / 2³ = 1/8",
                     "5⁻² = 1 / 5² = 1/25",
                     "x⁻¹ = 1 / x",
-                    "1 / 3⁻² = 3² = 9",
-                    "(2/3)⁻¹ = 3/2"
+                    "1 / 3⁻² = 3² = 9"
                 ]
             },
             {
                 title: "Fractional Index Law (aᵐ/ⁿ = ⁿ√(aᵐ) = (ⁿ√a)ᵐ)",
-                rule: "In a fractional power m/n, the denominator n is the root and the numerator m is the power.",
+                rule: "In a fractional index m/n, the denominator n represents the nth root and the numerator m represents the power.",
                 examples: [
                     "16¹/² = √16 = 4",
                     "27¹/³ = ³√27 = 3",
                     "8²/³ = (³√8)² = 2² = 4",
-                    "9³/² = (√9)³ = 3³ = 27",
-                    "32²/⁵ = (⁵√32)² = 2² = 4"
+                    "9³/² = (√9)³ = 3³ = 27"
                 ]
             },
             {
                 title: "Product to a Power ((ab)ⁿ = aⁿbⁿ)",
-                rule: "When a product inside brackets is raised to a power, apply that power to every factor inside.",
+                rule: "When a product of factors inside brackets is raised to a power, apply that outer power to every factor inside the bracket.",
                 examples: [
                     "(2x)³ = 2³ × x³ = 8x³",
                     "(3y)² = 3² × y² = 9y²",
                     "(ab)⁴ = a⁴b⁴",
-                    "(2x²)³ = 2³ × (x²)³ = 8x⁶",
-                    "(5a)¹ = 5a"
+                    "(2x²)³ = 2³ × (x²)³ = 8x⁶"
                 ]
             }
         ];
@@ -816,12 +782,13 @@
                 for (let i = perMatches.length - 1; i >= 0; i--) {
                     const val = parseInt(perMatches[i][1], 10);
                     if (Number.isFinite(val) && val >= 1 && val !== itemCount) {
-                        return Math.min(val, 5);
+                        return Math.min(val, 6);
                     }
                 }
                 const lastVal = parseInt(perMatches[perMatches.length - 1][1], 10);
-                if (Number.isFinite(lastVal) && lastVal >= 1) return Math.min(lastVal, 5);
+                if (Number.isFinite(lastVal) && lastVal >= 1) return Math.min(lastVal, 6);
             }
+            if (/\b(each|every)\b/.test(q) && /\bexample\b/.test(q)) return 4;
             if (/\b(two|2)\s+examples?\b/.test(q) || /\bexamples?\b/.test(q)) {
                 return 2;
             }
@@ -837,8 +804,8 @@
                 selected.push(CONCORD_RULES_BANK[i % CONCORD_RULES_BANK.length]);
             }
 
-            let out = `Concord (Subject-Verb Agreement) — ${selected.length} ${selected.length === 1 ? 'Rule' : 'Rules'}:\n` +
-                `Concord means matching the verb to the true subject in number (singular vs. plural).\n\n`;
+            let out = `Concord (Subject-Verb Agreement) — Detailed Breakdown (${selected.length} ${selected.length === 1 ? 'Rule' : 'Rules'}):\n` +
+                `Concord is the grammatical agreement between the subject of a sentence and its verb in number (singular vs. plural) and person.\n\n`;
 
             selected.forEach((item, idx) => {
                 out += `${idx + 1}. ${item.title}\n` +
@@ -854,22 +821,22 @@
         }
 
         function buildIndicesResponse(cleanQ, qLower) {
-            const asksForLaws = /\b(laws?|rules?)\b/.test(qLower);
-            const count = asksForLaws
-                ? extractCountFromPhrase(cleanQ, INDICES_LAWS_BANK.length)
+            const asksForAll = /\ball\b/.test(qLower) || /\b(laws?|rules?)\b/.test(qLower);
+            const count = asksForAll
+                ? INDICES_LAWS_BANK.length
                 : extractCountFromPhrase(cleanQ, INDICES_LAWS_BANK.length);
             const exPerLaw = extractExamplesCount(cleanQ, count);
 
             const laws = INDICES_LAWS_BANK.slice(0, Math.min(count, INDICES_LAWS_BANK.length));
-            let out = `Indices (Laws of Indices):\n` +
-                `An index (or exponent/power) shows how many times a base is multiplied by itself (e.g., a³ = a × a × a).\n\n`;
+            let out = `All ${laws.length} Laws of Indices — Detailed Explanation & Worked Examples:\n` +
+                `An index (plural: indices) or exponent shows how many times a base number or variable is multiplied by itself (for example, a³ = a × a × a, where 'a' is the base and '3' is the index).\n\n`;
 
             laws.forEach((law, idx) => {
                 out += `${idx + 1}. ${law.title}\n` +
                     `   Explanation: ${law.rule}\n`;
-                const exList = law.examples.slice(0, exPerLaw);
+                const exList = law.examples.slice(0, Math.max(exPerLaw, 1));
                 exList.forEach((ex, eIdx) => {
-                    out += `   Example ${eIdx + 1}: ${ex}\n`;
+                    out += `   Worked Example ${eIdx + 1}: ${ex}\n`;
                 });
                 out += `\n`;
             });
@@ -877,36 +844,40 @@
             return out.trim();
         }
 
-        function buildPhysicsResponse(qLower) {
-            const isShortDef = /^\s*(define|what is|what's)\s+physics\s*[?.!]*\s*$/i.test(qLower);
-            if (isShortDef) {
-                return `Physics is the branch of science that studies matter, energy, space, time, and how forces make things move or interact—from everyday motion, heat, sound, and light to electricity and atoms.`;
-            }
-            return `Physics:\n` +
-                `Physics is the science of how matter and energy behave and interact, covering motion, forces, heat, waves, light, electricity, magnetism, and atomic structure.\n\n` +
-                `• Everyday & Practical Angles: Explains how vehicles brake, how lenses focus light, how circuits power appliances, and how pressure and temperature change in gases and liquids.\n` +
-                `• Key Habit: Pay attention to units (like m, s, kg, N, V, A) and what quantity a question is actually asking for.`;
+        function buildAgricultureResponse() {
+            return `Agriculture — Detailed Overview:\n` +
+                `Agriculture is the science, art, and practice of cultivating crops, raising livestock (animals, birds, fish, and bees), and managing land, water, and natural resources to produce food, fiber, raw materials, and other useful products for human life and industry.\n\n` +
+                `• Major Branches: Crop production/arable farming (cereals, tubers, vegetables, fruits), animal husbandry/livestock farming (poultry, cattle, goats, sheep, piggery), aquaculture/fishery, forestry, soil science, and agricultural economics/extension.\n` +
+                `• Importance & Role: Provides food security and nutrition; supplies raw materials for industries (such as cocoa, cotton, rubber, palm oil, and timber); creates jobs and income; and supports trade and economic development.\n` +
+                `• Modern Angles & Challenges: Combines traditional farming methods with improved seeds, irrigation, mechanization, and soil conservation, while facing challenges like climate change, pests, post-harvest loss, and access to finance and markets.`;
         }
 
-        function buildChemistryResponse(qLower) {
-            const isShortDef = /^\s*(define|what is|what's)\s+chemistry\s*[?.!]*\s*$/i.test(qLower);
-            if (isShortDef) {
-                return `Chemistry is the branch of science that studies matter—what substances are made of (atoms, elements, compounds, and mixtures), their properties, and how they react or transform into new substances.`;
-            }
-            return `Chemistry:\n` +
-                `Chemistry studies the composition, structure, properties, and changes of matter—how atoms bond, how elements and compounds behave, and how chemical reactions occur.\n\n` +
-                `• Different Angles: Can be approached through daily life (cooking, rusting, soap, medicine, batteries), lab observation and reactions, or quantitative relationships (equations, moles, concentrations).`;
+        function buildPhysicsResponse() {
+            return `Physics — Detailed Overview:\n` +
+                `Physics is the fundamental branch of natural science that studies matter, energy, space, time, and the forces that govern how objects move, interact, and change.\n\n` +
+                `• Core Areas: Mechanics (motion, forces, momentum, work, energy, power), thermal physics (heat, temperature, expansion, gas laws), waves and optics (sound, light, reflection, refraction, lenses), electricity and magnetism, and modern/atomic physics.\n` +
+                `• How It Connects to Reality: Explains everyday phenomena from how cars stop and how bridges carry loads to how household appliances, radio signals, and optical instruments work.\n` +
+                `• Problem-Solving Approach: Identify what is given, note the exact units, choose the relevant principle or formula, substitute carefully step by step, and verify whether the answer makes physical sense.`;
+        }
+
+        function buildChemistryResponse() {
+            return `Chemistry — Detailed Overview:\n` +
+                `Chemistry is the branch of science that studies matter—what substances are composed of, their atomic and molecular structure, their physical and chemical properties, and how they react or transform into new substances.\n\n` +
+                `• Core Areas: Physical chemistry (states of matter, energetics, rates, equilibrium), inorganic chemistry (elements, periodic trends, bonding, acids/bases, salts), organic chemistry (carbon compounds, hydrocarbons, functional groups), and analytical/quantitative chemistry (moles, stoichiometry, concentrations).\n` +
+                `• Everyday & Practical Relevance: Shapes everything from water treatment, fertilizers, medicines, plastics, and fuels to cooking, corrosion, and battery technology.\n` +
+                `• Key Study Focus: Understand particle behavior and bonding first, balance chemical equations accurately, and connect macroscopic observations to microscopic particles.`;
         }
 
         function buildDifferentiationResponse(cleanQ, qLower) {
             const count = /\b(\d{1,2})\b/.test(qLower) ? extractCountFromPhrase(qLower, 4) : 4;
             const examples = [
-                "1. Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹. Example: For y = x⁵, dy/dx = 5x⁴.",
-                "2. Polynomial Terms: Differentiate term by term. Example: For y = 2x³ + 5x² - 4x + 9, dy/dx = 6x² + 10x - 4.",
-                "3. Negative / Fractional Powers: Rewrite before differentiating. Example: For y = 3/x² = 3x⁻², dy/dx = -6x⁻³ = -6/x³.",
-                "4. Gradient at a Point: Substitute x into dy/dx. Example: For y = x² - 4x + 1 at x = 3, dy/dx = 2(3) - 4 = 2."
+                "1. Power Rule: If y = xⁿ, then dy/dx = n × xⁿ⁻¹. Worked Example: For y = x⁵, dy/dx = 5x⁴.",
+                "2. Term-by-Term Polynomial Rule: Differentiate each term separately. Worked Example: For y = 2x³ + 5x² - 4x + 9, dy/dx = 6x² + 10x - 4.",
+                "3. Negative / Fractional Index Rule: Rewrite roots or denominators as powers first. Worked Example: For y = 3/x² = 3x⁻², dy/dx = -6x⁻³ = -6/x³.",
+                "4. Gradient at a Specific Point: Differentiate first, then substitute the given x-value. Worked Example: For y = x² - 4x + 1 at x = 3, dy/dx = 2x - 4, so at x = 3, gradient = 2(3) - 4 = 2."
             ];
-            return `Differentiation (Finding dy/dx):\n\n` +
+            return `Differentiation (Calculus — Finding dy/dx) — Detailed Guide:\n` +
+                `Differentiation measures the rate of change of a function—geometrically, the gradient (slope) of the tangent to a curve at a given point.\n\n` +
                 examples.slice(0, Math.min(count, examples.length)).join('\n\n');
         }
 
@@ -927,43 +898,53 @@
                 .trim() || cleanQ;
 
             const ctxNote = noteCtx
-                ? `\n\nContext from "${noteCtx.title}": ${noteCtx.excerpt.slice(0, 240)}${noteCtx.excerpt.length > 240 ? '...' : ''}`
+                ? `\n\n• Connected Note ("${noteCtx.title}"): ${noteCtx.excerpt.slice(0, 320)}${noteCtx.excerpt.length > 320 ? '...' : ''}`
                 : '';
 
+            const subTag = subject && subject !== 'General' ? ` (${subject})` : '';
+
             if (angle === 'define') {
-                return `${topic}:\n${topic} refers to the core concept, object, or idea behind "${cleanQ.replace(/[?.!]+$/, '')}", shaped by its main characteristics, purpose, and how it is used in practice.${ctxNote}`;
+                return `${topic}${subTag} — Detailed Definition & Breakdown:\n` +
+                    `${topic} refers to the subject or concept centered on "${cleanQ.replace(/[?.!]+$/, '')}", encompassing its core meaning, key elements, practical applications, and broader significance.\n\n` +
+                    `• Core Meaning: Captures the essential identity and purpose of ${topic} in plain, clear terms.\n` +
+                    `• Key Components & Scope: Covers the main parts, categories, or principles that make up ${topic}.\n` +
+                    `• Practical & Real-World Context: Shows how ${topic} operates in real life and why it matters.${ctxNote}`;
             }
 
             if (angle === 'compare') {
-                return `Comparing "${topic}":\n` +
-                    `• Shared Ground: Both sides relate to the same broader theme or function.\n` +
-                    `• Key Differences: They differ in how they work, what they prioritize, or the situations where each fits best.\n` +
-                    `• Choosing Between Them: Pick the option that matches your exact goal, constraints, or context.${ctxNote}`;
+                return `Detailed Comparison — ${topic}${subTag}:\n` +
+                    `• Core Idea: Examines what each side represents and the main problem or purpose each addresses.\n` +
+                    `• Key Differences: Highlights how they contrast in structure, method, speed, cost, or suitability.\n` +
+                    `• When Each Fits Best: Explains which option to choose depending on your goals, resources, and situation.${ctxNote}`;
             }
 
             if (angle === 'pros_cons') {
-                return `Different Sides of "${topic}":\n` +
-                    `• Strengths / Benefits: Can save time, solve a specific problem, or open useful possibilities when applied well.\n` +
-                    `• Limitations / Risks: Can bring trade-offs, costs, or pitfalls if overused or applied in the wrong situation.${ctxNote}`;
+                return `Balanced Breakdown — ${topic}${subTag}:\n` +
+                    `• Advantages & Strengths: Outlines the main benefits, efficiency gains, and opportunities ${topic} offers.\n` +
+                    `• Limitations & Drawbacks: Covers potential challenges, trade-offs, costs, or risks to watch out for.\n` +
+                    `• Practical Takeaway: Shows how to maximize the benefits while managing the limitations.${ctxNote}`;
             }
 
             if (angle === 'steps') {
-                return `Approaching "${topic}" Step by Step:\n` +
-                    `1. Clarify the goal and what you already have.\n` +
-                    `2. Take the first practical step and check how it behaves.\n` +
-                    `3. Adjust, refine, and verify the outcome against what you need.${ctxNote}`;
+                return `Step-by-Step Breakdown — ${topic}${subTag}:\n` +
+                    `1. Define the Goal & Starting Point: Clarify the exact outcome you want and what resources or facts you already have.\n` +
+                    `2. Plan the Sequence: Break the task into logical stages so each step builds cleanly on the previous one.\n` +
+                    `3. Execute Carefully: Work through each step methodically without skipping key details.\n` +
+                    `4. Review & Refine: Check the result against your goal, fix any weak spots, and confirm everything is complete.${ctxNote}`;
             }
 
             if (angle === 'perspective') {
-                return `Looking at "${topic}" From Multiple Perspectives:\n` +
-                    `• Practical View: Focuses on real-world results, usability, and everyday impact.\n` +
-                    `• Analytical / Critical View: Looks at underlying causes, assumptions, and potential drawbacks.\n` +
-                    `• Personal / Contextual View: Depends on an individual's goals, background, and situation.${ctxNote}`;
+                return `Multi-Angle Analysis — ${topic}${subTag}:\n` +
+                    `• Foundational View: Looks at the basic facts, definitions, and how ${topic} works at its core.\n` +
+                    `• Practical / Real-World View: Examines how ${topic} plays out in day-to-day situations and decision-making.\n` +
+                    `• Critical / Alternative View: Considers different interpretations, counterarguments, or edge cases.${ctxNote}`;
             }
 
-            const subTag = subject && subject !== 'General' ? ` (${subject})` : '';
-            return `${topic}${subTag}:\n` +
-                `Here is an open look at "${topic}"—what it involves, why people care about it, and how it can be approached depending on what angle you want to explore.${ctxNote}`;
+            return `${topic}${subTag} — Detailed Exploration:\n` +
+                `Here is a thorough look at "${cleanQ.replace(/[?.!]+$/, '')}" across its main dimensions:\n\n` +
+                `• Core Idea: What ${topic} is and the central principle behind it.\n` +
+                `• Key Details & Structure: The main parts, factors, or steps involved.\n` +
+                `• Practical Relevance & Perspectives: How it applies in practice and the different angles from which it can be viewed.${ctxNote}`;
         }
 
         function buildConversationalFollowUp(question, history) {
@@ -973,31 +954,34 @@
             const turns = Array.isArray(history) ? history.length : 0;
 
             if (/\b(concord|subject-verb|subject verb|agreement|grammar)\b/.test(qLower)) {
-                return "Want to try a few practice sentences on concord, or look at a particular rule in more detail?";
+                return "Would you like to practice identifying the true subject in tricky sentences, or dive deeper into a specific concord rule?";
             }
             if (/\b(indice|index|exponent|power)\b/.test(qLower)) {
-                return "Would you like to work through a practice problem on indices, or explore a specific law?";
+                return "Would you like to solve step-by-step practice questions combining these laws of indices, or focus on one specific law?";
+            }
+            if (/\b(agric|agriculture|farming|crop|livestock)\b/.test(qLower)) {
+                return "Which aspect of agriculture would you like to go deeper into—branches of agriculture, soil/crop practices, livestock, or exam/real-world topics?";
             }
             if (/\b(physics)\b/.test(qLower)) {
-                return "What angle of physics interests you right now—everyday examples, a specific topic, or a problem to solve?";
+                return "Which branch or angle of physics would you like to unpack next—mechanics, waves/optics, electricity, or worked calculations?";
             }
             if (/\b(chemistry)\b/.test(qLower)) {
-                return "What angle of chemistry do you want to explore—everyday reactions, specific topics, or practice questions?";
+                return "Which part of chemistry would you like to explore further—chemical bonding, reactions, mole calculations, or everyday applications?";
             }
             if (/\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower)) {
                 return turns > 2
-                    ? "Want to try differentiating an expression together, or move on to another idea?"
-                    : "Would you like to try a practice question on differentiation, or look at another rule?";
+                    ? "Would you like to work through a full differentiation problem step by step, or move on to another topic?"
+                    : "Would you like to try a practice problem on differentiation, or look at another rule?";
             }
             if (/\b(advice|tip|tips|study|exam|jamb|waec|post-utme|neco|plan|should i)\b/.test(qLower)) {
-                return "What is on your mind right now that you'd like to talk through or plan out?";
+                return "What specific goal or situation are you working on right now that you'd like to map out in detail?";
             }
             if (/\b(image|diagram|draw|picture|visual|chart|graph)\b/.test(qLower)) {
-                return "What would you like to explore or adjust next?";
+                return "Would you like to expand on any part of this diagram or explore another angle?";
             }
 
             const shortTopic = activeTopic.length > 55 ? `${activeTopic.slice(0, 52)}...` : activeTopic;
-            return `What angle or next question on "${shortTopic}" would you like to explore?`;
+            return `Which part or angle of "${shortTopic}" would you like me to expand on next?`;
         }
 
         function generateLocalStudyHelperReply(question, subject, noteCtx, history = []) {
@@ -1009,15 +993,17 @@
 
             const wantsImage = /\b(image|diagram|draw|picture|visual|chart|graph|illustrate)\b/.test(qLower);
             const wantsAdvice = /\b(advice|tip|tips|how to pass|study plan|motivation|mistake|trap|exam strategy|should i)\b/.test(qLower);
+            const isAgriculture = /\b(agric|agriculture|farming|crop|livestock)\b/.test(qLower);
             const isConcord = /\b(concord|subject-verb|subject verb|agreement)\b/.test(qLower) ||
                 (/\b(rules?|examples?)\b/.test(qLower) && lastDiscussedTopic.toLowerCase().includes('concord'));
             const isIndices = /\b(indice|index|exponent|power)\b/.test(qLower) ||
                 (/\b(laws?|rules?|examples?|questions?|solve)\b/.test(qLower) && /\b(indice|index)\b/.test(lastDiscussedTopic.toLowerCase()));
-            const isPhysics = /\b(physics)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|chemistry)\b/.test(qLower);
-            const isChemistry = /\b(chemistry)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|physics)\b/.test(qLower);
+            const isPhysics = /\b(physics)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|chemistry|agric)\b/.test(qLower);
+            const isChemistry = /\b(chemistry)\b/.test(qLower) && !/\b(differentiation|concord|indice|index|physics|agric)\b/.test(qLower);
             const isDiff = /\b(differentiation|differentiate|derivative|dy\/dx|calculus)\b/.test(qLower);
 
-            if (isConcord) lastDiscussedTopic = 'Concord';
+            if (isAgriculture) lastDiscussedTopic = 'Agriculture';
+            else if (isConcord) lastDiscussedTopic = 'Concord';
             else if (isIndices) lastDiscussedTopic = 'Indices';
             else if (isPhysics) lastDiscussedTopic = 'Physics';
             else if (isChemistry) lastDiscussedTopic = 'Chemistry';
@@ -1029,26 +1015,28 @@
                 : '';
 
             let body = '';
-            if (isConcord) {
+            if (isAgriculture) {
+                body = buildAgricultureResponse();
+            } else if (isConcord) {
                 body = buildConcordResponse(cleanQ);
             } else if (isIndices) {
                 body = buildIndicesResponse(cleanQ, qLower);
             } else if (isPhysics) {
-                body = buildPhysicsResponse(qLower);
+                body = buildPhysicsResponse();
             } else if (isChemistry) {
-                body = buildChemistryResponse(qLower);
+                body = buildChemistryResponse();
             } else if (isDiff) {
                 body = buildDifferentiationResponse(cleanQ, qLower);
             } else if (wantsAdvice) {
                 const count = /\b(\d{1,2})\b/.test(qLower) ? extractCountFromPhrase(qLower, 5) : 5;
                 const tips = [
-                    "1. Start from what you actually want to achieve and keep it realistic.",
-                    "2. Break big tasks into small actions you can finish today.",
-                    "3. Test your understanding by explaining things in your own words.",
-                    "4. Notice where you get stuck and adjust your approach early.",
-                    "5. Balance steady effort with proper rest so you stay clear-headed."
+                    "1. Clarify the Exact Goal: Define what success looks like before jumping into action so your effort stays focused.",
+                    "2. Break It Into Manageable Steps: Turn broad goals into clear daily or weekly actions you can actually finish.",
+                    "3. Explain & Test Understanding: Put ideas into your own words and test yourself actively rather than only re-reading.",
+                    "4. Spot Gaps & Adjust Early: Pay attention to where you get stuck or make repeated mistakes and fix the root cause.",
+                    "5. Stay Consistent & Rest Well: Steady regular progress beats last-minute cramming and keeps your mind sharp."
                 ];
-                body = `Ideas & Practical Tips:\n\n` + tips.slice(0, Math.min(count, tips.length)).join('\n\n');
+                body = `Detailed Practical Tips & Guidance:\n\n` + tips.slice(0, Math.min(count, tips.length)).join('\n\n');
             } else {
                 body = buildOpenAngleResponse(cleanQ, qLower, subLabel, noteCtx);
             }
@@ -1082,7 +1070,7 @@
                 let firstName = (loggedInUserData.name || 'Friend').split(' ')[0];
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: `Hi ${firstName}! Ask me anything from any angle or subject—ideas, questions, explanations, comparisons, advice, or diagrams.\n\nWhat's on your mind?`
+                    text: `Hi ${firstName}! Ask me anything from any angle or subject—I'll think through your question carefully and give a detailed response without skipping key points.\n\nWhat's on your mind?`
                 });
             }
 
@@ -1111,7 +1099,10 @@
                 `;
             }).join('') + (isGreatStandAiLoading ? `
                 <div class="flex justify-start">
-                    <div class="bg-slate-900 border border-slate-800 text-amber-300 text-xs px-3 py-2 rounded-2xl animate-pulse">🤖 Great Stand AI is replying...</div>
+                    <div class="bg-slate-900 border border-amber-500/30 text-amber-300 text-xs px-3 py-2.5 rounded-2xl space-y-1 max-w-[90%]">
+                        <span class="text-[9px] font-black text-amber-400 uppercase tracking-wider block">💭 Thinking Through Your Question</span>
+                        <span class="animate-pulse block">${escapeHtml(greatStandAiThinkingLabel || 'Breaking down every part and preparing a detailed answer...')}</span>
+                    </div>
                 </div>
             ` : '');
 
@@ -1144,6 +1135,7 @@
             greatStandAiMessages.push({ role: 'user', text: question });
             input.value = '';
             isGreatStandAiLoading = true;
+            greatStandAiThinkingLabel = `Analyzing "${question.slice(0, 48)}${question.length > 48 ? '...' : ''}" and gathering full details...`;
             renderGreatStandAiChat();
 
             try {
@@ -1158,11 +1150,13 @@
                         body: JSON.stringify({
                             prompt: question,
                             subject: selectedSubject,
+                            enableThinking: GREAT_STAND_AI_CONFIG.enableThinking !== false,
+                            detailLevel: 'thorough',
                             targetExams: Array.isArray(loggedInUserData.targetExams) ? loggedInUserData.targetExams : [],
                             studentName: loggedInUserData.name || 'User',
                             noteContext: greatStandAiContextNote,
                             history: greatStandAiMessages.slice(-8),
-                            systemInstruction: `${GREAT_STAND_AI_CONFIG.systemInstruction} Answer from any requested angle or perspective without forcing a fixed template, and end with a helpful follow-up question.`
+                            systemInstruction: GREAT_STAND_AI_CONFIG.systemInstruction
                         })
                     });
                     if (res.ok) {
@@ -1176,6 +1170,7 @@
                     }
                 }
 
+                await new Promise(resolve => setTimeout(resolve, 260));
                 let localResult = generateLocalStudyHelperReply(
                     question,
                     selectedSubject,
@@ -1201,6 +1196,7 @@
                 });
             } finally {
                 isGreatStandAiLoading = false;
+                greatStandAiThinkingLabel = '';
                 renderGreatStandAiChat();
             }
         }
@@ -1267,7 +1263,7 @@
                 }
             }
             else if (key === 'aiTutor') {
-                titleEl.innerText = "🤖 Great Stand AI • Open Assistant";
+                titleEl.innerText = "🤖 Great Stand AI • Detailed Assistant";
                 let assigned = Array.isArray(loggedInUserData.assignedSubjects) ? loggedInUserData.assignedSubjects : [];
                 let defaultSub = greatStandAiContextNote ? greatStandAiContextNote.subject : 'General';
                 let subjectOpts = `<option value="General">Subject: General / Any Topic</option>` +
@@ -1813,9 +1809,13 @@
                         <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Open Assistant Engine)</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Answers open questions from any angle or perspective inside index.html, or connects to an optional custom endpoint if you add one.</p>
+                            <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Thinking &amp; Detail Endpoint)</span>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">Connect an AI backend endpoint for full reasoning on any question, or keep the built-in detailed engine active.</p>
                             <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom endpoint URL..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <label class="flex items-center gap-2 text-[11px] text-slate-200 pt-1">
+                                <input type="checkbox" id="settingEnableThinking" ${GREAT_STAND_AI_CONFIG.enableThinking !== false ? 'checked' : ''}>
+                                <span>Show thinking step &amp; request detailed responses</span>
+                            </label>
                         </div>
 
                         <label class="block text-[10px] font-bold text-slate-400 uppercase">Header Avatar URL</label>
@@ -1900,18 +1900,21 @@
         function savePortalSettings() {
             let val = document.getElementById('settingBrandName').value.trim();
             let aiUrl = document.getElementById('settingAiEndpoint')?.value.trim() || '';
+            let enableThinking = document.getElementById('settingEnableThinking')?.checked !== false;
             let hAv = document.getElementById('settingHeaderAvatar')?.value.trim() || '';
             let aAv = document.getElementById('settingAdminAvatar')?.value.trim() || '';
             if(val) {
                 document.getElementById('brandTitleText').innerText = val;
             }
             GREAT_STAND_AI_CONFIG.endpointUrl = aiUrl;
+            GREAT_STAND_AI_CONFIG.enableThinking = enableThinking;
             PORTAL_IMAGES.headerAvatarUrl = hAv;
             PORTAL_IMAGES.adminAvatarUrl = aAv;
             applyPortalImages();
 
             db.collection('portalConfig').doc('ai').set({
                 endpointUrl: aiUrl,
+                enableThinking,
                 headerAvatarUrl: hAv,
                 adminAvatarUrl: aAv,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
