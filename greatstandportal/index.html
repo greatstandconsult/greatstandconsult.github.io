@@ -768,6 +768,7 @@
                 category: 'Admission Update',
                 title: 'JAMB, Post-UTME & Admission Guidance Support',
                 content: 'Need clarity on subject combinations, screening requirements, or admission steps? Reach out to our consultants via WhatsApp or the enquiry form below for step-by-step guidance.',
+                imageUrl: '',
                 dateLabel: 'Pinned Update'
             },
             {
@@ -775,6 +776,7 @@
                 category: 'General Announcement',
                 title: 'Online Tutorials & Academic Preparation',
                 content: 'Great Stand Educational Consult provides structured online tutorials, study resources, and academic guidance designed to help students prepare with confidence.',
+                imageUrl: '',
                 dateLabel: 'Official Notice'
             }
         ];
@@ -855,14 +857,21 @@
                 const fullText = String(post.content || '');
                 const isLong = fullText.length > 160;
                 const previewText = isLong ? `${fullText.slice(0, 160)}...` : fullText;
+                const cleanImg = String(post.imageUrl || '').trim();
+                const imageHtml = cleanImg
+                    ? `<div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <img src="${escapeHtml(cleanImg)}" alt="${escapeHtml(post.title || 'Update image')}" onerror="this.parentElement.style.display='none'" class="w-full max-h-60 object-cover">
+                       </div>`
+                    : '';
 
                 return `
-                    <article class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
+                    <article class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeClass}">${escapeHtml(post.category || 'Update')}</span>
                             ${post.dateLabel ? `<span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(post.dateLabel)}</span>` : ''}
                         </div>
                         <h4 class="text-sm font-black text-[#050e24] leading-snug">${escapeHtml(post.title || 'Public Update')}</h4>
+                        ${imageHtml}
                         <p id="${safeId}_text" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(previewText)}</p>
                         ${isLong ? `
                             <button type="button" id="${safeId}_btn" onclick="togglePublicPostExpand('${safeId}', decodeURIComponent('${encodeURIComponent(fullText)}'), decodeURIComponent('${encodeURIComponent(previewText)}'))" class="text-[11px] font-extrabold text-amber-600 hover:underline">
@@ -914,6 +923,7 @@
                             category: d.category || 'General Announcement',
                             title: d.title || 'Update',
                             content: d.content || '',
+                            imageUrl: d.imageUrl || '',
                             dateLabel: formatFirestoreDate(d.createdAt)
                         });
                     });
@@ -2297,9 +2307,10 @@
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">📢 Post Public Announcement / Admission Update</p>
-                        <p class="text-[10px] text-slate-400">Posts published here appear on the public homepage feed so everyone can read them without logging in.</p>
+                        <p class="text-[10px] text-slate-400">Posts published here appear on the public homepage feed so everyone can read them without logging in. To attach a picture, upload it to your GitHub folder and enter its exact filename below (e.g. jamb-update.jpg).</p>
                         <select id="annCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="General Announcement">General Announcement</option><option value="Admission Update">Admission Update 🏛️</option></select>
                         <input type="text" id="annTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="annImage" placeholder="Image filename (e.g. jamb-update.jpg) or URL (optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <textarea id="annContent" placeholder="Content..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white h-20"></textarea>
                         <button onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Public Post 🚀</button>
                     </div>
@@ -2827,11 +2838,21 @@
 
         function postAnnouncement() {
             let category = document.getElementById('annCategory').value;
-            let title = document.getElementById('annTitle').value;
-            let content = document.getElementById('annContent').value;
+            let title = document.getElementById('annTitle').value.trim();
+            let imageUrl = (document.getElementById('annImage')?.value || '').trim();
+            let content = document.getElementById('annContent').value.trim();
             if(!title || !content) { alert('Fill title and content.'); return; }
-            db.collection('announcements').add({ category, title, content, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert('Public post published!'); loadPublicUpdatesFeed(); loadModule('announcements'); });
+            db.collection('announcements').add({
+                category,
+                title,
+                imageUrl,
+                content,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert('Public post published!');
+                loadPublicUpdatesFeed();
+                loadModule('announcements');
+            });
         }
 
         function fetchAdminAnnouncements() {
@@ -2839,7 +2860,8 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400">${escapeHtml(a.category)}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadModule('announcements'); });" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    let imgTag = a.imageUrl ? ` • 🖼️ ${escapeHtml(a.imageUrl)}` : '';
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400 block truncate">${escapeHtml(a.category)}${imgTag}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadModule('announcements'); });" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
                 });
                 document.getElementById('adminAnnList').innerHTML = html || '<p class="text-slate-500 text-xs">No announcements.</p>';
             });
@@ -2850,7 +2872,10 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${escapeHtml(a.category)}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4><p class="text-[11px] text-slate-200">${escapeHtml(a.content)}</p></div>`;
+                    let imgHtml = a.imageUrl
+                        ? `<img src="${escapeHtml(a.imageUrl)}" alt="${escapeHtml(a.title || 'Update image')}" onerror="this.style.display='none'" class="w-full max-h-44 object-cover rounded-lg border border-slate-800 my-1">`
+                        : '';
+                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold">${escapeHtml(a.category)}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4>${imgHtml}<p class="text-[11px] text-slate-200">${escapeHtml(a.content)}</p></div>`;
                 });
                 let el = document.getElementById(containerId);
                 if(el) el.innerHTML = html || '<p class="text-slate-400 text-xs">No announcements yet.</p>';
