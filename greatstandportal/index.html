@@ -1134,7 +1134,7 @@
                 linksContainer.innerHTML = `
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Core &amp; Users</div>
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard &amp; Stats</a>
-                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. Users &amp; Roles (All / Students / Tutors)</a>
+                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. Users &amp; Roles (Create / Suspend / Delete)</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Student Progress &amp; Study Tracker</a>
                     <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Announcements &amp; Admissions</a>
 
@@ -1156,6 +1156,7 @@
                 roleTitle.innerText = "🎓 Tutor Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Tutor Dashboard</a>
+                    <a href="#" onclick="loadModule('studentAccounts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">➕ Create Student Accounts</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
                     <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes &amp; PDFs (Create &amp; Edit)</a>
                     <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🧪 CBT Exam Creator</a>
@@ -1898,7 +1899,7 @@
                 titleEl.innerText = "🧪 CBT / Practice Tests";
                 contentEl.innerHTML = `
                     <div class="bg-amber-500/10 border border-amber-500/20 text-amber-200 text-[10px] p-2.5 rounded-xl mb-3">
-                        ⚠️ <b>JAMB-Style CBT Mode:</b> Displays <b>2 questions per page</b> with <b>Previous</b> &amp; <b>Next</b> buttons, plus a summary of answered &amp; unanswered questions before final submission.
+                        ⚠️ <b>JAMB-Style CBT Mode:</b> Shows <b>2 questions per page</b> with <b>Previous</b> &amp; <b>Next</b>, and takes you to a dedicated preview page listing <b>Answered</b> &amp; <b>Unanswered</b> questions before submitting.
                     </div>
                     <p class="text-xs text-slate-400 mb-3">Select a live exam to start:</p>
                     <div id="studentAvailableCbts" class="space-y-2">Loading live exams...</div>
@@ -2041,12 +2042,14 @@
             toggleDrawer();
             if (key !== 'notes') { editingNoteId = null; }
 
+            const isSuperAdmin = String(currentUserRole || '').toLowerCase() === 'super_admin';
             let titleEl = document.getElementById('moduleTitle');
             let contentEl = document.getElementById('moduleContentArea');
 
             const titles = {
                 dashboard: "1. Dashboard & Stats",
                 userManagement: "2. Users & Roles Management",
+                studentAccounts: "➕ Create Student Accounts",
                 studentProgress: "3. Student Progress & Study Tracker",
                 announcements: "4. Announcements & Admissions",
                 subjects: "5. Subject Assignment",
@@ -2078,6 +2081,23 @@
                 `;
                 db.collection('users').get().then(snap => { let el = document.getElementById('statUsers'); if(el) el.innerText = snap.size; });
                 db.collection('notes').get().then(snap => { let el = document.getElementById('statNotes'); if(el) el.innerText = snap.size; });
+            }
+            else if (key === 'studentAccounts') {
+                contentEl.innerHTML = `
+                    <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
+                        <p class="text-amber-400 font-bold">➕ Create New Student Account</p>
+                        <p class="text-[10px] text-slate-400">Create a student login account so they can access study notes, timetables, and CBT exams.</p>
+                        <input type="text" id="tStudentName" placeholder="Student Full Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="email" id="tStudentEmail" placeholder="Student Email Address" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="password" id="tStudentPass" placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <button type="button" onclick="createStudentAccountByTutor()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Create Student Account 🚀</button>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-xs font-bold text-slate-300">Recent Student Accounts:</p>
+                        <div id="tutorStudentList" class="space-y-2 max-h-56 overflow-y-auto text-xs">Loading students...</div>
+                    </div>
+                `;
+                fetchTutorStudentList();
             }
             else if (key === 'studentProgress') {
                 contentEl.innerHTML = `
@@ -2128,6 +2148,10 @@
                 fetchSessionReminders();
             }
             else if (key === 'userManagement') {
+                if (!isSuperAdmin) {
+                    contentEl.innerHTML = `<p class="text-xs text-red-400 bg-red-500/10 p-3 rounded-xl border border-red-500/20">Only Super Admin can manage all user roles, suspensions, and deletions.</p>`;
+                    return;
+                }
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">➕ Create New User Account</p>
@@ -2661,7 +2685,63 @@
             }
         }
 
+        function createStudentAccountByTutor() {
+            let name = (document.getElementById('tStudentName')?.value || '').trim();
+            let email = (document.getElementById('tStudentEmail')?.value || '').trim();
+            let password = document.getElementById('tStudentPass')?.value || '';
+            if(!name || !email || !password) { alert('Fill student name, email, and password.'); return; }
+
+            let secondaryApp = firebase.initializeApp(firebaseConfig, 'SecTutor_' + Date.now());
+            secondaryApp.auth().createUserWithEmailAndPassword(email, password)
+                .then(cred => db.collection('users').doc(cred.user.uid).set({
+                    name,
+                    email,
+                    role: 'student',
+                    status: 'active',
+                    createdByTutor: auth.currentUser ? auth.currentUser.email : '',
+                    assignedSubjects: [],
+                    targetExams: [],
+                    completedNotes: []
+                }))
+                .then(() => {
+                    alert('Student account created successfully!');
+                    secondaryApp.auth().signOut();
+                    secondaryApp.delete();
+                    loadModule('studentAccounts');
+                })
+                .catch(err => {
+                    alert(err.message);
+                    secondaryApp.auth().signOut();
+                    secondaryApp.delete();
+                });
+        }
+
+        function fetchTutorStudentList() {
+            db.collection('users').where('role', '==', 'student').get().then(snap => {
+                let html = '';
+                snap.forEach(doc => {
+                    let u = doc.data();
+                    let isSuspended = u.status === 'suspended';
+                    html += `
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
+                            <div class="min-w-0">
+                                <span class="font-bold text-white block truncate">${escapeHtml(u.name || 'Student')}</span>
+                                <span class="text-[10px] text-slate-400 block truncate">${escapeHtml(u.email)}</span>
+                            </div>
+                            <span class="text-[9px] font-bold shrink-0 ${isSuspended ? 'text-red-400' : 'text-emerald-400'}">${escapeHtml(u.status || 'active')}</span>
+                        </div>
+                    `;
+                });
+                let el = document.getElementById('tutorStudentList');
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts yet.</p>';
+            });
+        }
+
         function createNewAccountCustom() {
+            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') {
+                alert('Only Super Admin can create accounts here.');
+                return;
+            }
             let name = document.getElementById('mUserName').value;
             let email = document.getElementById('mUserEmail').value;
             let password = document.getElementById('mUserPass').value;
@@ -2676,6 +2756,7 @@
         }
 
         function fetchMasterUserList(roleFilter) {
+            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') return;
             let query = db.collection('users');
             if(roleFilter && roleFilter !== 'all') { query = query.where('role', '==', roleFilter); }
             query.get().then(snap => {
@@ -2704,6 +2785,10 @@
         }
 
         function toggleSuspendUser(uid, currentStatus) {
+            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') {
+                alert('Only Super Admin can suspend or activate users.');
+                return;
+            }
             let newStatus = currentStatus === 'suspended' ? 'active' : 'suspended';
             db.collection('users').doc(uid).update({ status: newStatus })
                 .then(() => { alert(`User status updated to ${newStatus}.`); loadModule('userManagement'); })
@@ -2711,6 +2796,10 @@
         }
 
         function deleteAccountPermanent(uid) {
+            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') {
+                alert('Only Super Admin can delete accounts.');
+                return;
+            }
             if(confirm('Are you sure you want to permanently delete this user account?')) {
                 db.collection('users').doc(uid).delete()
                     .then(() => { alert('Account deleted.'); loadModule('userManagement'); })
@@ -3086,7 +3175,13 @@
         function selectCbtOption(qIndex, letter) {
             if (!activeExamSession) return;
             activeExamSession.answers[qIndex] = String(letter || '').toUpperCase();
-            activeExamSession.confirmSubmitOpen = false;
+            activeExamSession.pageMode = 'questions';
+            renderCbtExamScreen();
+        }
+
+        function toggleCbtQuestionMap() {
+            if (!activeExamSession) return;
+            activeExamSession.mapOpen = !activeExamSession.mapOpen;
             renderCbtExamScreen();
         }
 
@@ -3095,7 +3190,7 @@
             const totalPages = Math.max(1, Math.ceil(activeExamSession.questions.length / CBT_QUESTIONS_PER_PAGE));
             const clamped = Math.max(0, Math.min(totalPages - 1, pageIdx));
             activeExamSession.currentPage = clamped;
-            activeExamSession.confirmSubmitOpen = false;
+            activeExamSession.pageMode = 'questions';
             renderCbtExamScreen();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -3103,42 +3198,46 @@
         function jumpToCbtQuestion(qIndex) {
             if (!activeExamSession) return;
             const pageIdx = Math.floor(qIndex / CBT_QUESTIONS_PER_PAGE);
+            activeExamSession.mapOpen = false;
             goToCbtPage(pageIdx);
         }
 
-        function openCbtSubmitSummary() {
+        function openCbtPreviewPage() {
             if (!activeExamSession) return;
-            activeExamSession.confirmSubmitOpen = true;
+            activeExamSession.pageMode = 'preview';
+            activeExamSession.mapOpen = false;
             renderCbtExamScreen();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function closeCbtSubmitSummary() {
+        function backToCbtQuestionsPage() {
             if (!activeExamSession) return;
-            activeExamSession.confirmSubmitOpen = false;
+            activeExamSession.pageMode = 'questions';
             renderCbtExamScreen();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function getCbtAnswerStats(session) {
             const questions = session.questions || [];
             const answers = session.answers || {};
-            const answeredNums = [];
-            const unansweredNums = [];
+            const answeredItems = [];
+            const unansweredItems = [];
 
-            questions.forEach((_, idx) => {
-                if (answers[idx]) {
-                    answeredNums.push(idx + 1);
+            questions.forEach((q, idx) => {
+                const chosen = String(answers[idx] || '').toUpperCase();
+                if (chosen) {
+                    answeredItems.push({ num: idx + 1, idx, chosen, qText: q.q || '' });
                 } else {
-                    unansweredNums.push(idx + 1);
+                    unansweredItems.push({ num: idx + 1, idx, qText: q.q || '' });
                 }
             });
 
             return {
                 total: questions.length,
-                answeredCount: answeredNums.length,
-                unansweredCount: unansweredNums.length,
-                answeredNums,
-                unansweredNums
+                answeredCount: answeredItems.length,
+                unansweredCount: unansweredItems.length,
+                answeredItems,
+                unansweredItems
             };
         }
 
@@ -3147,7 +3246,7 @@
             const contentEl = document.getElementById('studentModuleContent');
             if (!contentEl) return;
 
-            const { title, questions, currentPage, timeLeft, answers, confirmSubmitOpen } = activeExamSession;
+            const { title, questions, currentPage, timeLeft, answers, pageMode, mapOpen } = activeExamSession;
             const totalPages = Math.max(1, Math.ceil(questions.length / CBT_QUESTIONS_PER_PAGE));
             const safePage = Math.max(0, Math.min(totalPages - 1, currentPage));
             activeExamSession.currentPage = safePage;
@@ -3158,46 +3257,64 @@
             const s = timeLeft % 60;
             const stats = getCbtAnswerStats(activeExamSession);
 
-            const qStripHtml = questions.map((_, idx) => {
-                const isAnswered = Boolean(answers[idx]);
-                const isOnCurrentPage = idx >= startIdx && idx < endIdx;
-                const cls = isAnswered
-                    ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                    : 'bg-slate-900 text-slate-300 border-slate-700';
-                const ringCls = isOnCurrentPage ? 'ring-2 ring-amber-400' : '';
-                return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="w-7 h-7 rounded-lg border text-[10px] font-black transition ${cls} ${ringCls}">${idx + 1}</button>`;
-            }).join('');
+            const qMapGridHtml = mapOpen ? `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 mb-2">
+                        <span>Tap any question number to jump</span>
+                        <span>Green = Answered</span>
+                    </div>
+                    <div class="grid grid-cols-10 gap-1.5 max-h-40 overflow-y-auto">
+                        ${questions.map((_, idx) => {
+                            const isAnswered = Boolean(answers[idx]);
+                            const isOnCurrentPage = pageMode === 'questions' && idx >= startIdx && idx < endIdx;
+                            const cls = isAnswered
+                                ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                                : 'bg-slate-900 text-slate-300 border-slate-700';
+                            const ringCls = isOnCurrentPage ? 'ring-2 ring-amber-400' : '';
+                            return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="h-7 rounded-lg border text-[10px] font-black transition ${cls} ${ringCls}">${idx + 1}</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
 
             let bodySectionHtml = '';
 
-            if (confirmSubmitOpen) {
-                const unansweredChips = stats.unansweredNums.length > 0
-                    ? stats.unansweredNums.map(num => `
-                        <button type="button" onclick="jumpToCbtQuestion(${num - 1})" class="bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 font-extrabold text-[11px] px-2.5 py-1 rounded-lg">
-                            Q${num} →
+            if (pageMode === 'preview') {
+                const unansweredListHtml = stats.unansweredItems.length > 0
+                    ? stats.unansweredItems.map(item => `
+                        <button type="button" onclick="jumpToCbtQuestion(${item.idx})" class="w-full text-left bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-black text-red-300 block">Question ${item.num} — Unanswered</span>
+                                <span class="text-[10px] text-slate-300 block truncate">${escapeHtml(item.qText)}</span>
+                            </div>
+                            <span class="text-[10px] font-extrabold text-amber-300 shrink-0">Answer →</span>
                         </button>
                     `).join('')
-                    : `<span class="text-emerald-400 text-[11px] font-bold">None! Every single question has been answered.</span>`;
+                    : `<div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-emerald-300 text-xs font-bold">✅ All ${stats.total} questions have been answered!</div>`;
 
-                const answeredChips = stats.answeredNums.length > 0
-                    ? stats.answeredNums.map(num => `
-                        <button type="button" onclick="jumpToCbtQuestion(${num - 1})" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] px-2 py-1 rounded-lg">
-                            Q${num} (${escapeHtml(answers[num - 1])})
+                const answeredListHtml = stats.answeredItems.length > 0
+                    ? stats.answeredItems.map(item => `
+                        <button type="button" onclick="jumpToCbtQuestion(${item.idx})" class="w-full text-left bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-black text-emerald-300 block">Question ${item.num} — Option ${escapeHtml(item.chosen)}</span>
+                                <span class="text-[10px] text-slate-300 block truncate">${escapeHtml(item.qText)}</span>
+                            </div>
+                            <span class="text-[10px] font-extrabold text-emerald-300 shrink-0">Edit →</span>
                         </button>
                     `).join('')
-                    : `<span class="text-slate-400 text-[11px]">No questions answered yet.</span>`;
+                    : `<p class="text-slate-400 text-xs bg-slate-900 border border-slate-800 rounded-xl p-3">No questions answered yet.</p>`;
 
                 bodySectionHtml = `
                     <div class="bg-slate-950 border border-amber-400/40 rounded-2xl p-4 space-y-4">
                         <div class="space-y-1">
-                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 block">⚠️ Final Submission Check</span>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 block">📋 Exam Submission Preview Page</span>
                             <h4 class="text-base font-black text-white">Are you sure you want to submit?</h4>
-                            <p class="text-[11px] text-slate-400">Once submitted, your answers cannot be changed.</p>
+                            <p class="text-[11px] text-slate-400">Review your answered and unanswered questions below before submitting.</p>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2.5 text-center">
                             <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
-                                <span class="text-[10px] uppercase font-bold text-emerald-300 block">Questions Answered</span>
+                                <span class="text-[10px] uppercase font-bold text-emerald-300 block">Answered</span>
                                 <span class="text-xl font-black text-emerald-400">${stats.answeredCount} / ${stats.total}</span>
                             </div>
                             <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3">
@@ -3206,19 +3323,19 @@
                             </div>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <span class="text-[11px] font-extrabold text-red-300 block">Unanswered Questions (Tap to jump &amp; answer):</span>
-                            <div class="flex flex-wrap gap-1.5">${unansweredChips}</div>
+                        <div class="space-y-2">
+                            <h5 class="text-xs font-black text-red-300">Unanswered Questions (${stats.unansweredCount})</h5>
+                            <div class="space-y-1.5 max-h-48 overflow-y-auto">${unansweredListHtml}</div>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <span class="text-[11px] font-extrabold text-emerald-300 block">Answered Questions:</span>
-                            <div class="flex flex-wrap gap-1.5">${answeredChips}</div>
+                        <div class="space-y-2">
+                            <h5 class="text-xs font-black text-emerald-300">Answered Questions (${stats.answeredCount})</h5>
+                            <div class="space-y-1.5 max-h-48 overflow-y-auto">${answeredListHtml}</div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2.5 pt-2">
-                            <button type="button" onclick="closeCbtSubmitSummary()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl border border-slate-700">
-                                ← Back to Exam
+                            <button type="button" onclick="backToCbtQuestionsPage()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl border border-slate-700">
+                                ← Back to Questions
                             </button>
                             <button type="button" onclick="submitExam(false)" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-3 rounded-xl shadow-lg">
                                 Yes, Submit Exam 🚀
@@ -3283,14 +3400,14 @@
                                     Next →
                                 </button>
                             ` : `
-                                <button type="button" onclick="openCbtSubmitSummary()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-lg">
-                                    Submit Exam 🚀
+                                <button type="button" onclick="openCbtPreviewPage()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-lg">
+                                    Preview &amp; Submit →
                                 </button>
                             `}
                         </div>
                         ${!isLastPage ? `
-                            <button type="button" onclick="openCbtSubmitSummary()" class="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-extrabold text-[11px] py-2 rounded-xl">
-                                Review &amp; Submit Exam
+                            <button type="button" onclick="openCbtPreviewPage()" class="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-extrabold text-[11px] py-2 rounded-xl">
+                                Preview Answered &amp; Unanswered / Submit
                             </button>
                         ` : ''}
                     </div>
@@ -3299,11 +3416,17 @@
 
             contentEl.innerHTML = `
                 <div class="sticky top-12 bg-slate-900 border border-amber-500/30 p-3 rounded-xl space-y-2 mb-3 text-xs z-40 shadow-lg">
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between items-center gap-2">
                         <span class="font-bold text-white truncate">${escapeHtml(title)}</span>
                         <span class="text-red-400 font-extrabold text-sm shrink-0">⏱️ <span id="timerDisplay">${m}:${s < 10 ? '0' : ''}${s}</span></span>
                     </div>
-                    <div class="flex flex-wrap gap-1 pt-1 border-t border-slate-800">${qStripHtml}</div>
+                    <div class="flex justify-between items-center pt-1 border-t border-slate-800">
+                        <span class="text-[10px] text-slate-400">Answered: <b class="text-emerald-400">${stats.answeredCount}</b>/${stats.total}</span>
+                        <button type="button" onclick="toggleCbtQuestionMap()" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg">
+                            ${mapOpen ? 'Hide Question Map ▲' : 'Question Map ▼'}
+                        </button>
+                    </div>
+                    ${qMapGridHtml}
                 </div>
                 ${bodySectionHtml}
             `;
@@ -3327,7 +3450,8 @@
                     answers: {},
                     currentPage: 0,
                     timeLeft,
-                    confirmSubmitOpen: false
+                    pageMode: 'questions',
+                    mapOpen: false
                 };
 
                 renderCbtExamScreen();
