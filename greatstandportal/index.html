@@ -743,6 +743,7 @@
         const storage = firebase.storage();
 
         const EXAM_OPTIONS = ['WAEC', 'JAMB UTME', 'Post-UTME', 'NECO'];
+        const CBT_QUESTIONS_PER_PAGE = 2;
 
         let activeTimer = null;
         let activeExamSession = null;
@@ -1754,7 +1755,7 @@
 
         function loadStudentModule(key, skipDrawerToggle = false) {
             if (activeExamSession && !isSubmittingExam) {
-                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+                submitExam(true);
                 return;
             }
             if(activeTimer) clearInterval(activeTimer);
@@ -1897,7 +1898,7 @@
                 titleEl.innerText = "🧪 CBT / Practice Tests";
                 contentEl.innerHTML = `
                     <div class="bg-amber-500/10 border border-amber-500/20 text-amber-200 text-[10px] p-2.5 rounded-xl mb-3">
-                        ⚠️ <b>Auto-Submit Rule:</b> If you leave or switch away from an active CBT exam, your current answers will be submitted automatically.
+                        ⚠️ <b>JAMB-Style CBT Mode:</b> Displays <b>2 questions per page</b> with <b>Previous</b> &amp; <b>Next</b> buttons, plus a summary of answered &amp; unanswered questions before final submission.
                     </div>
                     <p class="text-xs text-slate-400 mb-3">Select a live exam to start:</p>
                     <div id="studentAvailableCbts" class="space-y-2">Loading live exams...</div>
@@ -3082,71 +3083,296 @@
             });
         }
 
+        function selectCbtOption(qIndex, letter) {
+            if (!activeExamSession) return;
+            activeExamSession.answers[qIndex] = String(letter || '').toUpperCase();
+            activeExamSession.confirmSubmitOpen = false;
+            renderCbtExamScreen();
+        }
+
+        function goToCbtPage(pageIdx) {
+            if (!activeExamSession) return;
+            const totalPages = Math.max(1, Math.ceil(activeExamSession.questions.length / CBT_QUESTIONS_PER_PAGE));
+            const clamped = Math.max(0, Math.min(totalPages - 1, pageIdx));
+            activeExamSession.currentPage = clamped;
+            activeExamSession.confirmSubmitOpen = false;
+            renderCbtExamScreen();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function jumpToCbtQuestion(qIndex) {
+            if (!activeExamSession) return;
+            const pageIdx = Math.floor(qIndex / CBT_QUESTIONS_PER_PAGE);
+            goToCbtPage(pageIdx);
+        }
+
+        function openCbtSubmitSummary() {
+            if (!activeExamSession) return;
+            activeExamSession.confirmSubmitOpen = true;
+            renderCbtExamScreen();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeCbtSubmitSummary() {
+            if (!activeExamSession) return;
+            activeExamSession.confirmSubmitOpen = false;
+            renderCbtExamScreen();
+        }
+
+        function getCbtAnswerStats(session) {
+            const questions = session.questions || [];
+            const answers = session.answers || {};
+            const answeredNums = [];
+            const unansweredNums = [];
+
+            questions.forEach((_, idx) => {
+                if (answers[idx]) {
+                    answeredNums.push(idx + 1);
+                } else {
+                    unansweredNums.push(idx + 1);
+                }
+            });
+
+            return {
+                total: questions.length,
+                answeredCount: answeredNums.length,
+                unansweredCount: unansweredNums.length,
+                answeredNums,
+                unansweredNums
+            };
+        }
+
+        function renderCbtExamScreen() {
+            if (!activeExamSession) return;
+            const contentEl = document.getElementById('studentModuleContent');
+            if (!contentEl) return;
+
+            const { title, questions, currentPage, timeLeft, answers, confirmSubmitOpen } = activeExamSession;
+            const totalPages = Math.max(1, Math.ceil(questions.length / CBT_QUESTIONS_PER_PAGE));
+            const safePage = Math.max(0, Math.min(totalPages - 1, currentPage));
+            activeExamSession.currentPage = safePage;
+
+            const startIdx = safePage * CBT_QUESTIONS_PER_PAGE;
+            const endIdx = Math.min(questions.length, startIdx + CBT_QUESTIONS_PER_PAGE);
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            const stats = getCbtAnswerStats(activeExamSession);
+
+            const qStripHtml = questions.map((_, idx) => {
+                const isAnswered = Boolean(answers[idx]);
+                const isOnCurrentPage = idx >= startIdx && idx < endIdx;
+                const cls = isAnswered
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                    : 'bg-slate-900 text-slate-300 border-slate-700';
+                const ringCls = isOnCurrentPage ? 'ring-2 ring-amber-400' : '';
+                return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="w-7 h-7 rounded-lg border text-[10px] font-black transition ${cls} ${ringCls}">${idx + 1}</button>`;
+            }).join('');
+
+            let bodySectionHtml = '';
+
+            if (confirmSubmitOpen) {
+                const unansweredChips = stats.unansweredNums.length > 0
+                    ? stats.unansweredNums.map(num => `
+                        <button type="button" onclick="jumpToCbtQuestion(${num - 1})" class="bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 font-extrabold text-[11px] px-2.5 py-1 rounded-lg">
+                            Q${num} →
+                        </button>
+                    `).join('')
+                    : `<span class="text-emerald-400 text-[11px] font-bold">None! Every single question has been answered.</span>`;
+
+                const answeredChips = stats.answeredNums.length > 0
+                    ? stats.answeredNums.map(num => `
+                        <button type="button" onclick="jumpToCbtQuestion(${num - 1})" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] px-2 py-1 rounded-lg">
+                            Q${num} (${escapeHtml(answers[num - 1])})
+                        </button>
+                    `).join('')
+                    : `<span class="text-slate-400 text-[11px]">No questions answered yet.</span>`;
+
+                bodySectionHtml = `
+                    <div class="bg-slate-950 border border-amber-400/40 rounded-2xl p-4 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 block">⚠️ Final Submission Check</span>
+                            <h4 class="text-base font-black text-white">Are you sure you want to submit?</h4>
+                            <p class="text-[11px] text-slate-400">Once submitted, your answers cannot be changed.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 text-center">
+                            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
+                                <span class="text-[10px] uppercase font-bold text-emerald-300 block">Questions Answered</span>
+                                <span class="text-xl font-black text-emerald-400">${stats.answeredCount} / ${stats.total}</span>
+                            </div>
+                            <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+                                <span class="text-[10px] uppercase font-bold text-red-300 block">Unanswered</span>
+                                <span class="text-xl font-black text-red-400">${stats.unansweredCount} / ${stats.total}</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] font-extrabold text-red-300 block">Unanswered Questions (Tap to jump &amp; answer):</span>
+                            <div class="flex flex-wrap gap-1.5">${unansweredChips}</div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] font-extrabold text-emerald-300 block">Answered Questions:</span>
+                            <div class="flex flex-wrap gap-1.5">${answeredChips}</div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-2">
+                            <button type="button" onclick="closeCbtSubmitSummary()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl border border-slate-700">
+                                ← Back to Exam
+                            </button>
+                            <button type="button" onclick="submitExam(false)" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-3 rounded-xl shadow-lg">
+                                Yes, Submit Exam 🚀
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                let pageQuestionsHtml = '';
+                for (let idx = startIdx; idx < endIdx; idx++) {
+                    const q = questions[idx] || {};
+                    const chosen = String(answers[idx] || '').toUpperCase();
+                    const opts = [
+                        { letter: 'A', text: q.a },
+                        { letter: 'B', text: q.b },
+                        { letter: 'C', text: q.c },
+                        { letter: 'D', text: q.d }
+                    ].filter(o => o.text);
+
+                    const optionsHtml = opts.map(o => {
+                        const selected = chosen === o.letter;
+                        const rowCls = selected
+                            ? 'bg-amber-500/15 border-amber-400 text-white font-bold'
+                            : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-slate-600';
+                        return `
+                            <label onclick="selectCbtOption(${idx}, '${o.letter}')" class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${rowCls}">
+                                <input type="radio" name="q_${idx}" value="${o.letter}" ${selected ? 'checked' : ''} class="mt-0.5 accent-amber-400">
+                                <span class="text-xs leading-snug"><b>${o.letter})</b> ${escapeHtml(o.text)}</span>
+                            </label>
+                        `;
+                    }).join('');
+
+                    pageQuestionsHtml += `
+                        <div class="bg-slate-950 p-4 rounded-xl border ${chosen ? 'border-emerald-500/30' : 'border-slate-800'} space-y-2.5">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">Question ${idx + 1} of ${questions.length}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${chosen ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${chosen ? `Selected: ${chosen}` : 'Not Answered'}</span>
+                            </div>
+                            <p class="text-xs font-bold text-white leading-relaxed">${escapeHtml(q.q)}</p>
+                            <div class="space-y-1.5">${optionsHtml}</div>
+                        </div>
+                    `;
+                }
+
+                const isFirstPage = safePage === 0;
+                const isLastPage = safePage >= totalPages - 1;
+
+                bodySectionHtml = `
+                    <div class="space-y-3 mb-4">${pageQuestionsHtml}</div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                        <div class="flex justify-between items-center text-[11px] text-slate-400">
+                            <span>Page <b class="text-white">${safePage + 1}</b> of <b class="text-white">${totalPages}</b></span>
+                            <span>Answered: <b class="text-emerald-400">${stats.answeredCount}</b> • Left: <b class="text-amber-400">${stats.unansweredCount}</b></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" onclick="goToCbtPage(${safePage - 1})" ${isFirstPage ? 'disabled' : ''} class="flex-1 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-xs py-2.5 rounded-xl border border-slate-700">
+                                ← Previous
+                            </button>
+                            ${!isLastPage ? `
+                                <button type="button" onclick="goToCbtPage(${safePage + 1})" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">
+                                    Next →
+                                </button>
+                            ` : `
+                                <button type="button" onclick="openCbtSubmitSummary()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-lg">
+                                    Submit Exam 🚀
+                                </button>
+                            `}
+                        </div>
+                        ${!isLastPage ? `
+                            <button type="button" onclick="openCbtSubmitSummary()" class="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-extrabold text-[11px] py-2 rounded-xl">
+                                Review &amp; Submit Exam
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            contentEl.innerHTML = `
+                <div class="sticky top-12 bg-slate-900 border border-amber-500/30 p-3 rounded-xl space-y-2 mb-3 text-xs z-40 shadow-lg">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-white truncate">${escapeHtml(title)}</span>
+                        <span class="text-red-400 font-extrabold text-sm shrink-0">⏱️ <span id="timerDisplay">${m}:${s < 10 ? '0' : ''}${s}</span></span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 pt-1 border-t border-slate-800">${qStripHtml}</div>
+                </div>
+                ${bodySectionHtml}
+            `;
+        }
+
         function startLiveExam(cbtId) {
             db.collection('cbts').doc(cbtId).get().then(doc => {
                 if(!doc.exists) return;
-                let exam = doc.data(), questions = exam.questions || [], timeLeft = (exam.duration || 10) * 60;
-                let contentEl = document.getElementById('studentModuleContent');
-                isSubmittingExam = false;
-                activeExamSession = { cbtId, questions };
-
-                function renderScreen() {
-                    let m = Math.floor(timeLeft / 60), s = timeLeft % 60, qHtml = '';
-                    questions.forEach((q, idx) => {
-                        qHtml += `
-                            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
-                                <p class="text-xs font-bold text-white">Q${idx+1}: ${escapeHtml(q.q)}</p>
-                                <div class="space-y-1 text-xs">
-                                    <label class="block"><input type="radio" name="q_${idx}" value="A"> A) ${escapeHtml(q.a)}</label>
-                                    <label class="block"><input type="radio" name="q_${idx}" value="B"> B) ${escapeHtml(q.b)}</label>
-                                    ${q.c ? `<label class="block"><input type="radio" name="q_${idx}" value="C"> C) ${escapeHtml(q.c)}</label>` : ''}
-                                    ${q.d ? `<label class="block"><input type="radio" name="q_${idx}" value="D"> D) ${escapeHtml(q.d)}</label>` : ''}
-                                </div>
-                            </div>
-                        `;
-                    });
-                    contentEl.innerHTML = `
-                        <div class="sticky top-12 bg-slate-900 border border-amber-500/30 p-3 rounded-xl flex justify-between items-center mb-3 text-xs z-40 shadow-lg">
-                            <span class="font-bold text-white">${escapeHtml(exam.title)}</span>
-                            <span class="text-red-400 font-extrabold text-sm">⏱️ Time Left: <span id="timerDisplay">${m}:${s < 10 ? '0' : ''}${s}</span></span>
-                        </div>
-                        <div class="space-y-3 mb-4">${qHtml}</div>
-                        <button onclick="submitExam('${cbtId}', ${JSON.stringify(questions).replace(/"/g, '&quot;')}, false)" class="w-full bg-emerald-500 text-slate-950 font-bold text-xs py-3 rounded-xl shadow-lg">Submit Exam 🚀</button>
-                    `;
+                let exam = doc.data();
+                let questions = exam.questions || [];
+                if (questions.length === 0) {
+                    alert('This exam has no questions yet.');
+                    return;
                 }
-                renderScreen();
+                let timeLeft = (exam.duration || 10) * 60;
+                isSubmittingExam = false;
+                activeExamSession = {
+                    cbtId,
+                    title: exam.title || 'CBT Exam',
+                    questions,
+                    answers: {},
+                    currentPage: 0,
+                    timeLeft,
+                    confirmSubmitOpen: false
+                };
+
+                renderCbtExamScreen();
 
                 if(activeTimer) clearInterval(activeTimer);
                 activeTimer = setInterval(() => {
-                    timeLeft--;
+                    if (!activeExamSession || isSubmittingExam) {
+                        clearInterval(activeTimer);
+                        return;
+                    }
+                    activeExamSession.timeLeft--;
                     let tEl = document.getElementById('timerDisplay');
                     if(tEl) {
-                        let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                        let m = Math.floor(activeExamSession.timeLeft / 60);
+                        let s = activeExamSession.timeLeft % 60;
                         tEl.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
                     }
-                    if(timeLeft <= 0) {
+                    if(activeExamSession.timeLeft <= 0) {
                         clearInterval(activeTimer);
-                        submitExam(cbtId, questions, true);
+                        submitExam(true);
                     }
                 }, 1000);
             });
         }
 
-        function submitExam(cbtId, questions, autoSubmitted = false) {
+        function submitExam(autoSubmitted = false) {
             if(isSubmittingExam || !activeExamSession) return;
             isSubmittingExam = true;
             if(activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+
+            const sessionSnapshot = {
+                cbtId: activeExamSession.cbtId,
+                questions: activeExamSession.questions || [],
+                answersGiven: { ...(activeExamSession.answers || {}) }
+            };
             activeExamSession = null;
 
             let score = 0;
-            let answersGiven = {};
-            (questions || []).forEach((q, idx) => {
-                let sel = document.querySelector(`input[name="q_${idx}"]:checked`);
-                let val = sel ? sel.value.toUpperCase() : '';
-                answersGiven[idx] = val;
-                if(val === String(q.correct || '').toUpperCase()) score++;
+            const { cbtId, questions, answersGiven } = sessionSnapshot;
+
+            questions.forEach((q, idx) => {
+                let val = String(answersGiven[idx] || '').toUpperCase();
+                if(val && val === String(q.correct || '').toUpperCase()) score++;
             });
-            let totalCount = (questions || []).length;
+            let totalCount = questions.length;
             let percentage = totalCount > 0 ? Math.round((score / totalCount) * 100) : 0;
 
             if(!auth.currentUser) { isSubmittingExam = false; return; }
@@ -3163,7 +3389,7 @@
             }).then(() => {
                 isSubmittingExam = false;
                 let correctionHtml = '';
-                (questions || []).forEach((q, idx) => {
+                questions.forEach((q, idx) => {
                     let studentLetter = String(answersGiven[idx] || '').toUpperCase();
                     let studentDisplay = studentLetter ? formatOptionChoice(q, studentLetter) : 'Not Answered';
                     let correctDisplay = formatOptionChoice(q, q.correct);
@@ -3197,13 +3423,13 @@
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && activeExamSession && !isSubmittingExam) {
-                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+                submitExam(true);
             }
         });
 
         window.addEventListener('blur', () => {
             if (activeExamSession && !isSubmittingExam) {
-                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+                submitExam(true);
             }
         });
 
@@ -3273,7 +3499,7 @@
 
         function handleLogout() {
             if (activeExamSession && !isSubmittingExam) {
-                submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
+                submitExam(true);
             }
             if(activeTimer) clearInterval(activeTimer);
             auth.signOut().then(() => {
