@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Great Stand Educational Consult | Master Portal</title>
+    <title>Great Stand Educational Consult | Online Tutorials &amp; Master Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -28,18 +28,18 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme">
 
-    <!-- SEASONAL CHRISTMAS & NEW YEAR BANNER -->
+    <!-- TOP ANNOUNCEMENT / TAGLINE RIBBON -->
     <div id="holidayBanner" class="holiday-ribbon px-3 py-1.5 text-[10px] text-amber-100 flex items-center justify-between gap-2">
-        <span class="font-semibold truncate">🎄 Merry Christmas &amp; Happy New Year 2027 • Keep Preparing!</span>
+        <span class="font-semibold truncate">✨ Prepare and Practice so that you can Perform • WAEC, JAMB UTME &amp; Post-UTME</span>
         <button type="button" onclick="toggleHolidayTheme()" class="shrink-0 text-[9px] bg-slate-950/60 hover:bg-slate-950 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-bold">
-            Hide Theme
+            Hide Bar
         </button>
     </div>
 
     <!-- TOP HEADER -->
     <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-            <button id="menuBtn" onclick="toggleDrawer()" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
+        <div onclick="openPublicHome()" class="flex items-center gap-2.5 cursor-pointer">
+            <button id="menuBtn" onclick="event.stopPropagation(); toggleDrawer();" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
                 ☰
             </button>
             <img id="headerAvatarImg" alt="Great Stand Profile" class="w-8 h-8 rounded-full object-cover border border-amber-400/40 bg-slate-800 hidden">
@@ -48,10 +48,28 @@
                 <span id="brandSubText" class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult ✨</span>
             </div>
         </div>
-        <div id="headerAuthArea"></div>
+        <div id="headerAuthArea" class="flex items-center gap-2">
+            <button type="button" onclick="openLoginPage()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-lg tracking-wide transition">
+                LOGIN
+            </button>
+            <button type="button" onclick="togglePublicNav()" class="bg-slate-950 hover:bg-slate-800 text-white border border-slate-700 px-2.5 py-1.5 rounded-lg text-sm font-bold">
+                ☰
+            </button>
+        </div>
     </header>
 
-    <!-- SLIDE-OUT MENU DRAWER -->
+    <!-- PUBLIC SITE MOBILE NAV DROPDOWN -->
+    <div id="publicNavMenu" class="hidden bg-slate-900 border-b border-slate-800 px-4 py-3 space-y-2 text-xs z-40">
+        <a href="#aboutSection" onclick="closePublicNav()" class="block py-1.5 text-slate-200 hover:text-amber-400 font-semibold">🏛️ About Great Stand</a>
+        <a href="#programsSection" onclick="closePublicNav()" class="block py-1.5 text-slate-200 hover:text-amber-400 font-semibold">📚 Tutorial &amp; Exam Programs</a>
+        <a href="#featuresSection" onclick="closePublicNav()" class="block py-1.5 text-slate-200 hover:text-amber-400 font-semibold">🚀 Student Portal &amp; CBT Features</a>
+        <div class="pt-1 flex gap-2">
+            <button type="button" onclick="closePublicNav(); openLoginPage('student');" class="w-1/2 bg-emerald-500 text-slate-950 font-extrabold py-2 rounded-lg">Student Login</button>
+            <button type="button" onclick="closePublicNav(); openLoginPage('admin');" class="w-1/2 bg-blue-500 text-white font-extrabold py-2 rounded-lg">Admin / Staff</button>
+        </div>
+    </div>
+
+    <!-- SLIDE-OUT PORTAL MENU DRAWER (LOGGED-IN USERS) -->
     <div id="navDrawer" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex">
         <div class="bg-slate-900 w-80 h-full border-r border-slate-800 p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
             <div>
@@ -76,28 +94,147 @@
     <!-- MAIN CONTAINER -->
     <main class="max-w-md mx-auto w-full px-4 py-6 flex-grow flex flex-col justify-center">
 
-        <!-- LOGIN VIEW -->
-        <div id="loginView" class="view-section active w-full">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl">
-                <div class="text-center mb-5">
-                    <span class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full mb-1.5">🎄 Holiday &amp; New Year Edition</span>
-                    <h1 class="text-lg font-extrabold text-amber-400">Portal Login</h1>
-                    <p class="text-xs text-slate-300">Great Stand Educational Consult • Enter your credentials.</p>
+        <!-- ================= PUBLIC LANDING PAGE VIEW ================= -->
+        <div id="homeView" class="view-section active w-full space-y-5">
+            <!-- HERO BANNER CARD -->
+            <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/40 p-6 shadow-2xl space-y-4">
+                <div class="inline-flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                    🎓 Academic Excellence &amp; Exam Mastery
                 </div>
+                <h1 class="text-2xl font-black text-white leading-tight">
+                    Great Stand <span class="text-amber-400">Educational Consult</span>
+                </h1>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Structured online tutorials, simplified study notes, live CBT practice exams, and academic consulting for <b class="text-white">WAEC, JAMB UTME, Post-UTME, and NECO</b> candidates.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="openLoginPage('student')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow-lg">
+                        Enter Student Portal →
+                    </button>
+                    <a href="#aboutSection" class="bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                        Learn More
+                    </a>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center">
+                    <div>
+                        <span class="text-sm font-black text-amber-400 block">8+</span>
+                        <span class="text-[10px] text-slate-400">Core Subjects</span>
+                    </div>
+                    <div>
+                        <span class="text-sm font-black text-emerald-400 block">CBT</span>
+                        <span class="text-[10px] text-slate-400">Timed Mock Tests</span>
+                    </div>
+                    <div>
+                        <span class="text-sm font-black text-blue-400 block">24/7</span>
+                        <span class="text-[10px] text-slate-400">Great Stand AI</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BRIEF CONSULT HISTORY & MISSION -->
+            <section id="aboutSection" class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
+                <h2 class="text-base font-extrabold text-white">
+                    Brief <span class="text-amber-400">Consult</span> <span class="text-emerald-400">Story</span>
+                </h2>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    <b class="text-white">Great Stand Educational Consult</b> was founded with a clear mission: to bridge the gap between classroom teaching and exam-day confidence through clear, step-by-step explanations and dedicated mentorship.
+                </p>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Guided by our <span class="text-amber-400 font-bold">3P Philosophy — Prepare, Practice, Perform</span>, we combine interactive evening classes, structured rich notes, and realistic Computer-Based Tests (CBT) so every candidate walks into the exam hall fully prepared.
+                </p>
+                <div id="moreAboutText" class="hidden text-xs text-slate-300 leading-relaxed space-y-2 pt-1 border-t border-slate-800">
+                    <p>
+                        Beyond live tutorial classes across Science, Arts, and Commercial subjects, our online student portal gives registered candidates instant access to revision trackers, instant CBT corrections, and Great Stand AI for on-demand study support.
+                    </p>
+                </div>
+                <button type="button" id="readMoreBtn" onclick="toggleMoreAbout()" class="bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs px-4 py-2 rounded-lg transition">
+                    Read More
+                </button>
+            </section>
+
+            <!-- PROGRAMS & PORTAL HIGHLIGHTS GRID -->
+            <section id="programsSection" class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                    <span class="text-lg">📖</span>
+                    <h3 class="text-xs font-extrabold text-white">Rich Notes &amp; PDFs</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Topic-by-topic lesson notes, formulas, and downloadable PDFs organized by exam.</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                    <span class="text-lg">🧪</span>
+                    <h3 class="text-xs font-extrabold text-white">Live CBT Practice</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Timed mock exams with automatic scoring and instant answer corrections.</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                    <span class="text-lg">🤖</span>
+                    <h3 class="text-xs font-extrabold text-white">Great Stand AI</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Ask questions anytime and get detailed, step-by-step explanations.</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                    <span class="text-lg">🏛️</span>
+                    <h3 class="text-xs font-extrabold text-white">Admission Guidance</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Subject combination advice, Post-UTME updates, and admission counseling.</p>
+                </div>
+            </section>
+
+            <!-- BOTTOM PORTAL ACCESS CALLOUT -->
+            <div id="featuresSection" class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] text-amber-400 font-black uppercase block">Already Registered?</span>
+                    <span class="text-xs font-bold text-white">Access your classes, notes &amp; CBT</span>
+                </div>
+                <button type="button" onclick="openLoginPage('student')" class="shrink-0 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">
+                    Login Now
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PORTAL LOGIN VIEW ================= -->
+        <div id="loginView" class="view-section w-full">
+            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
+                <div class="text-center space-y-1">
+                    <span id="loginModeBadge" class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                        🎓 Student &amp; Staff Portal
+                    </span>
+                    <h1 id="loginHeadingText" class="text-xl font-extrabold text-white">
+                        <span class="text-amber-400">Student</span> <span class="text-emerald-400">Login</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Great Stand Educational Consult • Enter your credentials.</p>
+                </div>
+
                 <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Email Address</label>
-                        <input type="email" id="loginEmail" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Email Address *</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Password</label>
-                        <input type="password" id="loginPassword" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Password *</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="handleForgotPassword()" class="text-[11px] text-rose-400 hover:underline font-semibold">
+                            Forgot password?
+                        </button>
+                    </div>
+
                     <div id="loginError" class="text-red-400 text-xs hidden bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
-                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs py-3 rounded-xl transition">
-                        Sign In to Portal
-                    </button>
+                    <div id="loginInfo" class="text-emerald-300 text-xs hidden bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20"></div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="submit" onclick="setLoginRoleHint('student')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+                            Login
+                        </button>
+                        <button type="submit" onclick="setLoginRoleHint('admin')" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+                            Admin / Staff
+                        </button>
+                    </div>
                 </form>
+
+                <div class="pt-2 border-t border-slate-800 text-center">
+                    <button type="button" onclick="openPublicHome()" class="text-xs text-rose-400 hover:text-rose-300 font-bold">
+                        ← Back To HomePage
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -151,7 +288,7 @@
     </main>
 
     <footer id="portalFooter" class="bg-slate-900 border-t border-slate-800 text-center py-3 text-[10px] text-slate-400">
-        &copy; 2026 Great Stand Educational Consult • Season's Greetings &amp; Happy New Year 2027.
+        &copy; 2026 Great Stand Educational Consult • Prepare, Practice, Perform.
     </footer>
 
     <!-- Firebase SDKs -->
@@ -210,6 +347,83 @@
         let lastDiscussedTopic = '';
         let isGreatStandAiLoading = false;
         let greatStandAiThinkingLabel = '';
+
+        function togglePublicNav() {
+            const nav = document.getElementById('publicNavMenu');
+            if (nav) nav.classList.toggle('hidden');
+        }
+
+        function closePublicNav() {
+            const nav = document.getElementById('publicNavMenu');
+            if (nav) nav.classList.add('hidden');
+        }
+
+        function toggleMoreAbout() {
+            const more = document.getElementById('moreAboutText');
+            const btn = document.getElementById('readMoreBtn');
+            if (!more || !btn) return;
+            more.classList.toggle('hidden');
+            btn.innerText = more.classList.contains('hidden') ? 'Read More' : 'Show Less';
+        }
+
+        function setLoginRoleHint(mode) {
+            const heading = document.getElementById('loginHeadingText');
+            const badge = document.getElementById('loginModeBadge');
+            if (!heading || !badge) return;
+            if (mode === 'admin') {
+                badge.innerText = '👑 Admin & Staff Access';
+                heading.innerHTML = `<span class="text-amber-400">Admin</span> <span class="text-blue-400">Login</span>`;
+            } else {
+                badge.innerText = '🎓 Student & Staff Portal';
+                heading.innerHTML = `<span class="text-amber-400">Student</span> <span class="text-emerald-400">Login</span>`;
+            }
+        }
+
+        function openLoginPage(mode = 'student') {
+            closePublicNav();
+            setLoginRoleHint(mode);
+            switchView('loginView');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openPublicHome() {
+            if (auth.currentUser) {
+                routeUser(auth.currentUser.uid);
+                return;
+            }
+            closePublicNav();
+            switchView('homeView');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleForgotPassword() {
+            const email = (document.getElementById('loginEmail')?.value || '').trim();
+            const errBox = document.getElementById('loginError');
+            const infoBox = document.getElementById('loginInfo');
+            if (errBox) errBox.classList.add('hidden');
+            if (infoBox) infoBox.classList.add('hidden');
+
+            if (!email) {
+                if (errBox) {
+                    errBox.innerText = 'Enter your email address above first, then tap "Forgot password?".';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    if (infoBox) {
+                        infoBox.innerText = `Password reset link sent to ${email}. Check your inbox or spam folder.`;
+                        infoBox.classList.remove('hidden');
+                    }
+                })
+                .catch(err => {
+                    if (errBox) {
+                        errBox.innerText = err.message;
+                        errBox.classList.remove('hidden');
+                    }
+                });
+        }
 
         function loadSavedPortalAiConfig() {
             db.collection('portalConfig').doc('ai').get().then(doc => {
@@ -292,9 +506,25 @@
             document.getElementById(viewId).classList.add('active');
             const menuBtn = document.getElementById('menuBtn');
             const authArea = document.getElementById('headerAuthArea');
-            if(viewId === 'loginView') {
+            closePublicNav();
+
+            if (viewId === 'homeView') {
                 menuBtn.classList.add('hidden');
-                authArea.innerHTML = '';
+                authArea.innerHTML = `
+                    <button type="button" onclick="openLoginPage('student')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-lg tracking-wide transition">
+                        LOGIN
+                    </button>
+                    <button type="button" onclick="togglePublicNav()" class="bg-slate-950 hover:bg-slate-800 text-white border border-slate-700 px-2.5 py-1.5 rounded-lg text-sm font-bold">
+                        ☰
+                    </button>
+                `;
+            } else if (viewId === 'loginView') {
+                menuBtn.classList.add('hidden');
+                authArea.innerHTML = `
+                    <button type="button" onclick="openPublicHome()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                        ← Home
+                    </button>
+                `;
             } else {
                 menuBtn.classList.remove('hidden');
                 authArea.innerHTML = `<button onclick="handleLogout()" class="bg-slate-800 text-red-400 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">Logout</button>`;
@@ -2273,12 +2503,18 @@
 
         function handleLogin(e) {
             e.preventDefault();
+            let errBox = document.getElementById('loginError');
+            let infoBox = document.getElementById('loginInfo');
+            if (errBox) errBox.classList.add('hidden');
+            if (infoBox) infoBox.classList.add('hidden');
+
             auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value)
                 .then(cred => routeUser(cred.user.uid))
                 .catch(err => {
-                    let errBox = document.getElementById('loginError');
-                    errBox.innerText = err.message;
-                    errBox.classList.remove('hidden');
+                    if (errBox) {
+                        errBox.innerText = err.message;
+                        errBox.classList.remove('hidden');
+                    }
                 });
         }
 
@@ -2334,12 +2570,12 @@
                 submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
             }
             if(activeTimer) clearInterval(activeTimer);
-            auth.signOut().then(() => switchView('loginView'));
+            auth.signOut().then(() => switchView('homeView'));
         }
 
         applyPortalImages();
         loadSavedPortalAiConfig();
-        auth.onAuthStateChanged(user => { user ? routeUser(user.uid) : switchView('loginView'); });
+        auth.onAuthStateChanged(user => { user ? routeUser(user.uid) : switchView('homeView'); });
     </script>
 </body>
 </html>
