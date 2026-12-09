@@ -932,9 +932,7 @@
                     publicPostsCache = loaded;
                     renderPublicUpdatesBoard();
                 })
-                .catch(() => {
-                    // Keep fallback public posts visible if Firestore rules restrict unauthenticated reads
-                });
+                .catch(() => {});
         }
 
         function handleHomepageEnquiry(e) {
@@ -1063,6 +1061,16 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
+        }
+
+        function formatOptionChoice(question, letter) {
+            const cleanLetter = String(letter || '').trim().toUpperCase();
+            if (!cleanLetter) return 'Not Answered';
+            const optionKey = cleanLetter.toLowerCase();
+            const optionText = question && typeof question[optionKey] === 'string'
+                ? question[optionKey].trim()
+                : '';
+            return optionText ? `${cleanLetter}) ${optionText}` : cleanLetter;
         }
 
         function renderStudentExamBadges() {
@@ -2011,13 +2019,15 @@
                     let questions = cbtDoc.data().questions || [];
                     let html = '';
                     questions.forEach((q, idx) => {
-                        let studentAns = ansMap[idx] || 'Not Answered';
-                        let isCorrect = studentAns.toUpperCase() === q.correct.toUpperCase();
+                        let studentLetter = String(ansMap[idx] || '').toUpperCase();
+                        let studentDisplay = studentLetter ? formatOptionChoice(q, studentLetter) : 'Not Answered';
+                        let correctDisplay = formatOptionChoice(q, q.correct);
+                        let isCorrect = studentLetter && studentLetter === String(q.correct || '').toUpperCase();
                         html += `
                             <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 space-y-1">
                                 <p class="font-bold text-white text-[11px]">Q${idx+1}: ${escapeHtml(q.q)}</p>
-                                <p class="text-[10px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(studentAns)}</span></p>
-                                <p class="text-[10px] text-amber-400 font-bold">Correct Answer: ${escapeHtml(q.correct)}</p>
+                                <p class="text-[10px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(studentDisplay)}</span></p>
+                                <p class="text-[10px] text-amber-400 font-bold">Correct Answer: ${escapeHtml(correctDisplay)}</p>
                             </div>
                         `;
                     });
@@ -3034,7 +3044,7 @@
 
             let previewHtml = `<span class="text-emerald-400 font-bold block mb-1">✅ Successfully Parsed ${parsed.length} Questions:</span>`;
             parsed.slice(0, 3).forEach((q, idx) => {
-                previewHtml += `<div class="text-[10px] text-slate-300 border-t border-slate-800 pt-1"><b>Q${idx+1}:</b> ${escapeHtml(q.q)} <br><b>Ans:</b> ${escapeHtml(q.correct)}</div>`;
+                previewHtml += `<div class="text-[10px] text-slate-300 border-t border-slate-800 pt-1"><b>Q${idx+1}:</b> ${escapeHtml(q.q)} <br><b>Ans:</b> ${escapeHtml(formatOptionChoice(q, q.correct))}</div>`;
             });
             if(parsed.length > 3) previewHtml += `<span class="text-[10px] text-amber-400 block pt-1">...and ${parsed.length - 3} more questions.</span>`;
             previewEl.innerHTML = previewHtml;
@@ -3154,13 +3164,15 @@
                 isSubmittingExam = false;
                 let correctionHtml = '';
                 (questions || []).forEach((q, idx) => {
-                    let studentAns = answersGiven[idx] || 'Not Answered';
-                    let isCorrect = studentAns.toUpperCase() === String(q.correct || '').toUpperCase();
+                    let studentLetter = String(answersGiven[idx] || '').toUpperCase();
+                    let studentDisplay = studentLetter ? formatOptionChoice(q, studentLetter) : 'Not Answered';
+                    let correctDisplay = formatOptionChoice(q, q.correct);
+                    let isCorrect = studentLetter && studentLetter === String(q.correct || '').toUpperCase();
                     correctionHtml += `
                         <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-left space-y-1">
                             <p class="font-bold text-white text-xs">Q${idx+1}: ${escapeHtml(q.q)}</p>
-                            <p class="text-[11px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(studentAns)}</span></p>
-                            <p class="text-[11px] text-amber-400 font-bold">Correct Answer: ${escapeHtml(q.correct)}</p>
+                            <p class="text-[11px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(studentDisplay)}</span></p>
+                            <p class="text-[11px] text-amber-400 font-bold">Correct Answer: ${escapeHtml(correctDisplay)}</p>
                         </div>
                     `;
                 });
