@@ -3,71 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Great Stand Educational Consult | Online Tutorials &amp; Master Portal</title>
+    <title>Great Stand Educational Consult | Guiding Students. Building Futures.</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
         .view-section { display: none; }
         .view-section.active { display: block; }
-
-        /* Festive Christmas & New Year Theme (Toggleable) */
-        body.holiday-theme header {
-            border-bottom-color: rgba(16, 185, 129, 0.35);
-            box-shadow: 0 4px 20px -6px rgba(245, 158, 11, 0.18);
-        }
-        body.holiday-theme .holiday-card {
-            border-color: rgba(16, 185, 129, 0.3);
-            background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.85) 45%, rgba(245, 158, 11, 0.08));
-        }
-        .holiday-ribbon {
-            background: linear-gradient(90deg, rgba(6, 78, 59, 0.9), rgba(127, 29, 29, 0.85), rgba(120, 53, 15, 0.9));
-            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
-        }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between holiday-theme">
+<body class="bg-[#050e24] text-slate-100 min-h-screen flex flex-col justify-between">
 
-    <!-- TOP ANNOUNCEMENT / TAGLINE RIBBON -->
-    <div id="holidayBanner" class="holiday-ribbon px-3 py-1.5 text-[10px] text-amber-100 flex items-center justify-between gap-2">
-        <span class="font-semibold truncate">✨ Prepare and Practice so that you can Perform • WAEC, JAMB UTME &amp; Post-UTME</span>
-        <button type="button" onclick="toggleHolidayTheme()" class="shrink-0 text-[9px] bg-slate-950/60 hover:bg-slate-950 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-bold">
-            Hide Bar
-        </button>
-    </div>
+    <!-- TOP HEADER BAR (MATCHING GREAT STAND BRANDING + LOGIN BUTTON) -->
+    <header id="mainHeader" class="bg-white text-[#050e24] border-b border-slate-200 px-4 py-2.5 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-md mx-auto flex justify-between items-center gap-2">
+            <div onclick="openPublicHome()" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+                <button id="menuBtn" onclick="event.stopPropagation(); toggleDrawer();" class="hidden text-[#050e24] hover:text-amber-600 p-1 focus:outline-none text-xl font-bold">
+                    ☰
+                </button>
+                <div class="w-10 h-10 rounded-full bg-[#050e24] border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="brandLogoImg" alt="Great Stand Logo" class="w-full h-full object-cover hidden">
+                    <span id="brandLogoFallback" class="text-amber-400 font-black text-base leading-none">G</span>
+                </div>
+                <div class="min-w-0">
+                    <span id="brandTitleText" class="font-black text-xs tracking-tight text-[#050e24] block truncate uppercase">GREAT STAND</span>
+                    <span id="brandSubText" class="text-[9px] text-slate-600 font-bold uppercase tracking-widest block truncate">EDUCATIONAL CONSULT</span>
+                </div>
+            </div>
 
-    <!-- TOP HEADER -->
-    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-50 flex justify-between items-center">
-        <div onclick="openPublicHome()" class="flex items-center gap-2.5 cursor-pointer">
-            <button id="menuBtn" onclick="event.stopPropagation(); toggleDrawer();" class="hidden text-slate-300 hover:text-white p-1 focus:outline-none text-xl">
-                ☰
-            </button>
-            <img id="headerAvatarImg" alt="Great Stand Profile" class="w-8 h-8 rounded-full object-cover border border-amber-400/40 bg-slate-800 hidden">
-            <div>
-                <span id="brandTitleText" class="font-black text-xs tracking-wider text-white block">GREAT STAND</span>
-                <span id="brandSubText" class="text-[9px] text-amber-400 font-bold uppercase tracking-wider">Educational Consult ✨</span>
+            <div id="headerAuthArea" class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openLoginPage('student')" class="bg-[#050e24] hover:bg-slate-800 text-amber-400 font-extrabold text-[11px] px-3.5 py-2 rounded-lg tracking-wide transition">
+                    LOGIN
+                </button>
+                <button type="button" onclick="togglePublicNav()" class="bg-slate-100 hover:bg-slate-200 text-[#050e24] border border-slate-300 px-2.5 py-1.5 rounded-lg text-sm font-bold">
+                    ☰
+                </button>
             </div>
         </div>
-        <div id="headerAuthArea" class="flex items-center gap-2">
-            <button type="button" onclick="openLoginPage()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-lg tracking-wide transition">
-                LOGIN
-            </button>
-            <button type="button" onclick="togglePublicNav()" class="bg-slate-950 hover:bg-slate-800 text-white border border-slate-700 px-2.5 py-1.5 rounded-lg text-sm font-bold">
-                ☰
-            </button>
+
+        <!-- PUBLIC SITE NAVIGATION DROPDOWN -->
+        <div id="publicNavMenu" class="hidden bg-white border-t border-slate-200 mt-2.5 pt-3 pb-2 px-4 space-y-2 text-xs text-[#050e24]">
+            <div class="max-w-md mx-auto space-y-1.5">
+                <a href="#whoWeAreSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">About &amp; Who We Are</a>
+                <a href="#whatWeDoSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">What We Do &amp; Services</a>
+                <a href="#foundersSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Meet Our Founders</a>
+                <a href="#contactSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Contact &amp; Enquiry</a>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closePublicNav(); openLoginPage('student');" class="w-1/2 bg-[#050e24] text-amber-400 font-extrabold py-2 rounded-lg">Student Login</button>
+                    <button type="button" onclick="closePublicNav(); openLoginPage('admin');" class="w-1/2 bg-amber-400 text-[#050e24] font-extrabold py-2 rounded-lg">Admin / Staff</button>
+                </div>
+            </div>
         </div>
     </header>
-
-    <!-- PUBLIC SITE MOBILE NAV DROPDOWN -->
-    <div id="publicNavMenu" class="hidden bg-slate-900 border-b border-slate-800 px-4 py-3 space-y-2 text-xs z-40">
-        <a href="#aboutSection" onclick="closePublicNav()" class="block py-1.5 text-slate-200 hover:text-amber-400 font-semibold">🏛️ About Great Stand</a>
-        <a href="#programsSection" onclick="closePublicNav()" class="block py-1.5 text-slate-200 hover:text-amber-400 font-semibold">📚 Tutorial &amp; Exam Programs</a>
-        <a href="#featuresSection" onclick="closePublicNav()" class="block py-1.5 text-slate-200 hover:text-amber-400 font-semibold">🚀 Student Portal &amp; CBT Features</a>
-        <div class="pt-1 flex gap-2">
-            <button type="button" onclick="closePublicNav(); openLoginPage('student');" class="w-1/2 bg-emerald-500 text-slate-950 font-extrabold py-2 rounded-lg">Student Login</button>
-            <button type="button" onclick="closePublicNav(); openLoginPage('admin');" class="w-1/2 bg-blue-500 text-white font-extrabold py-2 rounded-lg">Admin / Staff</button>
-        </div>
-    </div>
 
     <!-- SLIDE-OUT PORTAL MENU DRAWER (LOGGED-IN USERS) -->
     <div id="navDrawer" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex">
@@ -92,105 +79,512 @@
     </div>
 
     <!-- MAIN CONTAINER -->
-    <main class="max-w-md mx-auto w-full px-4 py-6 flex-grow flex flex-col justify-center">
+    <main class="max-w-md mx-auto w-full flex-grow">
 
-        <!-- ================= PUBLIC LANDING PAGE VIEW ================= -->
-        <div id="homeView" class="view-section active w-full space-y-5">
-            <!-- HERO BANNER CARD -->
-            <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/40 p-6 shadow-2xl space-y-4">
-                <div class="inline-flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                    🎓 Academic Excellence &amp; Exam Mastery
+        <!-- ================= PUBLIC HOMEPAGE VIEW (MATCHED TO YOUR DESIGN) ================= -->
+        <div id="homeView" class="view-section active w-full">
+
+            <!-- 1. DARK NAVY HERO SECTION -->
+            <section class="bg-[#050e24] text-white px-5 pt-7 pb-8 relative overflow-hidden">
+                <div class="relative z-10 space-y-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-0.5 bg-amber-400 inline-block"></span>
+                        <span class="text-[10px] font-extrabold tracking-[0.2em] text-amber-400 uppercase">EDUCATION • GUIDANCE • GROWTH</span>
+                    </div>
+
+                    <h1 class="text-3xl font-black leading-[1.12] tracking-tight">
+                        Your education.<br>
+                        <span class="text-amber-400">Your future.</span><br>
+                        The right guidance.
+                    </h1>
+
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Intensive online tutorials, educational consultancy and admission guidance designed to help students prepare with confidence and move forward with clarity.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2.5 pt-1">
+                        <a href="#whatWeDoSection" class="bg-amber-400 hover:bg-amber-500 text-[#050e24] font-extrabold text-xs px-4 py-3 rounded-xl transition inline-flex items-center gap-1.5">
+                            Explore Our Services <span>→</span>
+                        </a>
+                        <a href="#contactSection" class="bg-white/5 hover:bg-white/10 text-white border border-white/25 font-bold text-xs px-4 py-3 rounded-xl transition">
+                            Talk to a Consultant
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
+                        <div>
+                            <span class="font-extrabold text-white block">Since 2024</span>
+                            <span class="text-[11px] text-slate-400">Serving students with purpose</span>
+                        </div>
+                        <div>
+                            <span class="font-extrabold text-white block">Online-first</span>
+                            <span class="text-[11px] text-slate-400">Learning &amp; guidance</span>
+                        </div>
+                    </div>
+
+                    <!-- BRAND LOGO SHOWCASE CARD -->
+                    <div class="bg-[#0a1938] border border-white/15 rounded-2xl p-4 mt-3 flex flex-col items-center text-center shadow-xl">
+                        <div class="w-28 h-28 rounded-full bg-white border-4 border-amber-400 flex items-center justify-center overflow-hidden mb-2.5">
+                            <img id="heroLogoImg" alt="Great Stand Educational Consult Logo" class="w-full h-full object-cover hidden">
+                            <span id="heroLogoFallback" class="text-[#050e24] font-black text-3xl">G</span>
+                        </div>
+                        <span class="text-sm font-black tracking-wide text-white">GREAT STAND</span>
+                        <span class="text-[9px] font-bold tracking-[0.2em] text-amber-400 uppercase mt-0.5">EDUCATIONAL CONSULT</span>
+                        <span class="text-[10px] text-slate-300 mt-1">GUIDING STUDENTS. BUILDING FUTURES.</span>
+                        <div class="flex justify-between w-full text-[9px] font-extrabold tracking-wider text-amber-400/90 uppercase mt-3 pt-2 border-t border-white/10">
+                            <span>GUIDING STUDENTS.</span>
+                            <span>BUILDING FUTURES.</span>
+                        </div>
+                    </div>
                 </div>
-                <h1 class="text-2xl font-black text-white leading-tight">
-                    Great Stand <span class="text-amber-400">Educational Consult</span>
-                </h1>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    Structured online tutorials, simplified study notes, live CBT practice exams, and academic consulting for <b class="text-white">WAEC, JAMB UTME, Post-UTME, and NECO</b> candidates.
+            </section>
+
+            <!-- 2. WHO WE ARE (WHITE SECTION) -->
+            <section id="whoWeAreSection" class="bg-white text-[#050e24] px-5 py-9 space-y-4">
+                <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">WHO WE ARE</span>
+                <h2 class="text-2xl font-black leading-tight">
+                    More than tutorials. <span class="text-amber-500">We help students navigate the journey.</span>
+                </h2>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    <b class="text-[#050e24]">Great Stand Educational Consult</b> is a modern online educational platform established in <b class="text-[#050e24]">November 2024</b> by <b class="text-[#050e24]">A.O. Joshua</b> and <b class="text-[#050e24]">Joseph Olawale</b>.
                 </p>
-                <div class="flex flex-wrap gap-2 pt-1">
-                    <button type="button" onclick="openLoginPage('student')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow-lg">
-                        Enter Student Portal →
-                    </button>
-                    <a href="#aboutSection" class="bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl transition">
-                        Learn More
-                    </a>
-                </div>
-                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center">
-                    <div>
-                        <span class="text-sm font-black text-amber-400 block">8+</span>
-                        <span class="text-[10px] text-slate-400">Core Subjects</span>
-                    </div>
-                    <div>
-                        <span class="text-sm font-black text-emerald-400 block">CBT</span>
-                        <span class="text-[10px] text-slate-400">Timed Mock Tests</span>
-                    </div>
-                    <div>
-                        <span class="text-sm font-black text-blue-400 block">24/7</span>
-                        <span class="text-[10px] text-slate-400">Great Stand AI</span>
-                    </div>
-                </div>
-            </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    We combine academic preparation with educational and admission guidance, helping students understand what they need to learn, what they need to do and what to expect as they transition into higher education.
+                </p>
+                <a href="#purposeSection" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#050e24] hover:text-amber-600">
+                    Discover our story <span class="text-amber-500">↗</span>
+                </a>
+            </section>
 
-            <!-- BRIEF CONSULT HISTORY & MISSION -->
-            <section id="aboutSection" class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
-                <h2 class="text-base font-extrabold text-white">
-                    Brief <span class="text-amber-400">Consult</span> <span class="text-emerald-400">Story</span>
+            <!-- 3. OUR PURPOSE, MISSION, VISION & 01-04 STEPS -->
+            <section id="purposeSection" class="bg-slate-50 text-[#050e24] px-5 py-8 space-y-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">OUR PURPOSE</span>
+                    <h3 class="text-xl font-black leading-snug">
+                        Helping students prepare today for the opportunities of tomorrow.
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        At Great Stand, we believe success goes beyond simply passing an examination—it requires clarity, direction, and practical preparation to make informed academic decisions.
+                    </p>
+                    <div class="border-t border-slate-100 pt-3 space-y-1">
+                        <span class="text-[10px] font-extrabold tracking-[0.18em] text-amber-500 uppercase block">MISSION</span>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            To provide accessible, quality and practical educational support that helps students perform better academically, make informed admission decisions and confidently transition into higher education.
+                        </p>
+                    </div>
+                    <div class="border-t border-slate-100 pt-3 space-y-1">
+                        <span class="text-[10px] font-extrabold tracking-[0.18em] text-amber-500 uppercase block">VISION</span>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            To become a trusted digital educational platform known for academic excellence, reliable admission guidance and student success.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start gap-4">
+                        <span class="text-xs font-black text-slate-400 pt-0.5">01</span>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-[#050e24]">Learn</h4>
+                            <p class="text-xs text-slate-600 mt-0.5">Build the knowledge and understanding needed for academic success.</p>
+                        </div>
+                    </div>
+                    <div class="bg-[#050e24] text-white rounded-2xl p-4 flex items-start gap-4 shadow-md">
+                        <span class="text-xs font-black text-amber-400 pt-0.5">02</span>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-white">Prepare</h4>
+                            <p class="text-xs text-slate-300 mt-0.5">Get ready for examinations, screening exercises and admission requirements.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start gap-4">
+                        <span class="text-xs font-black text-slate-400 pt-0.5">03</span>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-[#050e24]">Get Guided</h4>
+                            <p class="text-xs text-slate-600 mt-0.5">Understand your options and make better-informed educational decisions.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start gap-4">
+                        <span class="text-xs font-black text-slate-400 pt-0.5">04</span>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-[#050e24]">Move Forward</h4>
+                            <p class="text-xs text-slate-600 mt-0.5">Approach your next academic chapter with greater confidence.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. WHAT WE DO (01 - 08 SERVICES) -->
+            <section id="whatWeDoSection" class="bg-white text-[#050e24] px-5 py-9 space-y-4">
+                <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">WHAT WE DO</span>
+                <h2 class="text-2xl font-black leading-tight">
+                    Education support built around <span class="text-amber-500">your journey.</span>
+                </h2>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    From examination preparation to admission guidance, our services are designed to meet students at different stages of their academic journey.
+                </p>
+
+                <div class="space-y-2.5">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">01</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">JAMB / UTME Preparation</h3>
+                        <p class="text-xs text-slate-600">Intensive online preparation to strengthen subject knowledge, confidence and examination readiness.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">02</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">WAEC Preparation</h3>
+                        <p class="text-xs text-slate-600">Structured online tutorials that help students build strong academic foundations and prepare effectively.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">03</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">Post-UTME Preparation</h3>
+                        <p class="text-xs text-slate-600">Preparation and guidance for students getting ready for institutional screening exercises.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">04</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">Educational Consultancy</h3>
+                        <p class="text-xs text-slate-600">Helping students understand academic options, requirements and possible educational pathways.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">05</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">Admission Guidance</h3>
+                        <p class="text-xs text-slate-600">Clear guidance on admission requirements, screening exercises, deadlines and key processes.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">06</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">Admission Support</h3>
+                        <p class="text-xs text-slate-600">Practical support through important stages of the admission journey, helping students avoid common mistakes.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">07</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">Educational Updates</h3>
+                        <p class="text-xs text-slate-600">Important information on JAMB, WAEC, Post-UTME, results, admission lists and other developments.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                        <span class="text-[11px] font-black text-amber-500 block">08</span>
+                        <h3 class="text-sm font-extrabold text-[#050e24]">Student Orientation</h3>
+                        <p class="text-xs text-slate-600">Helping prospective undergraduates understand what to expect when transitioning into higher institutions.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. WHY GREAT STAND (01 - 04) -->
+            <section class="bg-slate-50 text-[#050e24] px-5 py-8 space-y-4">
+                <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">WHY GREAT STAND</span>
+                <h2 class="text-2xl font-black leading-tight">
+                    Clearer direction.<br>
+                    <span class="text-amber-500">Stronger preparation.</span>
+                </h2>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    We bring learning and guidance together so students can approach their academic journey with better information and greater confidence.
+                </p>
+
+                <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+                    <div class="p-4 flex items-start gap-4">
+                        <span class="text-xs font-black text-amber-500 pt-0.5">01</span>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#050e24]">Student-focused</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">We put the needs, challenges and goals of students at the centre of what we do.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 flex items-start gap-4">
+                        <span class="text-xs font-black text-amber-500 pt-0.5">02</span>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#050e24]">Practical guidance</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">We simplify academic and admission information so students can make better decisions.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 flex items-start gap-4">
+                        <span class="text-xs font-black text-amber-500 pt-0.5">03</span>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#050e24]">Accessible online learning</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">Learning and support can reach students wherever they are.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 flex items-start gap-4">
+                        <span class="text-xs font-black text-amber-500 pt-0.5">04</span>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#050e24]">Beyond the examination</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">We prepare students not only for examinations, but for the next stage of their education.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. EDUCATIONAL CONSULTANCY DARK BAND -->
+            <section class="bg-[#050e24] text-white px-5 py-9 space-y-5">
+                <span class="text-[10px] font-extrabold tracking-[0.2em] text-amber-400 uppercase block">EDUCATIONAL CONSULTANCY</span>
+                <h2 class="text-2xl font-black leading-tight">
+                    Your education.<br>
+                    Your future.<br>
+                    <span class="text-amber-400">The right guidance.</span>
                 </h2>
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    <b class="text-white">Great Stand Educational Consult</b> was founded with a clear mission: to bridge the gap between classroom teaching and exam-day confidence through clear, step-by-step explanations and dedicated mentorship.
+                    Choosing a course, understanding admission requirements and navigating the transition into higher education can be confusing. Our consultancy service is designed to make that journey clearer.
                 </p>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    Guided by our <span class="text-amber-400 font-bold">3P Philosophy — Prepare, Practice, Perform</span>, we combine interactive evening classes, structured rich notes, and realistic Computer-Based Tests (CBT) so every candidate walks into the exam hall fully prepared.
-                </p>
-                <div id="moreAboutText" class="hidden text-xs text-slate-300 leading-relaxed space-y-2 pt-1 border-t border-slate-800">
-                    <p>
-                        Beyond live tutorial classes across Science, Arts, and Commercial subjects, our online student portal gives registered candidates instant access to revision trackers, instant CBT corrections, and Great Stand AI for on-demand study support.
+                <a href="#contactSection" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-[#050e24] font-extrabold text-xs px-4 py-3 rounded-xl transition">
+                    Talk to a Consultant <span>→</span>
+                </a>
+
+                <div class="border-l border-white/15 pl-4 space-y-4 pt-2">
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full border border-amber-400/50 text-[10px] font-bold text-amber-400 flex items-center justify-center shrink-0">01</span>
+                        <div>
+                            <h3 class="text-xs font-black tracking-wider uppercase text-white">LEARN</h3>
+                            <p class="text-xs text-slate-400">Build the right knowledge.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full border border-amber-400/50 text-[10px] font-bold text-amber-400 flex items-center justify-center shrink-0">02</span>
+                        <div>
+                            <h3 class="text-xs font-black tracking-wider uppercase text-white">PREPARE</h3>
+                            <p class="text-xs text-slate-400">Get ready for the next challenge.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full border border-amber-400/50 text-[10px] font-bold text-amber-400 flex items-center justify-center shrink-0">03</span>
+                        <div>
+                            <h3 class="text-xs font-black tracking-wider uppercase text-white">GET GUIDED</h3>
+                            <p class="text-xs text-slate-400">Understand your options.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full border border-amber-400/50 text-[10px] font-bold text-amber-400 flex items-center justify-center shrink-0">04</span>
+                        <div>
+                            <h3 class="text-xs font-black tracking-wider uppercase text-white">MOVE FORWARD</h3>
+                            <p class="text-xs text-slate-400">Take the next step confidently.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. MEET OUR FOUNDERS -->
+            <section id="foundersSection" class="bg-white text-[#050e24] px-5 py-9 space-y-5">
+                <div>
+                    <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">THE PEOPLE BEHIND GREAT STAND</span>
+                    <h2 class="text-2xl font-black mt-1">Meet our <span class="text-amber-500">founders.</span></h2>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                        Great Stand was founded by two students who understand the importance of preparation, information and direction on the journey into higher education.
                     </p>
                 </div>
-                <button type="button" id="readMoreBtn" onclick="toggleMoreAbout()" class="bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs px-4 py-2 rounded-lg transition">
-                    Read More
-                </button>
+
+                <!-- Founder 1: A.O. Joshua -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-[#050e24] h-56 flex items-center justify-center overflow-hidden">
+                        <img id="founderJoshuaImg" alt="A.O. Joshua" class="w-full h-full object-cover hidden">
+                        <div id="founderJoshuaFallback" class="text-center px-4">
+                            <span class="w-16 h-16 rounded-full bg-amber-400 text-[#050e24] font-black text-xl inline-flex items-center justify-center mb-2">AJ</span>
+                            <span class="text-xs font-bold text-amber-400 block">A.O. Joshua</span>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-1.5">
+                        <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase block">CO-FOUNDER &amp; EDUCATIONAL CONSULTANT</span>
+                        <h3 class="text-lg font-black text-[#050e24]">A.O. Joshua</h3>
+                        <p class="text-xs font-bold text-amber-500">Student, Kwara State University (KWASU)</p>
+                        <p class="text-xs text-slate-600 leading-relaxed pt-1">
+                            A co-founder of Great Stand Educational Consult, passionate about helping students access useful academic information, prepare for examinations and make informed educational decisions.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Founder 2: Joseph Olawale -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-[#050e24] h-56 flex items-center justify-center overflow-hidden">
+                        <img id="founderJosephImg" alt="Joseph Olawale" class="w-full h-full object-cover hidden">
+                        <div id="founderJosephFallback" class="text-center px-4">
+                            <span class="w-16 h-16 rounded-full bg-amber-400 text-[#050e24] font-black text-xl inline-flex items-center justify-center mb-2">JO</span>
+                            <span class="text-xs font-bold text-amber-400 block">Joseph Olawale</span>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-1.5">
+                        <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase block">CO-FOUNDER &amp; EDUCATIONAL CONSULTANT</span>
+                        <h3 class="text-lg font-black text-[#050e24]">Joseph Olawale</h3>
+                        <p class="text-xs font-bold text-amber-500">Student, Lagos State University (LASU)</p>
+                        <p class="text-xs text-slate-600 leading-relaxed pt-1">
+                            A co-founder of Great Stand Educational Consult, focused on academic preparation, admission guidance and helping prospective students better understand the transition into higher education.
+                        </p>
+                    </div>
+                </div>
             </section>
 
-            <!-- PROGRAMS & PORTAL HIGHLIGHTS GRID -->
-            <section id="programsSection" class="grid grid-cols-2 gap-3">
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                    <span class="text-lg">📖</span>
-                    <h3 class="text-xs font-extrabold text-white">Rich Notes &amp; PDFs</h3>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">Topic-by-topic lesson notes, formulas, and downloadable PDFs organized by exam.</p>
+            <!-- 8. FOR STUDENTS / FOR PARENTS / UPDATES / READY CTA -->
+            <section class="bg-white text-[#050e24] px-5 pb-8 space-y-4">
+                <div class="bg-[#050e24] text-white rounded-2xl p-5 space-y-3">
+                    <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase block">FOR STUDENTS</span>
+                    <h3 class="text-xl font-black leading-snug">Preparing for your next big academic step?</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Whether you're preparing for JAMB, WAEC, Post-UTME or admission, Great Stand gives you the learning and guidance you need to move forward.
+                    </p>
+                    <button type="button" onclick="openLoginPage('student')" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-400 hover:underline pt-1">
+                        Start your preparation <span>→</span>
+                    </button>
                 </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                    <span class="text-lg">🧪</span>
-                    <h3 class="text-xs font-extrabold text-white">Live CBT Practice</h3>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">Timed mock exams with automatic scoring and instant answer corrections.</p>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase block">FOR PARENTS &amp; GUARDIANS</span>
+                    <h3 class="text-xl font-black leading-snug text-[#050e24]">The right guidance can make the journey easier.</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        We provide structured learning, educational information and admission guidance designed to help students navigate their academic journey with confidence.
+                    </p>
+                    <a href="#contactSection" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-500 hover:underline pt-1">
+                        Speak with us <span>→</span>
+                    </a>
                 </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                    <span class="text-lg">🤖</span>
-                    <h3 class="text-xs font-extrabold text-white">Great Stand AI</h3>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">Ask questions anytime and get detailed, step-by-step explanations.</p>
+
+                <div class="pt-3 space-y-1.5">
+                    <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">STAY INFORMED</span>
+                    <h3 class="text-xl font-black text-[#050e24]">Latest educational <span class="text-amber-500">updates.</span></h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Official announcements, JAMB, WAEC, Post-UTME, admission and consultancy updates from Great Stand.
+                    </p>
                 </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1.5">
-                    <span class="text-lg">🏛️</span>
-                    <h3 class="text-xs font-extrabold text-white">Admission Guidance</h3>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">Subject combination advice, Post-UTME updates, and admission counseling.</p>
+
+                <div class="bg-[#050e24] text-white rounded-2xl p-5 space-y-4">
+                    <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase block">READY TO TAKE THE NEXT STEP?</span>
+                    <h3 class="text-xl font-black leading-snug">
+                        Prepare better.<br>
+                        <span class="text-amber-400">Move forward with confidence.</span>
+                    </h3>
+                    <a href="#contactSection" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-[#050e24] font-extrabold text-xs px-4 py-3 rounded-xl transition">
+                        Contact Great Stand <span>→</span>
+                    </a>
                 </div>
             </section>
 
-            <!-- BOTTOM PORTAL ACCESS CALLOUT -->
-            <div id="featuresSection" class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
-                <div>
-                    <span class="text-[10px] text-amber-400 font-black uppercase block">Already Registered?</span>
-                    <span class="text-xs font-bold text-white">Access your classes, notes &amp; CBT</span>
+            <!-- 9. GET IN TOUCH & SEND AN ENQUIRY -->
+            <section id="contactSection" class="bg-slate-50 text-[#050e24] px-5 py-9 space-y-5">
+                <div class="space-y-1.5">
+                    <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">GET IN TOUCH</span>
+                    <h2 class="text-2xl font-black leading-tight">Let's help you take the <span class="text-amber-500">next step.</span></h2>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Have a question about JAMB, WAEC, Post-UTME, admission or your academic journey? Reach out to Great Stand Educational Consult.
+                    </p>
                 </div>
-                <button type="button" onclick="openLoginPage('student')" class="shrink-0 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">
-                    Login Now
-                </button>
-            </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+                    <div class="p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-full bg-[#050e24] text-amber-400 text-xs font-black flex items-center justify-center shrink-0">JO</span>
+                            <div class="min-w-0">
+                                <span class="text-xs font-extrabold text-[#050e24] block truncate">Joseph Olawale</span>
+                                <span class="text-[9px] font-bold tracking-wider text-slate-400 uppercase block">CALL / WHATSAPP</span>
+                                <a href="tel:+2349160431910" class="text-xs font-bold text-slate-700 hover:text-amber-600">+234 916 043 1910</a>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/2349160431910?text=Hello%20Great%20Stand%20Educational%20Consult%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener" class="shrink-0 bg-white hover:bg-slate-50 text-[#050e24] border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-full transition">
+                            WhatsApp
+                        </a>
+                    </div>
+
+                    <div class="p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-full bg-[#050e24] text-amber-400 text-xs font-black flex items-center justify-center shrink-0">AJ</span>
+                            <div class="min-w-0">
+                                <span class="text-xs font-extrabold text-[#050e24] block truncate">A.O. Joshua</span>
+                                <span class="text-[9px] font-bold tracking-wider text-slate-400 uppercase block">CALL / WHATSAPP</span>
+                                <a href="tel:+2347072137807" class="text-xs font-bold text-slate-700 hover:text-amber-600">+234 707 213 7807</a>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/2347072137807?text=Hello%20Great%20Stand%20Educational%20Consult%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener" class="shrink-0 bg-white hover:bg-slate-50 text-[#050e24] border border-slate-300 font-bold text-[11px] px-3 py-1.5 rounded-full transition">
+                            WhatsApp
+                        </a>
+                    </div>
+
+                    <div class="px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">EMAIL</span>
+                        <a href="mailto:greatstandtutorial22@gmail.com" class="font-bold text-[#050e24] hover:text-amber-600 truncate">greatstandtutorial22@gmail.com</a>
+                    </div>
+
+                    <div class="px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">FACEBOOK</span>
+                        <span class="font-bold text-[#050e24]">Great Stand Tutorial</span>
+                    </div>
+                </div>
+
+                <!-- SEND AN ENQUIRY FORM -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3.5">
+                    <div>
+                        <h3 class="text-lg font-black text-[#050e24]">Send an enquiry</h3>
+                        <p class="text-xs text-slate-500">Tell us what you need help with.</p>
+                    </div>
+
+                    <form onsubmit="handleHomepageEnquiry(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-[#050e24] mb-1">Name</label>
+                            <input type="text" id="enqName" placeholder="Your full name" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[#050e24] focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[#050e24] mb-1">Email</label>
+                            <input type="email" id="enqEmail" placeholder="you@example.com" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[#050e24] focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[#050e24] mb-1">Phone number</label>
+                            <input type="tel" id="enqPhone" placeholder="+234..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[#050e24] focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[#050e24] mb-1">Service needed</label>
+                            <select id="enqService" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[#050e24] focus:outline-none focus:border-amber-500">
+                                <option value="JAMB / UTME Preparation">JAMB / UTME Preparation</option>
+                                <option value="WAEC Preparation">WAEC Preparation</option>
+                                <option value="Post-UTME Preparation">Post-UTME Preparation</option>
+                                <option value="Educational Consultancy">Educational Consultancy</option>
+                                <option value="Admission Guidance">Admission Guidance</option>
+                                <option value="Admission Support">Admission Support</option>
+                                <option value="Student Orientation">Student Orientation</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-[#050e24] mb-1">Message</label>
+                            <textarea id="enqMessage" placeholder="How can we help you?" required class="w-full bg-white border border-slate-300 rounded-xl p-3.5 text-[#050e24] h-24 focus:outline-none focus:border-amber-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-[#050e24] hover:bg-slate-800 text-white font-extrabold text-xs py-3.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            Send Enquiry <span>→</span>
+                        </button>
+                        <p class="text-[10px] text-slate-400 text-center">Submitting opens your email app. WhatsApp is also available above.</p>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 10. DARK NAVY HOMEPAGE FOOTER -->
+            <footer class="bg-[#050e24] text-white px-5 py-9 space-y-6 border-t border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0">
+                        <img id="footerLogoImg" alt="Great Stand Footer Logo" class="w-full h-full object-cover hidden">
+                        <span id="footerLogoFallback" class="text-[#050e24] font-black text-base">G</span>
+                    </div>
+                    <div>
+                        <span class="font-black text-sm tracking-tight text-white block">GREAT STAND</span>
+                        <span class="text-[9px] text-slate-400 font-bold uppercase tracking-widest block">EDUCATIONAL CONSULT</span>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-300">Guiding Students. Building Futures.</p>
+
+                <div class="grid grid-cols-2 gap-4 text-xs">
+                    <div class="space-y-2">
+                        <a href="#whoWeAreSection" class="block text-slate-300 hover:text-amber-400">About</a>
+                        <a href="#foundersSection" class="block text-slate-300 hover:text-amber-400">Founders</a>
+                        <a href="#contactSection" class="block text-slate-300 hover:text-amber-400">Contact</a>
+                    </div>
+                    <div class="space-y-2">
+                        <a href="#whatWeDoSection" class="block text-slate-300 hover:text-amber-400">Services</a>
+                        <a href="#purposeSection" class="block text-slate-300 hover:text-amber-400">Updates</a>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 text-xs text-slate-300 pt-1">
+                    <a href="tel:+2349160431910" class="block hover:text-amber-400">+234 916 043 1910</a>
+                    <a href="tel:+2347072137807" class="block hover:text-amber-400">+234 707 213 7807</a>
+                    <a href="mailto:greatstandtutorial22@gmail.com" class="block hover:text-amber-400">greatstandtutorial22@gmail.com</a>
+                </div>
+
+                <div class="pt-4 border-t border-white/10 text-[10px] text-slate-400">
+                    © 2026 Great Stand Educational Consult. All Rights Reserved.
+                </div>
+            </footer>
         </div>
 
         <!-- ================= PORTAL LOGIN VIEW ================= -->
-        <div id="loginView" class="view-section w-full">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div id="loginView" class="view-section w-full px-4 py-8">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
                 <div class="text-center space-y-1">
                     <span id="loginModeBadge" class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
                         🎓 Student &amp; Staff Portal
@@ -212,7 +606,7 @@
                     </div>
 
                     <div class="flex justify-end">
-                        <button type="button" onclick="handleForgotPassword()" class="text-[11px] text-rose-400 hover:underline font-semibold">
+                        <button type="button" onclick="handleForgotPassword()" class="text-[11px] text-amber-400 hover:underline font-semibold">
                             Forgot password?
                         </button>
                     </div>
@@ -231,7 +625,7 @@
                 </form>
 
                 <div class="pt-2 border-t border-slate-800 text-center">
-                    <button type="button" onclick="openPublicHome()" class="text-xs text-rose-400 hover:text-rose-300 font-bold">
+                    <button type="button" onclick="openPublicHome()" class="text-xs text-amber-400 hover:text-amber-300 font-bold">
                         ← Back To HomePage
                     </button>
                 </div>
@@ -239,8 +633,8 @@
         </div>
 
         <!-- SUPER ADMIN & STAFF VIEW -->
-        <div id="superAdminView" class="view-section w-full space-y-4">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
+        <div id="superAdminView" class="view-section w-full px-4 py-6 space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
                 <div class="flex items-center gap-3 min-w-0">
                     <img id="adminAvatarImg" alt="Admin Profile" class="w-11 h-11 rounded-xl object-cover border border-amber-400/40 bg-slate-800 shrink-0 hidden">
                     <div class="min-w-0">
@@ -251,15 +645,14 @@
                 <span id="roleSubBadge" class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Master Control</span>
             </div>
 
-            <!-- ANNOUNCEMENTS FEED -->
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
                 <h3 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">📢 Latest Announcements &amp; Admissions</h3>
                 <div id="dashboardAnnouncementsFeed" class="space-y-3 max-h-64 overflow-y-auto">
                     <p class="text-slate-400 text-xs">Loading announcements...</p>
                 </div>
             </div>
 
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
                 <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
                     <h3 id="moduleTitle" class="text-xs font-black uppercase text-amber-400">🏠 Dashboard Overview</h3>
                     <span id="moduleBadge" class="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">Active Module</span>
@@ -269,8 +662,8 @@
         </div>
 
         <!-- STUDENT PORTAL VIEW -->
-        <div id="standardView" class="view-section w-full space-y-4">
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
+        <div id="standardView" class="view-section w-full px-4 py-6 space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
                     <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
@@ -279,7 +672,7 @@
                 <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Online Student</span>
             </div>
 
-            <div class="bg-slate-900 holiday-card border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg" id="standardContentArea">
                 <h3 id="studentModuleTitle" class="text-xs font-black uppercase text-amber-400 mb-3">🏠 Student Dashboard</h3>
                 <div id="studentModuleContent"></div>
             </div>
@@ -287,8 +680,9 @@
 
     </main>
 
-    <footer id="portalFooter" class="bg-slate-900 border-t border-slate-800 text-center py-3 text-[10px] text-slate-400">
-        &copy; 2026 Great Stand Educational Consult • Prepare, Practice, Perform.
+    <!-- PORTAL FOOTER (SHOWN WHEN LOGGED IN OR ON LOGIN VIEW) -->
+    <footer id="portalFooter" class="hidden bg-slate-900 border-t border-slate-800 text-center py-3 text-[10px] text-slate-400">
+        &copy; 2026 Great Stand Educational Consult • Guiding Students. Building Futures.
     </footer>
 
     <!-- Firebase SDKs -->
@@ -306,6 +700,12 @@
             messagingSenderId: "747296287485",
             appId: "1:747296287485:web:3289d724c48c197141ac94",
             measurementId: "G-JE18QY2Z2K"
+        };
+
+        const HOMEPAGE_MEDIA = {
+            logoUrl: "",
+            joshuaPhotoUrl: "",
+            josephPhotoUrl: ""
         };
 
         const PORTAL_IMAGES = {
@@ -348,6 +748,62 @@
         let isGreatStandAiLoading = false;
         let greatStandAiThinkingLabel = '';
 
+        function applyHomepageMedia() {
+            const logoTargets = [
+                { img: 'brandLogoImg', fb: 'brandLogoFallback' },
+                { img: 'heroLogoImg', fb: 'heroLogoFallback' },
+                { img: 'footerLogoImg', fb: 'footerLogoFallback' }
+            ];
+            logoTargets.forEach(({ img, fb }) => {
+                const imgEl = document.getElementById(img);
+                const fbEl = document.getElementById(fb);
+                if (!imgEl || !fbEl) return;
+                if (HOMEPAGE_MEDIA.logoUrl) {
+                    imgEl.src = HOMEPAGE_MEDIA.logoUrl;
+                    imgEl.classList.remove('hidden');
+                    fbEl.classList.add('hidden');
+                    imgEl.onerror = () => {
+                        imgEl.classList.add('hidden');
+                        fbEl.classList.remove('hidden');
+                    };
+                }
+            });
+
+            const founders = [
+                { url: HOMEPAGE_MEDIA.joshuaPhotoUrl, img: 'founderJoshuaImg', fb: 'founderJoshuaFallback' },
+                { url: HOMEPAGE_MEDIA.josephPhotoUrl, img: 'founderJosephImg', fb: 'founderJosephFallback' }
+            ];
+            founders.forEach(({ url, img, fb }) => {
+                const imgEl = document.getElementById(img);
+                const fbEl = document.getElementById(fb);
+                if (!imgEl || !fbEl) return;
+                if (url) {
+                    imgEl.src = url;
+                    imgEl.classList.remove('hidden');
+                    fbEl.classList.add('hidden');
+                    imgEl.onerror = () => {
+                        imgEl.classList.add('hidden');
+                        fbEl.classList.remove('hidden');
+                    };
+                }
+            });
+        }
+
+        function handleHomepageEnquiry(e) {
+            e.preventDefault();
+            const name = (document.getElementById('enqName')?.value || '').trim();
+            const email = (document.getElementById('enqEmail')?.value || '').trim();
+            const phone = (document.getElementById('enqPhone')?.value || '').trim();
+            const service = document.getElementById('enqService')?.value || 'General Enquiry';
+            const message = (document.getElementById('enqMessage')?.value || '').trim();
+
+            const subject = encodeURIComponent(`Great Stand Enquiry: ${service} (${name})`);
+            const body = encodeURIComponent(
+                `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\nService Needed: ${service}\n\nMessage:\n${message}`
+            );
+            window.location.href = `mailto:greatstandtutorial22@gmail.com?subject=${subject}&body=${body}`;
+        }
+
         function togglePublicNav() {
             const nav = document.getElementById('publicNavMenu');
             if (nav) nav.classList.toggle('hidden');
@@ -356,14 +812,6 @@
         function closePublicNav() {
             const nav = document.getElementById('publicNavMenu');
             if (nav) nav.classList.add('hidden');
-        }
-
-        function toggleMoreAbout() {
-            const more = document.getElementById('moreAboutText');
-            const btn = document.getElementById('readMoreBtn');
-            if (!more || !btn) return;
-            more.classList.toggle('hidden');
-            btn.innerText = more.classList.contains('hidden') ? 'Read More' : 'Show Less';
         }
 
         function setLoginRoleHint(mode) {
@@ -444,19 +892,7 @@
         }
 
         function applyPortalImages() {
-            const headerImg = document.getElementById('headerAvatarImg');
             const adminImg = document.getElementById('adminAvatarImg');
-
-            if (headerImg) {
-                if (PORTAL_IMAGES.headerAvatarUrl) {
-                    headerImg.src = PORTAL_IMAGES.headerAvatarUrl;
-                    headerImg.classList.remove('hidden');
-                    headerImg.onerror = () => headerImg.classList.add('hidden');
-                } else {
-                    headerImg.classList.add('hidden');
-                }
-            }
-
             if (adminImg) {
                 if (PORTAL_IMAGES.adminAvatarUrl) {
                     adminImg.src = PORTAL_IMAGES.adminAvatarUrl;
@@ -465,14 +901,6 @@
                 } else {
                     adminImg.classList.add('hidden');
                 }
-            }
-        }
-
-        function toggleHolidayTheme() {
-            let banner = document.getElementById('holidayBanner');
-            document.body.classList.toggle('holiday-theme');
-            if (banner) {
-                banner.classList.toggle('hidden');
             }
         }
 
@@ -506,32 +934,35 @@
             document.getElementById(viewId).classList.add('active');
             const menuBtn = document.getElementById('menuBtn');
             const authArea = document.getElementById('headerAuthArea');
+            const portalFooter = document.getElementById('portalFooter');
             closePublicNav();
 
             if (viewId === 'homeView') {
                 menuBtn.classList.add('hidden');
+                if (portalFooter) portalFooter.classList.add('hidden');
                 authArea.innerHTML = `
-                    <button type="button" onclick="openLoginPage('student')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-lg tracking-wide transition">
+                    <button type="button" onclick="openLoginPage('student')" class="bg-[#050e24] hover:bg-slate-800 text-amber-400 font-extrabold text-[11px] px-3.5 py-2 rounded-lg tracking-wide transition">
                         LOGIN
                     </button>
-                    <button type="button" onclick="togglePublicNav()" class="bg-slate-950 hover:bg-slate-800 text-white border border-slate-700 px-2.5 py-1.5 rounded-lg text-sm font-bold">
+                    <button type="button" onclick="togglePublicNav()" class="bg-slate-100 hover:bg-slate-200 text-[#050e24] border border-slate-300 px-2.5 py-1.5 rounded-lg text-sm font-bold">
                         ☰
                     </button>
                 `;
             } else if (viewId === 'loginView') {
                 menuBtn.classList.add('hidden');
+                if (portalFooter) portalFooter.classList.remove('hidden');
                 authArea.innerHTML = `
-                    <button type="button" onclick="openPublicHome()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                    <button type="button" onclick="openPublicHome()" class="bg-slate-100 hover:bg-slate-200 text-[#050e24] text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300">
                         ← Home
                     </button>
                 `;
             } else {
                 menuBtn.classList.remove('hidden');
-                authArea.innerHTML = `<button onclick="handleLogout()" class="bg-slate-800 text-red-400 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">Logout</button>`;
+                if (portalFooter) portalFooter.classList.remove('hidden');
+                authArea.innerHTML = `<button onclick="handleLogout()" class="bg-[#050e24] text-amber-400 text-xs font-extrabold px-3 py-1.5 rounded-lg">Logout</button>`;
             }
         }
 
-        // ================= POPULATE MENU =================
         function populateMenu(role, name) {
             const linksContainer = document.getElementById('drawerLinks');
             const roleTitle = document.getElementById('drawerRoleTitle');
@@ -598,7 +1029,6 @@
             }
         }
 
-        // ================= RICH NOTE & TABLE RENDERER ENGINE =================
         function renderRichBody(text) {
             if (!text) return '';
             return text;
@@ -785,7 +1215,6 @@
             listEl.innerHTML = html;
         }
 
-        // ================= GEMINI + DETAILED ENGINE =================
         function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
             const canvas = document.createElement('canvas');
             canvas.width = 640;
@@ -1166,7 +1595,6 @@
             }
         }
 
-        // ================= STUDENT MODULE ROUTER =================
         function loadStudentModule(key, skipDrawerToggle = false) {
             if (activeExamSession && !isSubmittingExam) {
                 submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
@@ -1449,7 +1877,6 @@
             });
         }
 
-        // ================= SUPER ADMIN / TUTOR MODULES ROUTER =================
         function loadModule(key) {
             toggleDrawer();
             if (key !== 'notes') { editingNoteId = null; }
@@ -1785,8 +2212,12 @@
                             </label>
                         </div>
 
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Header Avatar URL</label>
-                        <input type="url" id="settingHeaderAvatar" value="${escapeHtml(PORTAL_IMAGES.headerAvatarUrl)}" placeholder="https://firebasestorage.googleapis.com/..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Homepage Logo URL</label>
+                        <input type="url" id="settingLogoUrl" value="${escapeHtml(HOMEPAGE_MEDIA.logoUrl)}" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">A.O. Joshua Photo URL</label>
+                        <input type="url" id="settingJoshuaPhoto" value="${escapeHtml(HOMEPAGE_MEDIA.joshuaPhotoUrl)}" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Joseph Olawale Photo URL</label>
+                        <input type="url" id="settingJosephPhoto" value="${escapeHtml(HOMEPAGE_MEDIA.josephPhotoUrl)}" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase">Admin Avatar URL</label>
                         <input type="url" id="settingAdminAvatar" value="${escapeHtml(PORTAL_IMAGES.adminAvatarUrl)}" placeholder="https://firebasestorage.googleapis.com/..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <button type="button" onclick="savePortalSettings()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Settings 💾</button>
@@ -1870,7 +2301,9 @@
             let gemModel = document.getElementById('settingGeminiModel')?.value.trim() || 'gemini-3.5-flash-lite';
             let aiUrl = document.getElementById('settingAiEndpoint')?.value.trim() || '';
             let enableThinking = document.getElementById('settingEnableThinking')?.checked !== false;
-            let hAv = document.getElementById('settingHeaderAvatar')?.value.trim() || '';
+            let logoUrl = document.getElementById('settingLogoUrl')?.value.trim() || '';
+            let joshuaPhoto = document.getElementById('settingJoshuaPhoto')?.value.trim() || '';
+            let josephPhoto = document.getElementById('settingJosephPhoto')?.value.trim() || '';
             let aAv = document.getElementById('settingAdminAvatar')?.value.trim() || '';
             if(val) {
                 document.getElementById('brandTitleText').innerText = val;
@@ -1879,8 +2312,11 @@
             GREAT_STAND_AI_CONFIG.geminiModel = gemModel;
             GREAT_STAND_AI_CONFIG.endpointUrl = aiUrl;
             GREAT_STAND_AI_CONFIG.enableThinking = enableThinking;
-            PORTAL_IMAGES.headerAvatarUrl = hAv;
+            HOMEPAGE_MEDIA.logoUrl = logoUrl;
+            HOMEPAGE_MEDIA.joshuaPhotoUrl = joshuaPhoto;
+            HOMEPAGE_MEDIA.josephPhotoUrl = josephPhoto;
             PORTAL_IMAGES.adminAvatarUrl = aAv;
+            applyHomepageMedia();
             applyPortalImages();
 
             db.collection('portalConfig').doc('ai').set({
@@ -1888,7 +2324,6 @@
                 geminiModel: gemModel,
                 endpointUrl: aiUrl,
                 enableThinking,
-                headerAvatarUrl: hAv,
                 adminAvatarUrl: aAv,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true }).then(() => {
@@ -1933,18 +2368,9 @@
             if(!editor) return;
             editor.focus();
 
-            if(type === 'b') {
-                document.execCommand('bold', false, null);
-                return;
-            }
-            if(type === 'i') {
-                document.execCommand('italic', false, null);
-                return;
-            }
-            if(type === 'u') {
-                document.execCommand('underline', false, null);
-                return;
-            }
+            if(type === 'b') { document.execCommand('bold', false, null); return; }
+            if(type === 'i') { document.execCommand('italic', false, null); return; }
+            if(type === 'u') { document.execCommand('underline', false, null); return; }
 
             if(type === 'img') {
                 let url = prompt('Enter Image URL:', 'https://images.unsplash.com/...');
@@ -1955,9 +2381,7 @@
                 let url = prompt('Enter YouTube Embed URL or Video Link:', 'https://www.youtube.com/embed/...');
                 if(!url) return;
                 let cleanUrl = url.trim();
-                if(cleanUrl.includes('watch?v=')) {
-                    cleanUrl = cleanUrl.replace('watch?v=', 'embed/');
-                }
+                if(cleanUrl.includes('watch?v=')) cleanUrl = cleanUrl.replace('watch?v=', 'embed/');
                 insertHtmlAtSelection(editor, `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin:8px 0;"><iframe src="${escapeHtml(cleanUrl)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:8px;" allowfullscreen></iframe></div>`);
             }
             else if(type === 'table') {
@@ -1974,16 +2398,12 @@
                 cols = Math.min(cols, 12);
 
                 let headerCells = '';
-                for(let c = 1; c <= cols; c++) {
-                    headerCells += `<th style="border:1px solid #334155; padding:6px; text-align:left;">Col ${c}</th>`;
-                }
+                for(let c = 1; c <= cols; c++) headerCells += `<th style="border:1px solid #334155; padding:6px; text-align:left;">Col ${c}</th>`;
 
                 let bodyRows = '';
                 for(let r = 1; r <= rows; r++) {
                     let cells = '';
-                    for(let c = 1; c <= cols; c++) {
-                        cells += `<td style="border:1px solid #334155; padding:6px;">R${r}C${c}</td>`;
-                    }
+                    for(let c = 1; c <= cols; c++) cells += `<td style="border:1px solid #334155; padding:6px;">R${r}C${c}</td>`;
                     bodyRows += `<tr>${cells}</tr>`;
                 }
 
@@ -2573,6 +2993,7 @@
             auth.signOut().then(() => switchView('homeView'));
         }
 
+        applyHomepageMedia();
         applyPortalImages();
         loadSavedPortalAiConfig();
         auth.onAuthStateChanged(user => { user ? routeUser(user.uid) : switchView('homeView'); });
