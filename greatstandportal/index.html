@@ -47,6 +47,7 @@
                 <a href="#whoWeAreSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">About &amp; Who We Are</a>
                 <a href="#whatWeDoSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">What We Do &amp; Services</a>
                 <a href="#foundersSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Meet Our Founders</a>
+                <a href="#publicUpdatesSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Public Updates &amp; Admissions</a>
                 <a href="#contactSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Contact &amp; Enquiry</a>
                 <div class="pt-2 flex gap-2">
                     <button type="button" onclick="closePublicNav(); openLoginPage('student');" class="w-1/2 bg-[#050e24] text-amber-400 font-extrabold py-2 rounded-lg">Student Login</button>
@@ -368,8 +369,8 @@
 
                 <!-- Founder 1: A.O. Joshua -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="bg-[#050e24] h-56 flex items-center justify-center overflow-hidden">
-                        <img id="founderJoshuaImg" alt="A.O. Joshua" class="w-full h-full object-cover hidden">
+                    <div class="bg-[#050e24] h-64 flex items-center justify-center overflow-hidden">
+                        <img id="founderJoshuaImg" alt="A.O. Joshua" class="w-full h-full object-cover object-top hidden">
                         <div id="founderJoshuaFallback" class="text-center px-4">
                             <span class="w-16 h-16 rounded-full bg-amber-400 text-[#050e24] font-black text-xl inline-flex items-center justify-center mb-2">AJ</span>
                             <span class="text-xs font-bold text-amber-400 block">A.O. Joshua</span>
@@ -387,8 +388,8 @@
 
                 <!-- Founder 2: Joseph Olawale -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="bg-[#050e24] h-56 flex items-center justify-center overflow-hidden">
-                        <img id="founderJosephImg" alt="Joseph Olawale" class="w-full h-full object-cover hidden">
+                    <div class="bg-[#050e24] h-64 flex items-center justify-center overflow-hidden">
+                        <img id="founderJosephImg" alt="Joseph Olawale" class="w-full h-full object-cover object-top hidden">
                         <div id="founderJosephFallback" class="text-center px-4">
                             <span class="w-16 h-16 rounded-full bg-amber-400 text-[#050e24] font-black text-xl inline-flex items-center justify-center mb-2">JO</span>
                             <span class="text-xs font-bold text-amber-400 block">Joseph Olawale</span>
@@ -405,8 +406,8 @@
                 </div>
             </section>
 
-            <!-- 8. FOR STUDENTS / FOR PARENTS / UPDATES / READY CTA -->
-            <section class="bg-white text-[#050e24] px-5 pb-8 space-y-4">
+            <!-- 8. FOR STUDENTS / FOR PARENTS / PUBLIC UPDATES FEED / READY CTA -->
+            <section id="publicUpdatesSection" class="bg-white text-[#050e24] px-5 pb-8 space-y-4">
                 <div class="bg-[#050e24] text-white rounded-2xl p-5 space-y-3">
                     <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase block">FOR STUDENTS</span>
                     <h3 class="text-xl font-black leading-snug">Preparing for your next big academic step?</h3>
@@ -429,12 +430,25 @@
                     </a>
                 </div>
 
-                <div class="pt-3 space-y-1.5">
-                    <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">STAY INFORMED</span>
-                    <h3 class="text-xl font-black text-[#050e24]">Latest educational <span class="text-amber-500">updates.</span></h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Official announcements, JAMB, WAEC, Post-UTME, admission and consultancy updates from Great Stand.
-                    </p>
+                <!-- PUBLIC UPDATES & ADMISSION POSTS BOARD (ACCESSIBLE WITHOUT LOGIN) -->
+                <div class="pt-3 space-y-3">
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">STAY INFORMED</span>
+                        <h3 class="text-xl font-black text-[#050e24]">Latest educational <span class="text-amber-500">updates.</span></h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Official announcements, JAMB, WAEC, Post-UTME, admission and consultancy updates from Great Stand.
+                        </p>
+                    </div>
+
+                    <div id="publicUpdateFilterBar" class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setPublicUpdateFilter('all')" class="pub-filter-btn text-[10px] px-3 py-1 rounded-full font-extrabold bg-[#050e24] text-amber-400" data-filter="all">All Posts</button>
+                        <button type="button" onclick="setPublicUpdateFilter('Admission Update')" class="pub-filter-btn text-[10px] px-3 py-1 rounded-full font-bold bg-slate-100 text-slate-700 border border-slate-200" data-filter="Admission Update">Admission Updates</button>
+                        <button type="button" onclick="setPublicUpdateFilter('General Announcement')" class="pub-filter-btn text-[10px] px-3 py-1 rounded-full font-bold bg-slate-100 text-slate-700 border border-slate-200" data-filter="General Announcement">Announcements</button>
+                    </div>
+
+                    <div id="publicUpdatesFeed" class="space-y-3">
+                        <p class="text-xs text-slate-500">Loading public updates...</p>
+                    </div>
                 </div>
 
                 <div class="bg-[#050e24] text-white rounded-2xl p-5 space-y-4">
@@ -566,7 +580,7 @@
                     </div>
                     <div class="space-y-2">
                         <a href="#whatWeDoSection" class="block text-slate-300 hover:text-amber-400">Services</a>
-                        <a href="#purposeSection" class="block text-slate-300 hover:text-amber-400">Updates</a>
+                        <a href="#publicUpdatesSection" class="block text-slate-300 hover:text-amber-400">Updates</a>
                     </div>
                 </div>
 
@@ -703,9 +717,9 @@
         };
 
         const HOMEPAGE_MEDIA = {
-            logoUrl: "",
-            joshuaPhotoUrl: "",
-            josephPhotoUrl: ""
+            logoUrl: "https://i.postimg.cc/4NBq3jX1/file-00000000679481f4ba9a879012268051-2.jpg",
+            joshuaPhotoUrl: "https://i.postimg.cc/GtbgLxV4/file-00000000c1b481f4aab51ad0dbab79e1.png",
+            josephPhotoUrl: "https://i.postimg.cc/K8C9k2Cx/file-0000000013dc8210a0757feafb723c3c.png"
         };
 
         const PORTAL_IMAGES = {
@@ -748,6 +762,24 @@
         let isGreatStandAiLoading = false;
         let greatStandAiThinkingLabel = '';
 
+        let publicPostsCache = [
+            {
+                id: 'default-adm-1',
+                category: 'Admission Update',
+                title: 'JAMB, Post-UTME & Admission Guidance Support',
+                content: 'Need clarity on subject combinations, screening requirements, or admission steps? Reach out to our consultants via WhatsApp or the enquiry form below for step-by-step guidance.',
+                dateLabel: 'Pinned Update'
+            },
+            {
+                id: 'default-gen-1',
+                category: 'General Announcement',
+                title: 'Online Tutorials & Academic Preparation',
+                content: 'Great Stand Educational Consult provides structured online tutorials, study resources, and academic guidance designed to help students prepare with confidence.',
+                dateLabel: 'Official Notice'
+            }
+        ];
+        let activePublicUpdateFilter = 'all';
+
         function applyHomepageMedia() {
             const logoTargets = [
                 { img: 'brandLogoImg', fb: 'brandLogoFallback' },
@@ -787,6 +819,110 @@
                     };
                 }
             });
+        }
+
+        function formatFirestoreDate(ts) {
+            if (!ts) return '';
+            try {
+                const d = ts.toDate ? ts.toDate() : new Date(ts);
+                if (Number.isNaN(d.getTime())) return '';
+                return d.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+            } catch {
+                return '';
+            }
+        }
+
+        function renderPublicUpdatesBoard() {
+            const feedEl = document.getElementById('publicUpdatesFeed');
+            if (!feedEl) return;
+
+            const filtered = publicPostsCache.filter(post => {
+                if (activePublicUpdateFilter === 'all') return true;
+                return String(post.category || '') === activePublicUpdateFilter;
+            });
+
+            if (filtered.length === 0) {
+                feedEl.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-2xl p-4">No public updates in this category yet.</p>';
+                return;
+            }
+
+            feedEl.innerHTML = filtered.slice(0, 8).map((post, idx) => {
+                const isAdmission = String(post.category || '').toLowerCase().includes('admission');
+                const badgeClass = isAdmission
+                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                    : 'bg-slate-200/80 text-slate-700 border-slate-300';
+                const safeId = `pubpost_${idx}_${String(post.id || '').replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+                const fullText = String(post.content || '');
+                const isLong = fullText.length > 160;
+                const previewText = isLong ? `${fullText.slice(0, 160)}...` : fullText;
+
+                return `
+                    <article class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeClass}">${escapeHtml(post.category || 'Update')}</span>
+                            ${post.dateLabel ? `<span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(post.dateLabel)}</span>` : ''}
+                        </div>
+                        <h4 class="text-sm font-black text-[#050e24] leading-snug">${escapeHtml(post.title || 'Public Update')}</h4>
+                        <p id="${safeId}_text" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(previewText)}</p>
+                        ${isLong ? `
+                            <button type="button" id="${safeId}_btn" onclick="togglePublicPostExpand('${safeId}', decodeURIComponent('${encodeURIComponent(fullText)}'), decodeURIComponent('${encodeURIComponent(previewText)}'))" class="text-[11px] font-extrabold text-amber-600 hover:underline">
+                                Read full post →
+                            </button>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function togglePublicPostExpand(idPrefix, fullText, previewText) {
+            const textEl = document.getElementById(`${idPrefix}_text`);
+            const btnEl = document.getElementById(`${idPrefix}_btn`);
+            if (!textEl || !btnEl) return;
+            const expanded = btnEl.dataset.expanded === 'true';
+            if (expanded) {
+                textEl.textContent = previewText;
+                btnEl.textContent = 'Read full post →';
+                btnEl.dataset.expanded = 'false';
+            } else {
+                textEl.textContent = fullText;
+                btnEl.textContent = 'Show less ↑';
+                btnEl.dataset.expanded = 'true';
+            }
+        }
+
+        function setPublicUpdateFilter(category) {
+            activePublicUpdateFilter = category || 'all';
+            document.querySelectorAll('.pub-filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === activePublicUpdateFilter;
+                btn.className = active
+                    ? 'pub-filter-btn text-[10px] px-3 py-1 rounded-full font-extrabold bg-[#050e24] text-amber-400'
+                    : 'pub-filter-btn text-[10px] px-3 py-1 rounded-full font-bold bg-slate-100 text-slate-700 border border-slate-200';
+            });
+            renderPublicUpdatesBoard();
+        }
+
+        function loadPublicUpdatesFeed() {
+            renderPublicUpdatesBoard();
+            db.collection('announcements').orderBy('createdAt', 'desc').limit(10).get()
+                .then(snap => {
+                    if (snap.empty) return;
+                    const loaded = [];
+                    snap.forEach(doc => {
+                        const d = doc.data() || {};
+                        loaded.push({
+                            id: doc.id,
+                            category: d.category || 'General Announcement',
+                            title: d.title || 'Update',
+                            content: d.content || '',
+                            dateLabel: formatFirestoreDate(d.createdAt)
+                        });
+                    });
+                    publicPostsCache = loaded;
+                    renderPublicUpdatesBoard();
+                })
+                .catch(() => {
+                    // Keep fallback public posts visible if Firestore rules restrict unauthenticated reads
+                });
         }
 
         function handleHomepageEnquiry(e) {
@@ -841,6 +977,7 @@
             }
             closePublicNav();
             switchView('homeView');
+            loadPublicUpdatesFeed();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2159,11 +2296,12 @@
             else if (key === 'announcements') {
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
-                        <p class="text-amber-400 font-bold">📢 Post Announcement / Admission Update</p>
+                        <p class="text-amber-400 font-bold">📢 Post Public Announcement / Admission Update</p>
+                        <p class="text-[10px] text-slate-400">Posts published here appear on the public homepage feed so everyone can read them without logging in.</p>
                         <select id="annCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="General Announcement">General Announcement</option><option value="Admission Update">Admission Update 🏛️</option></select>
                         <input type="text" id="annTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <textarea id="annContent" placeholder="Content..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white h-20"></textarea>
-                        <button onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Announcement 🚀</button>
+                        <button onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Public Post 🚀</button>
                     </div>
                     <div id="adminAnnList" class="space-y-2 max-h-40 overflow-y-auto text-xs">Loading...</div>
                 `;
@@ -2693,7 +2831,7 @@
             let content = document.getElementById('annContent').value;
             if(!title || !content) { alert('Fill title and content.'); return; }
             db.collection('announcements').add({ category, title, content, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert('Published!'); loadModule('announcements'); });
+                .then(() => { alert('Public post published!'); loadPublicUpdatesFeed(); loadModule('announcements'); });
         }
 
         function fetchAdminAnnouncements() {
@@ -2701,7 +2839,7 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400">${escapeHtml(a.category)}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => loadModule('announcements'));" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400">${escapeHtml(a.category)}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadModule('announcements'); });" class="text-red-400 text-[10px]">Delete</button></div>`;
                 });
                 document.getElementById('adminAnnList').innerHTML = html || '<p class="text-slate-500 text-xs">No announcements.</p>';
             });
@@ -2990,13 +3128,24 @@
                 submitExam(activeExamSession.cbtId, activeExamSession.questions, true);
             }
             if(activeTimer) clearInterval(activeTimer);
-            auth.signOut().then(() => switchView('homeView'));
+            auth.signOut().then(() => {
+                switchView('homeView');
+                loadPublicUpdatesFeed();
+            });
         }
 
         applyHomepageMedia();
         applyPortalImages();
         loadSavedPortalAiConfig();
-        auth.onAuthStateChanged(user => { user ? routeUser(user.uid) : switchView('homeView'); });
+        loadPublicUpdatesFeed();
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                routeUser(user.uid);
+            } else {
+                switchView('homeView');
+                loadPublicUpdatesFeed();
+            }
+        });
     </script>
 </body>
 </html>
