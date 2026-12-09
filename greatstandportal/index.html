@@ -717,9 +717,9 @@
         };
 
         const HOMEPAGE_MEDIA = {
-            logoUrl: "https://i.postimg.cc/4NBq3jX1/file-00000000679481f4ba9a879012268051-2.jpg",
-            joshuaPhotoUrl: "https://i.postimg.cc/GtbgLxV4/file-00000000c1b481f4aab51ad0dbab79e1.png",
-            josephPhotoUrl: "https://i.postimg.cc/K8C9k2Cx/file-0000000013dc8210a0757feafb723c3c.png"
+            logoUrl: "logo.jpg",
+            joshuaPhotoUrl: "a.o joshua.jpg",
+            josephPhotoUrl: "josepholawale(5).jpg"
         };
 
         const PORTAL_IMAGES = {
@@ -2350,12 +2350,12 @@
                             </label>
                         </div>
 
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Homepage Logo URL</label>
-                        <input type="url" id="settingLogoUrl" value="${escapeHtml(HOMEPAGE_MEDIA.logoUrl)}" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase">A.O. Joshua Photo URL</label>
-                        <input type="url" id="settingJoshuaPhoto" value="${escapeHtml(HOMEPAGE_MEDIA.joshuaPhotoUrl)}" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Joseph Olawale Photo URL</label>
-                        <input type="url" id="settingJosephPhoto" value="${escapeHtml(HOMEPAGE_MEDIA.josephPhotoUrl)}" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Homepage Logo File / URL</label>
+                        <input type="text" id="settingLogoUrl" value="${escapeHtml(HOMEPAGE_MEDIA.logoUrl)}" placeholder="logo.jpg or https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">A.O. Joshua Photo File / URL</label>
+                        <input type="text" id="settingJoshuaPhoto" value="${escapeHtml(HOMEPAGE_MEDIA.joshuaPhotoUrl)}" placeholder="a.o joshua.jpg or https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Joseph Olawale Photo File / URL</label>
+                        <input type="text" id="settingJosephPhoto" value="${escapeHtml(HOMEPAGE_MEDIA.josephPhotoUrl)}" placeholder="josepholawale(5).jpg or https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase">Admin Avatar URL</label>
                         <input type="url" id="settingAdminAvatar" value="${escapeHtml(PORTAL_IMAGES.adminAvatarUrl)}" placeholder="https://firebasestorage.googleapis.com/..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <button type="button" onclick="savePortalSettings()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Settings 💾</button>
