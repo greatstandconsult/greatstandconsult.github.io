@@ -703,6 +703,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
 
     <script>
         const firebaseConfig = {
@@ -739,6 +740,7 @@
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
         const auth = firebase.auth();
         const db = firebase.firestore();
+        const storage = firebase.storage();
 
         const EXAM_OPTIONS = ['WAEC', 'JAMB UTME', 'Post-UTME', 'NECO'];
 
@@ -2307,12 +2309,17 @@
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">📢 Post Public Announcement / Admission Update</p>
-                        <p class="text-[10px] text-slate-400">Posts published here appear on the public homepage feed so everyone can read them without logging in. To attach a picture, upload it to your GitHub folder and enter its exact filename below (e.g. jamb-update.jpg).</p>
+                        <p class="text-[10px] text-slate-400">Posts published here appear on the public homepage feed so everyone can read them without logging in. You can attach an image directly from your device below.</p>
                         <select id="annCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="General Announcement">General Announcement</option><option value="Admission Update">Admission Update 🏛️</option></select>
                         <input type="text" id="annTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <input type="text" id="annImage" placeholder="Image filename (e.g. jamb-update.jpg) or URL (optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-300 uppercase">Attach Image from Device (Optional)</label>
+                            <input type="file" id="annImageFile" accept="image/*" onchange="handleAnnouncementFileSelect(this)" class="w-full text-xs text-slate-400">
+                            <p id="annImageStatus" class="text-[10px] text-slate-400 hidden"></p>
+                            <img id="annImagePreview" alt="Selected update image preview" class="hidden w-full max-h-44 object-cover rounded-lg border border-slate-800">
+                        </div>
                         <textarea id="annContent" placeholder="Content..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white h-20"></textarea>
-                        <button onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Public Post 🚀</button>
+                        <button id="publishAnnBtn" onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Public Post 🚀</button>
                     </div>
                     <div id="adminAnnList" class="space-y-2 max-h-40 overflow-y-auto text-xs">Loading...</div>
                 `;
@@ -2375,6 +2382,84 @@
             }
             else if (key === 'profile') {
                 contentEl.innerHTML = `<div class="space-y-3 text-xs"><label class="block font-bold text-slate-400 uppercase text-[10px]">Account Email</label><input type="email" disabled value="${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-amber-400 font-bold"></div>`;
+            }
+        }
+
+        function handleAnnouncementFileSelect(inputEl) {
+            const statusEl = document.getElementById('annImageStatus');
+            const previewEl = document.getElementById('annImagePreview');
+            const file = inputEl && inputEl.files && inputEl.files[0];
+            if (!file) {
+                if (statusEl) statusEl.classList.add('hidden');
+                if (previewEl) {
+                    previewEl.src = '';
+                    previewEl.classList.add('hidden');
+                }
+                return;
+            }
+            const objectUrl = URL.createObjectURL(file);
+            if (previewEl) {
+                previewEl.src = objectUrl;
+                previewEl.classList.remove('hidden');
+            }
+            if (statusEl) {
+                const kb = Math.max(1, Math.round(file.size / 1024));
+                statusEl.textContent = `Selected: ${file.name} (${kb} KB) — will be compressed & uploaded on publish.`;
+                statusEl.classList.remove('hidden');
+            }
+        }
+
+        function compressImageFile(file, maxWidth = 850, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) {
+                            reject(new Error('Could not initialize image canvas.'));
+                            return;
+                        }
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        canvas.toBlob((blob) => {
+                            if (!blob) {
+                                reject(new Error('Could not compress image.'));
+                                return;
+                            }
+                            resolve({ blob, dataUrl });
+                        }, 'image/jpeg', quality);
+                    };
+                    img.onerror = () => reject(new Error('Could not read selected image file.'));
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => reject(new Error('Failed to load file from device.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadAnnouncementImageFile(file) {
+            const { blob, dataUrl } = await compressImageFile(file, 850, 0.72);
+            const cleanName = String(file.name || 'update.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+            const path = `announcements/${Date.now()}_${cleanName}`;
+            try {
+                const ref = storage.ref().child(path);
+                await ref.put(blob, { contentType: 'image/jpeg' });
+                return await ref.getDownloadURL();
+            } catch (storageErr) {
+                if (dataUrl && dataUrl.length < 380000) {
+                    return dataUrl;
+                }
+                throw new Error(storageErr.message || 'Image upload failed. Please check Firebase Storage rules.');
             }
         }
 
@@ -2836,23 +2921,49 @@
             });
         }
 
-        function postAnnouncement() {
+        async function postAnnouncement() {
             let category = document.getElementById('annCategory').value;
             let title = document.getElementById('annTitle').value.trim();
-            let imageUrl = (document.getElementById('annImage')?.value || '').trim();
+            let fileInput = document.getElementById('annImageFile');
             let content = document.getElementById('annContent').value.trim();
+            let publishBtn = document.getElementById('publishAnnBtn');
+            let statusEl = document.getElementById('annImageStatus');
+
             if(!title || !content) { alert('Fill title and content.'); return; }
-            db.collection('announcements').add({
-                category,
-                title,
-                imageUrl,
-                content,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            }).then(() => {
+
+            let imageUrl = '';
+            try {
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    if (publishBtn) {
+                        publishBtn.disabled = true;
+                        publishBtn.innerText = 'Uploading Image...';
+                    }
+                    if (statusEl) {
+                        statusEl.textContent = 'Compressing and uploading image...';
+                        statusEl.classList.remove('hidden');
+                    }
+                    imageUrl = await uploadAnnouncementImageFile(fileInput.files[0]);
+                }
+
+                await db.collection('announcements').add({
+                    category,
+                    title,
+                    imageUrl,
+                    content,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
                 alert('Public post published!');
                 loadPublicUpdatesFeed();
                 loadModule('announcements');
-            });
+            } catch (err) {
+                alert('Could not publish post: ' + (err.message || err));
+            } finally {
+                if (publishBtn) {
+                    publishBtn.disabled = false;
+                    publishBtn.innerText = 'Publish Public Post 🚀';
+                }
+            }
         }
 
         function fetchAdminAnnouncements() {
@@ -2860,7 +2971,7 @@
                 let html = '';
                 snap.forEach(doc => {
                     let a = doc.data();
-                    let imgTag = a.imageUrl ? ` • 🖼️ ${escapeHtml(a.imageUrl)}` : '';
+                    let imgTag = a.imageUrl ? ` • 🖼️ Image Attached` : '';
                     html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400 block truncate">${escapeHtml(a.category)}${imgTag}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadModule('announcements'); });" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
                 });
                 document.getElementById('adminAnnList').innerHTML = html || '<p class="text-slate-500 text-xs">No announcements.</p>';
