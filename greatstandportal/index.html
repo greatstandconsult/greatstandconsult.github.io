@@ -14,7 +14,7 @@
 </head>
 <body class="bg-[#050e24] text-slate-100 min-h-screen flex flex-col justify-between">
 
-    <!-- TOP HEADER BAR (MATCHING GREAT STAND BRANDING + LOGIN BUTTON) -->
+    <!-- TOP HEADER BAR -->
     <header id="mainHeader" class="bg-white text-[#050e24] border-b border-slate-200 px-4 py-2.5 sticky top-0 z-50 shadow-sm">
         <div class="max-w-md mx-auto flex justify-between items-center gap-2">
             <div onclick="openPublicHome()" class="flex items-center gap-2.5 cursor-pointer min-w-0">
@@ -65,6 +65,7 @@
                     <div>
                         <span id="drawerRoleTitle" class="text-[10px] font-black text-amber-400 uppercase tracking-wider block">👑 Portal Menu</span>
                         <span id="drawerUserName" class="text-xs font-extrabold text-white">Full Portal Access</span>
+                        <span id="drawerSchoolSubtitle" class="text-[10px] text-slate-400 block truncate"></span>
                     </div>
                     <button onclick="toggleDrawer()" class="text-slate-400 hover:text-white font-bold text-xs bg-slate-800 px-2.5 py-1 rounded-lg">✕ Close</button>
                 </div>
@@ -82,7 +83,7 @@
     <!-- MAIN CONTAINER -->
     <main class="max-w-md mx-auto w-full flex-grow">
 
-        <!-- ================= PUBLIC HOMEPAGE VIEW (MATCHED TO YOUR DESIGN) ================= -->
+        <!-- ================= PUBLIC HOMEPAGE VIEW ================= -->
         <div id="homeView" class="view-section active w-full">
 
             <!-- 1. DARK NAVY HERO SECTION -->
@@ -140,7 +141,7 @@
                 </div>
             </section>
 
-            <!-- 2. WHO WE ARE (WHITE SECTION) -->
+            <!-- 2. WHO WE ARE -->
             <section id="whoWeAreSection" class="bg-white text-[#050e24] px-5 py-9 space-y-4">
                 <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">WHO WE ARE</span>
                 <h2 class="text-2xl font-black leading-tight">
@@ -267,7 +268,7 @@
                 </div>
             </section>
 
-            <!-- 5. WHY GREAT STAND (01 - 04) -->
+            <!-- 5. WHY GREAT STAND -->
             <section class="bg-slate-50 text-[#050e24] px-5 py-8 space-y-4">
                 <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">WHY GREAT STAND</span>
                 <h2 class="text-2xl font-black leading-tight">
@@ -367,7 +368,6 @@
                     </p>
                 </div>
 
-                <!-- Founder 1: A.O. Joshua -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                     <div class="bg-[#050e24] h-64 flex items-center justify-center overflow-hidden">
                         <img id="founderJoshuaImg" alt="A.O. Joshua" class="w-full h-full object-cover object-top hidden">
@@ -386,7 +386,6 @@
                     </div>
                 </div>
 
-                <!-- Founder 2: Joseph Olawale -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                     <div class="bg-[#050e24] h-64 flex items-center justify-center overflow-hidden">
                         <img id="founderJosephImg" alt="Joseph Olawale" class="w-full h-full object-cover object-top hidden">
@@ -406,7 +405,7 @@
                 </div>
             </section>
 
-            <!-- 8. FOR STUDENTS / FOR PARENTS / PUBLIC UPDATES FEED / READY CTA -->
+            <!-- 8. PUBLIC UPDATES FEED & CTAS -->
             <section id="publicUpdatesSection" class="bg-white text-[#050e24] px-5 pb-8 space-y-4">
                 <div class="bg-[#050e24] text-white rounded-2xl p-5 space-y-3">
                     <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase block">FOR STUDENTS</span>
@@ -430,7 +429,6 @@
                     </a>
                 </div>
 
-                <!-- PUBLIC UPDATES & ADMISSION POSTS BOARD (ACCESSIBLE WITHOUT LOGIN) -->
                 <div class="pt-3 space-y-3">
                     <div class="space-y-1">
                         <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">STAY INFORMED</span>
@@ -513,7 +511,6 @@
                     </div>
                 </div>
 
-                <!-- SEND AN ENQUIRY FORM -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3.5">
                     <div>
                         <h3 class="text-lg font-black text-[#050e24]">Send an enquiry</h3>
@@ -601,7 +598,7 @@
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
                 <div class="text-center space-y-1">
                     <span id="loginModeBadge" class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                        🎓 Student &amp; Staff Portal
+                        🎓 Student &amp; School Portal
                     </span>
                     <h1 id="loginHeadingText" class="text-xl font-extrabold text-white">
                         <span class="text-amber-400">Student</span> <span class="text-emerald-400">Login</span>
@@ -633,7 +630,7 @@
                             Login
                         </button>
                         <button type="submit" onclick="setLoginRoleHint('admin')" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
-                            Admin / Staff
+                            School / Admin
                         </button>
                     </div>
                 </form>
@@ -646,7 +643,7 @@
             </div>
         </div>
 
-        <!-- SUPER ADMIN & STAFF VIEW -->
+        <!-- ADMIN / SCHOOL ADMIN / TUTOR / BURSAR VIEW -->
         <div id="superAdminView" class="view-section w-full px-4 py-6 space-y-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex justify-between items-center gap-2">
                 <div class="flex items-center gap-3 min-w-0">
@@ -654,9 +651,21 @@
                     <div class="min-w-0">
                         <span id="roleBadge" class="bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Super Admin</span>
                         <h2 id="superAdminName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
+                        <span id="adminSchoolLabel" class="text-[10px] text-amber-300 font-semibold block truncate"></span>
                     </div>
                 </div>
                 <span id="roleSubBadge" class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Master Control</span>
+            </div>
+
+            <!-- SUPER ADMIN SCHOOL SWITCHER BAR -->
+            <div id="superAdminSchoolSwitcherBox" class="hidden bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 shadow-lg space-y-2 text-xs">
+                <div class="flex justify-between items-center gap-2">
+                    <span class="text-[10px] font-black uppercase text-amber-400">🏫 Active School Scope</span>
+                    <span id="activeSchoolScopeBadge" class="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">All Schools</span>
+                </div>
+                <select id="superAdminSchoolSwitcher" onchange="handleSuperAdminSchoolSwitch(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-bold text-xs">
+                    <option value="ALL">🌐 All Schools (Combined View)</option>
+                </select>
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
@@ -667,9 +676,9 @@
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
-                <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
+                <div class="border-b border-slate-800 pb-3 flex justify-between items-center gap-2">
                     <h3 id="moduleTitle" class="text-xs font-black uppercase text-amber-400">🏠 Dashboard Overview</h3>
-                    <span id="moduleBadge" class="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">Active Module</span>
+                    <span id="moduleBadge" class="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-bold shrink-0">Active Module</span>
                 </div>
                 <div id="moduleContentArea" class="space-y-4"></div>
             </div>
@@ -681,6 +690,7 @@
                 <div class="min-w-0">
                     <span id="standardRoleBadge" class="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase">Student Portal</span>
                     <h2 id="standardUserName" class="text-sm font-extrabold text-white mt-1 truncate">Welcome</h2>
+                    <span id="studentSchoolBadge" class="text-[10px] text-emerald-300 font-semibold block truncate"></span>
                     <div id="studentExamTagsHeader" class="flex flex-wrap gap-1 mt-1.5"></div>
                 </div>
                 <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-xl font-bold shrink-0">Online Student</span>
@@ -694,7 +704,7 @@
 
     </main>
 
-    <!-- PORTAL FOOTER (SHOWN WHEN LOGGED IN OR ON LOGIN VIEW) -->
+    <!-- PORTAL FOOTER -->
     <footer id="portalFooter" class="hidden bg-slate-900 border-t border-slate-800 text-center py-3 text-[10px] text-slate-400">
         &copy; 2026 Great Stand Educational Consult • Guiding Students. Building Futures.
     </footer>
@@ -750,6 +760,10 @@
         let isSubmittingExam = false;
         let currentUserRole = 'student';
         let loggedInUserData = {};
+        let schoolsCache = {}; // schoolId -> schoolDocData
+        let selectedSuperAdminSchool = 'ALL'; // 'ALL' or specific schoolId
+        let currentActiveModuleKey = 'dashboard';
+
         let editingNoteId = null;
         let adminNotesCache = {};
         let adminPaymentsCache = [];
@@ -784,6 +798,129 @@
             }
         ];
         let activePublicUpdateFilter = 'all';
+
+        function isSuperAdminRole() {
+            return String(currentUserRole || '').toLowerCase() === 'super_admin';
+        }
+
+        function isSchoolAdminRole() {
+            return String(currentUserRole || '').toLowerCase() === 'school_admin';
+        }
+
+        function isTutorRole() {
+            return String(currentUserRole || '').toLowerCase() === 'tutor';
+        }
+
+        function isBursarRole() {
+            return String(currentUserRole || '').toLowerCase() === 'bursar';
+        }
+
+        function hasSchoolManagementAccess() {
+            const r = String(currentUserRole || '').toLowerCase();
+            return r === 'super_admin' || r === 'school_admin' || r === 'tutor' || r === 'bursar';
+        }
+
+        function getSchoolNameById(schoolId) {
+            if (!schoolId || schoolId === 'great_stand_hq') return 'Great Stand HQ';
+            if (schoolsCache[schoolId] && schoolsCache[schoolId].name) {
+                return schoolsCache[schoolId].name;
+            }
+            return schoolId;
+        }
+
+        // Returns null when Super Admin is viewing ALL schools, or the target schoolId string
+        function getScopedSchoolId() {
+            if (isSuperAdminRole()) {
+                return selectedSuperAdminSchool === 'ALL' ? null : selectedSuperAdminSchool;
+            }
+            return loggedInUserData.schoolId || 'great_stand_hq';
+        }
+
+        // Returns the schoolId to attach when creating a new record/user
+        function getTargetSchoolIdForWrite() {
+            if (isSuperAdminRole()) {
+                if (selectedSuperAdminSchool && selectedSuperAdminSchool !== 'ALL') {
+                    return selectedSuperAdminSchool;
+                }
+                return 'great_stand_hq';
+            }
+            return loggedInUserData.schoolId || 'great_stand_hq';
+        }
+
+        function belongsToActiveScope(docSchoolId) {
+            const scoped = getScopedSchoolId();
+            if (!scoped) return true; // Super Admin in "All Schools" mode
+            return String(docSchoolId || 'great_stand_hq') === scoped;
+        }
+
+        async function refreshSchoolsCache() {
+            try {
+                const snap = await db.collection('schools').orderBy('createdAt', 'desc').get();
+                schoolsCache = {};
+                snap.forEach(doc => {
+                    schoolsCache[doc.id] = { id: doc.id, ...doc.data() };
+                });
+                populateSuperAdminSchoolSwitcher();
+                updateHeaderSchoolLabels();
+            } catch (_) {}
+        }
+
+        function populateSuperAdminSchoolSwitcher() {
+            const box = document.getElementById('superAdminSchoolSwitcherBox');
+            const sel = document.getElementById('superAdminSchoolSwitcher');
+            const badge = document.getElementById('activeSchoolScopeBadge');
+            if (!box || !sel) return;
+
+            if (!isSuperAdminRole()) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            const entries = Object.values(schoolsCache);
+            let opts = `<option value="ALL" ${selectedSuperAdminSchool === 'ALL' ? 'selected' : ''}>🌐 All Schools (Combined View)</option>`;
+            opts += `<option value="great_stand_hq" ${selectedSuperAdminSchool === 'great_stand_hq' ? 'selected' : ''}>🏛️ Great Stand HQ (Direct)</option>`;
+            entries.forEach(sc => {
+                if (sc.id === 'great_stand_hq') return;
+                const selAttr = selectedSuperAdminSchool === sc.id ? 'selected' : '';
+                const stTag = sc.status === 'suspended' ? ' [Suspended]' : '';
+                opts += `<option value="${escapeHtml(sc.id)}" ${selAttr}>🏫 ${escapeHtml(sc.name)}${sc.code ? ` (${escapeHtml(sc.code)})` : ''}${stTag}</option>`;
+            });
+            sel.innerHTML = opts;
+
+            if (badge) {
+                badge.innerText = selectedSuperAdminSchool === 'ALL'
+                    ? 'All Schools'
+                    : getSchoolNameById(selectedSuperAdminSchool);
+            }
+        }
+
+        function updateHeaderSchoolLabels() {
+            const adminSchoolEl = document.getElementById('adminSchoolLabel');
+            const drawerSchoolEl = document.getElementById('drawerSchoolSubtitle');
+            const studentSchoolEl = document.getElementById('studentSchoolBadge');
+
+            if (isSuperAdminRole()) {
+                const scopeText = selectedSuperAdminSchool === 'ALL'
+                    ? 'Scope: All Partner Schools'
+                    : `Scope: ${getSchoolNameById(selectedSuperAdminSchool)}`;
+                if (adminSchoolEl) adminSchoolEl.innerText = scopeText;
+                if (drawerSchoolEl) drawerSchoolEl.innerText = scopeText;
+            } else {
+                const scName = getSchoolNameById(loggedInUserData.schoolId);
+                if (adminSchoolEl) adminSchoolEl.innerText = `School: ${scName}`;
+                if (drawerSchoolEl) drawerSchoolEl.innerText = `School: ${scName}`;
+                if (studentSchoolEl) studentSchoolEl.innerText = `🏫 ${scName}`;
+            }
+        }
+
+        function handleSuperAdminSchoolSwitch(newSchoolId) {
+            selectedSuperAdminSchool = newSchoolId || 'ALL';
+            populateSuperAdminSchoolSwitcher();
+            updateHeaderSchoolLabels();
+            loadDashboardFeed('dashboardAnnouncementsFeed');
+            loadModule(currentActiveModuleKey || 'dashboard', true);
+        }
 
         function applyHomepageMedia() {
             const logoTargets = [
@@ -921,6 +1058,7 @@
                     const loaded = [];
                     snap.forEach(doc => {
                         const d = doc.data() || {};
+                        if (d.publicVisible === false) return;
                         loaded.push({
                             id: doc.id,
                             category: d.category || 'General Announcement',
@@ -930,8 +1068,10 @@
                             dateLabel: formatFirestoreDate(d.createdAt)
                         });
                     });
-                    publicPostsCache = loaded;
-                    renderPublicUpdatesBoard();
+                    if (loaded.length > 0) {
+                        publicPostsCache = loaded;
+                        renderPublicUpdatesBoard();
+                    }
                 })
                 .catch(() => {});
         }
@@ -966,10 +1106,10 @@
             const badge = document.getElementById('loginModeBadge');
             if (!heading || !badge) return;
             if (mode === 'admin') {
-                badge.innerText = '👑 Admin & Staff Access';
-                heading.innerHTML = `<span class="text-amber-400">Admin</span> <span class="text-blue-400">Login</span>`;
+                badge.innerText = '👑 School Admin, Tutor & Staff Access';
+                heading.innerHTML = `<span class="text-amber-400">School / Admin</span> <span class="text-blue-400">Login</span>`;
             } else {
-                badge.innerText = '🎓 Student & Staff Portal';
+                badge.innerText = '🎓 Student & School Portal';
                 heading.innerHTML = `<span class="text-amber-400">Student</span> <span class="text-emerald-400">Login</span>`;
             }
         }
@@ -1132,42 +1272,62 @@
             if (lowerRole === 'super_admin') {
                 roleTitle.innerText = "👑 Master Control Menu";
                 linksContainer.innerHTML = `
-                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Core &amp; Users</div>
-                    <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">1. Dashboard &amp; Stats</a>
-                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">2. Users &amp; Roles (Create / Suspend / Delete)</a>
-                    <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Student Progress &amp; Study Tracker</a>
-                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Announcements &amp; Admissions</a>
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-1 font-black">Multi-School &amp; Shared Hub</div>
+                    <a href="#" onclick="loadModule('schools')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">1A. Schools &amp; School Admins</a>
+                    <a href="#" onclick="loadModule('sharedContent')" class="block p-2 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-300 font-bold">1B. Share Content With Schools</a>
+
+                    <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Core &amp; Users</div>
+                    <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">2. Dashboard &amp; Stats</a>
+                    <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Users &amp; Roles</a>
+                    <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Student Progress Tracker</a>
+                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Announcements &amp; Admissions</a>
 
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Academics, Notes &amp; CBT</div>
-                    <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Subject Assignment</a>
-                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. Rich Notes &amp; PDFs (Create &amp; Edit)</a>
-                    <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">7. CBT Exam Creator</a>
-                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. CBT Results &amp; Corrections</a>
-                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. Live Class Timetable &amp; Links</a>
-                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Session Notes &amp; Reminders</a>
+                    <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. Subject Assignment</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">7. Rich Notes &amp; PDFs</a>
+                    <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">8. CBT Exam Creator</a>
+                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">9. CBT Results &amp; Corrections</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">10. Live Class Timetable</a>
+                    <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Session Notes &amp; Reminders</a>
 
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Finance &amp; Portal</div>
-                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">11. Payments &amp; Receipts</a>
-                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Revenue &amp; Analytics</a>
-                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. Portal Settings</a>
-                    <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">14. Admin Profile</a>
+                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">12. Payments &amp; Receipts</a>
+                    <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">13. Revenue &amp; Analytics</a>
+                    <a href="#" onclick="loadModule('settings')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">14. Portal Settings</a>
+                    <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">15. Admin Profile</a>
+                `;
+            } else if (lowerRole === 'school_admin') {
+                roleTitle.innerText = "🏫 School Admin Menu";
+                linksContainer.innerHTML = `
+                    <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 School Dashboard</a>
+                    <a href="#" onclick="loadModule('sharedContent')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🌐 Shared by Great Stand</a>
+                    <a href="#" onclick="loadModule('studentAccounts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">➕ Create School Accounts</a>
+                    <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
+                    <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📚 Subject Assignment</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 School Rich Notes &amp; PDFs</a>
+                    <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🧪 School CBT Creator</a>
+                    <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🏆 School CBT Results</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 School Timetable</a>
+                    <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">💳 School Payments</a>
                 `;
             } else if (lowerRole === 'tutor') {
                 roleTitle.innerText = "🎓 Tutor Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Tutor Dashboard</a>
+                    <a href="#" onclick="loadModule('sharedContent')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🌐 Shared by Great Stand</a>
                     <a href="#" onclick="loadModule('studentAccounts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">➕ Create Student Accounts</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
-                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes &amp; PDFs (Create &amp; Edit)</a>
+                    <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes &amp; PDFs</a>
                     <a href="#" onclick="loadModule('cbts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🧪 CBT Exam Creator</a>
                     <a href="#" onclick="loadModule('cbtResults')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">🏆 CBT Results &amp; Corrections</a>
-                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Live Class Timetable &amp; Links</a>
+                    <a href="#" onclick="loadModule('timetable')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📅 Live Class Timetable</a>
                     <a href="#" onclick="loadModule('reminders')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📝 Session Notes &amp; Reminders</a>
                 `;
             } else if (lowerRole === 'bursar') {
                 roleTitle.innerText = "💳 Bursary Portal Menu";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Bursary Dashboard</a>
+                    <a href="#" onclick="loadModule('sharedContent')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🌐 Shared by Great Stand</a>
                     <a href="#" onclick="loadModule('payments')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">💳 Payments &amp; Receipts</a>
                     <a href="#" onclick="loadModule('analytics')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Revenue &amp; Analytics</a>
                     <a href="#" onclick="loadModule('profile')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">👤 Bursar Profile</a>
@@ -1176,6 +1336,7 @@
                 roleTitle.innerText = "STUDENT MENU";
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadStudentModule('dashboard')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🏠 Dashboard</a>
+                    <a href="#" onclick="loadStudentModule('sharedContent')" class="block p-2 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-300 font-bold">🌐 Shared by Great Stand</a>
                     <a href="#" onclick="loadStudentModule('aiTutor')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🤖 Great Stand AI (Detailed Assistant)</a>
                     <a href="#" onclick="loadStudentModule('courses')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">🎓 My Assigned Subjects</a>
                     <a href="#" onclick="loadStudentModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-200 font-semibold">📖 My Rich Notes &amp; PDFs</a>
@@ -1193,17 +1354,68 @@
             return text;
         }
 
-        function toggleNoteReader(noteId) {
-            let panel = document.getElementById(`note_panel_${noteId}`);
-            let btn = document.getElementById(`note_btn_${noteId}`);
-            if (!panel || !btn) return;
+        function stopIframePlayback(containerEl) {
+            if (!containerEl) return;
+            containerEl.querySelectorAll('iframe').forEach(frame => {
+                const src = frame.getAttribute('src');
+                if (src) {
+                    frame.setAttribute('src', '');
+                    frame.setAttribute('src', src);
+                }
+            });
+        }
 
-            if (panel.classList.contains('hidden')) {
-                panel.classList.remove('hidden');
-                btn.innerText = 'Hide Note';
+        // Single-note accordion reader: closes all other open notes & stops background videos
+        function toggleNoteReader(noteId) {
+            const targetPanel = document.getElementById(`note_panel_${noteId}`);
+            const targetBtn = document.getElementById(`note_btn_${noteId}`);
+            if (!targetPanel || !targetBtn) return;
+
+            const isHidden = targetPanel.classList.contains('hidden');
+
+            document.querySelectorAll('[id^="note_panel_"]').forEach(panel => {
+                if (panel.id !== `note_panel_${noteId}` && !panel.classList.contains('hidden')) {
+                    stopIframePlayback(panel);
+                    panel.classList.add('hidden');
+                    const otherId = panel.id.replace('note_panel_', '');
+                    const otherBtn = document.getElementById(`note_btn_${otherId}`);
+                    if (otherBtn) otherBtn.innerText = 'View Note 📖';
+                }
+            });
+
+            if (isHidden) {
+                targetPanel.classList.remove('hidden');
+                targetBtn.innerText = 'Hide Note';
             } else {
+                stopIframePlayback(targetPanel);
+                targetPanel.classList.add('hidden');
+                targetBtn.innerText = 'View Note 📖';
+            }
+        }
+
+        function toggleSharedItemReader(itemId) {
+            const panel = document.getElementById(`shared_panel_${itemId}`);
+            const btn = document.getElementById(`shared_btn_${itemId}`);
+            if (!panel || !btn) return;
+            const isHidden = panel.classList.contains('hidden');
+
+            document.querySelectorAll('[id^="shared_panel_"]').forEach(other => {
+                if (other.id !== `shared_panel_${itemId}` && !other.classList.contains('hidden')) {
+                    stopIframePlayback(other);
+                    other.classList.add('hidden');
+                    const oid = other.id.replace('shared_panel_', '');
+                    const obtn = document.getElementById(`shared_btn_${oid}`);
+                    if (obtn) obtn.innerText = 'Open Material 📖';
+                }
+            });
+
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                btn.innerText = 'Close';
+            } else {
+                stopIframePlayback(panel);
                 panel.classList.add('hidden');
-                btn.innerText = 'View Note 📖';
+                btn.innerText = 'Open Material 📖';
             }
         }
 
@@ -1372,6 +1584,117 @@
                 `;
             });
             listEl.innerHTML = html;
+        }
+
+        function renderSharedContentList(containerId, viewerSchoolId) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = '<p class="text-slate-400 text-xs">Loading shared materials from Great Stand...</p>';
+
+            db.collection('sharedResources').orderBy('createdAt', 'desc').get()
+                .then(snap => {
+                    let html = '';
+                    snap.forEach(doc => {
+                        const item = doc.data() || {};
+                        const targets = Array.isArray(item.targetSchools) ? item.targetSchools : [];
+                        const isForAll = item.shareWithAll === true || targets.length === 0;
+                        if (!isSuperAdminRole() && !isForAll && !targets.includes(viewerSchoolId)) {
+                            return;
+                        }
+                        const safeId = doc.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+                        const scopeLabel = isForAll
+                            ? 'All Schools'
+                            : targets.map(id => getSchoolNameById(id)).join(', ');
+                        const linkHtml = item.linkUrl && /^https?:\/\//i.test(item.linkUrl)
+                            ? `<a href="${escapeHtml(item.linkUrl)}" target="_blank" rel="noopener" class="inline-block text-[11px] text-amber-300 underline font-bold mt-1">🔗 Open External Link / Video</a>`
+                            : '';
+
+                        html += `
+                            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 text-xs">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div class="min-w-0">
+                                        <span class="font-bold text-white block truncate">${escapeHtml(item.title || 'Shared Resource')}</span>
+                                        <span class="text-[10px] text-blue-300 font-semibold block">${escapeHtml(item.category || 'Study Material')}${item.subject ? ` • ${escapeHtml(item.subject)}` : ''}</span>
+                                        ${isSuperAdminRole() ? `<span class="text-[9px] text-amber-300 block mt-0.5">Shared with: ${escapeHtml(scopeLabel)}</span>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button id="shared_btn_${safeId}" type="button" onclick="toggleSharedItemReader('${safeId}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg">Open Material 📖</button>
+                                        ${isSuperAdminRole() ? `<button type="button" onclick="deleteSharedResource('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">Delete</button>` : ''}
+                                    </div>
+                                </div>
+                                <div id="shared_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2">
+                                    <div class="text-slate-200 bg-slate-900 p-3 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed">${renderRichBody(item.body || '')}</div>
+                                    ${linkHtml}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    el.innerHTML = html || '<p class="text-slate-500 text-xs">No shared materials from Great Stand yet.</p>';
+                })
+                .catch(err => {
+                    el.innerHTML = `<p class="text-red-400 text-xs">Could not load shared materials: ${escapeHtml(err.message)}</p>`;
+                });
+        }
+
+        function toggleSharedSchoolPicker() {
+            const allCb = document.getElementById('shareAllSchoolsCb');
+            const picker = document.getElementById('shareSpecificSchoolsBox');
+            if (!allCb || !picker) return;
+            if (allCb.checked) {
+                picker.classList.add('hidden');
+            } else {
+                picker.classList.remove('hidden');
+            }
+        }
+
+        function publishSharedResource() {
+            if (!isSuperAdminRole()) {
+                alert('Only Super Admin can publish to the shared content hub.');
+                return;
+            }
+            const title = (document.getElementById('sharedTitle')?.value || '').trim();
+            const category = document.getElementById('sharedCategory')?.value || 'Study Note';
+            const subject = (document.getElementById('sharedSubject')?.value || '').trim();
+            const linkUrl = (document.getElementById('sharedLinkUrl')?.value || '').trim();
+            const body = document.getElementById('sharedBody')?.innerHTML || '';
+            const plainText = (document.getElementById('sharedBody')?.innerText || '').trim();
+            const shareWithAll = document.getElementById('shareAllSchoolsCb')?.checked !== false;
+            const targetSchools = shareWithAll
+                ? []
+                : Array.from(document.querySelectorAll('input[name="shareSchoolCheck"]:checked')).map(cb => cb.value);
+
+            if (!title || (!plainText && !body.includes('<img') && !body.includes('<table') && !body.includes('<iframe') && !linkUrl)) {
+                alert('Enter a title and some note content or link.');
+                return;
+            }
+            if (!shareWithAll && targetSchools.length === 0) {
+                alert('Select at least one school or check "Share with All Partner Schools".');
+                return;
+            }
+
+            db.collection('sharedResources').add({
+                title,
+                category,
+                subject,
+                linkUrl,
+                body,
+                shareWithAll,
+                targetSchools,
+                authorEmail: auth.currentUser ? auth.currentUser.email : '',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert('Shared with selected schools!');
+                loadModule('sharedContent', true);
+            }).catch(err => alert('Error sharing content: ' + err.message));
+        }
+
+        function deleteSharedResource(docId) {
+            if (!isSuperAdminRole()) return;
+            if (confirm('Remove this shared resource?')) {
+                db.collection('sharedResources').doc(docId).delete()
+                    .then(() => loadModule('sharedContent', true))
+                    .catch(err => alert('Error: ' + err.message));
+            }
         }
 
         function generateVisualStudyDiagramDataUrl(topicText, subjectLabel) {
@@ -1578,7 +1901,7 @@
 
             const text =
                 `${cleanQ.replace(/[?.!]+$/, '')} (${subLabel}) — Setup Note:\n` +
-                `Great Stand AI is ready to think through and answer any question in full detail once a Gemini API key is saved in Portal Settings (13. Portal Settings → Gemini API Key).\n\n` +
+                `Great Stand AI is ready to think through and answer any question in full detail once a Gemini API key is saved in Portal Settings (Gemini API Key).\n\n` +
                 `${buildConversationalFollowUp(cleanQ, history)}`;
 
             return { text, imageDataUrl };
@@ -1744,7 +2067,7 @@
             } catch (err) {
                 greatStandAiMessages.push({
                     role: 'ai',
-                    text: `Gemini error: ${err.message || 'Could not reach Gemini API.'}\n\nCheck your Gemini API key and model in Portal Settings (13. Portal Settings), then try again.`,
+                    text: `Gemini error: ${err.message || 'Could not reach Gemini API.'}\n\nCheck your Gemini API key and model in Portal Settings, then try again.`,
                     imageDataUrl: localDiagram
                 });
             } finally {
@@ -1764,6 +2087,7 @@
 
             let titleEl = document.getElementById('studentModuleTitle');
             let contentEl = document.getElementById('studentModuleContent');
+            const studentSchoolId = loggedInUserData.schoolId || 'great_stand_hq';
 
             if (key === 'dashboard') {
                 titleEl.innerText = "🏠 Student Dashboard";
@@ -1790,7 +2114,7 @@
                             <button type="button" onclick="loadStudentModule('aiTutor', true)" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 p-2.5 rounded-xl font-extrabold text-amber-300">🤖 Great Stand AI</button>
                             <button type="button" onclick="activeNoteSubjectFilter='all'; activeNoteExamFilter='all'; activeNoteStatusFilter='all'; loadStudentModule('notes', true);" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-amber-400">📖 Study Notes</button>
                             <button type="button" onclick="loadStudentModule('cbts', true)" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-emerald-400">🧪 CBT Tests</button>
-                            <button type="button" onclick="loadStudentModule('timetable', true)" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 p-2.5 rounded-xl font-bold text-blue-400">📅 Timetable</button>
+                            <button type="button" onclick="loadStudentModule('sharedContent', true)" class="bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 p-2.5 rounded-xl font-bold text-blue-300">🌐 Shared Hub</button>
                         </div>
 
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
@@ -1813,6 +2137,16 @@
                         aEl.innerText = `${Math.round(sum / snap.size)}%`;
                     }).catch(() => {});
                 }
+            }
+            else if (key === 'sharedContent') {
+                titleEl.innerText = "🌐 Shared by Great Stand";
+                contentEl.innerHTML = `
+                    <div class="space-y-3 text-xs">
+                        <p class="text-slate-400">Materials, guides, and updates shared directly by Great Stand Educational Consult:</p>
+                        <div id="studentSharedHubList" class="space-y-2.5">Loading...</div>
+                    </div>
+                `;
+                renderSharedContentList('studentSharedHubList', studentSchoolId);
             }
             else if (key === 'aiTutor') {
                 titleEl.innerText = "🤖 Great Stand AI • Detailed Assistant";
@@ -1847,7 +2181,7 @@
                 let assigned = loggedInUserData.assignedSubjects || [];
                 let html = '';
                 if(assigned.length === 0) {
-                    html = `<p class="text-xs text-amber-400 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20">No subjects assigned yet. Contact Super Admin.</p>`;
+                    html = `<p class="text-xs text-amber-400 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20">No subjects assigned yet. Contact your school admin or tutor.</p>`;
                 } else {
                     assigned.forEach(sub => {
                         html += `
@@ -1879,6 +2213,7 @@
                     studentLoadedNotes = [];
                     snap.forEach(doc => {
                         let n = doc.data();
+                        if (String(n.schoolId || 'great_stand_hq') !== studentSchoolId) return;
                         let noteSub = normalizeSubject(n.subject);
                         let isAssigned = normalizedAssigned.length === 0 || normalizedAssigned.includes(noteSub);
                         if(isAssigned) {
@@ -1908,6 +2243,7 @@
                     let html = '';
                     snap.forEach(doc => {
                         let c = doc.data();
+                        if (String(c.schoolId || 'great_stand_hq') !== studentSchoolId) return;
                         let subLabel = c.subject ? ` • ${escapeHtml(c.subject)}` : '';
                         let examLabel = c.examFocus && c.examFocus !== 'All Exams' ? ` • ${escapeHtml(c.examFocus)}` : '';
                         let prioBadge = c.priority ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold inline-block mt-1">${escapeHtml(c.priority)}</span>` : '';
@@ -1946,6 +2282,7 @@
                     let html = '';
                     snap.forEach(doc => {
                         let t = doc.data();
+                        if (String(t.schoolId || 'great_stand_hq') !== studentSchoolId) return;
                         let safeLink = t.link && /^https?:\/\//i.test(t.link) ? `<a href="${escapeHtml(t.link)}" target="_blank" class="text-[10px] text-amber-400 underline block mt-1">🔗 Join Class Session</a>` : '';
                         html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="font-bold text-white block">${escapeHtml(t.subject || 'Class Session')}</span><span class="text-[10px] text-slate-300 block">${escapeHtml(t.schedule || '')}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span>${safeLink}</div>`;
                     });
@@ -1980,6 +2317,7 @@
                             <span class="text-[10px] text-slate-400 uppercase font-bold block">Student Name</span>
                             <span class="font-bold text-white text-sm block">${escapeHtml(loggedInUserData.name || 'Student')}</span>
                             <span class="text-[11px] text-slate-400 block">${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}</span>
+                            <span class="text-[10px] text-emerald-300 font-semibold block">School: ${escapeHtml(getSchoolNameById(studentSchoolId))}</span>
                         </div>
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
                             <p class="font-bold text-amber-400">🎯 Exams You Are Preparing For (Select All That Apply)</p>
@@ -2038,62 +2376,167 @@
             });
         }
 
-        function loadModule(key) {
-            toggleDrawer();
+        function loadModule(key, skipDrawerToggle = false) {
+            currentActiveModuleKey = key;
+            if (!skipDrawerToggle) toggleDrawer();
             if (key !== 'notes') { editingNoteId = null; }
 
-            const isSuperAdmin = String(currentUserRole || '').toLowerCase() === 'super_admin';
+            const isSuperAdmin = isSuperAdminRole();
+            const isSchoolAdmin = isSchoolAdminRole();
+            const scopedSchool = getScopedSchoolId();
+
             let titleEl = document.getElementById('moduleTitle');
             let contentEl = document.getElementById('moduleContentArea');
 
             const titles = {
-                dashboard: "1. Dashboard & Stats",
-                userManagement: "2. Users & Roles Management",
-                studentAccounts: "➕ Create Student Accounts",
-                studentProgress: "3. Student Progress & Study Tracker",
-                announcements: "4. Announcements & Admissions",
-                subjects: "5. Subject Assignment",
-                notes: "6. Rich Notes & PDFs (Create & Edit)",
-                cbts: "7. CBT Exam Creator",
-                cbtResults: "8. CBT Results & Corrections",
-                timetable: "9. Live Class Timetable & Links",
-                reminders: "10. Session Notes & Reminders",
-                payments: "11. Payments & Receipts",
-                analytics: "12. Revenue & Analytics",
-                settings: "13. Portal Settings",
-                profile: "14. Admin Profile"
+                schools: "1A. Schools & School Admins",
+                sharedContent: isSuperAdmin ? "1B. Share Content With Schools" : "🌐 Shared by Great Stand",
+                dashboard: isSuperAdmin ? "2. Dashboard & Stats" : "🏠 School & Staff Dashboard",
+                userManagement: "3. Users & Roles Management",
+                studentAccounts: "➕ Create School Accounts",
+                studentProgress: "4. Student Progress & Study Tracker",
+                announcements: "5. Announcements & Admissions",
+                subjects: "6. Subject Assignment",
+                notes: "7. Rich Notes & PDFs (Create & Edit)",
+                cbts: "8. CBT Exam Creator",
+                cbtResults: "9. CBT Results & Corrections",
+                timetable: "10. Live Class Timetable & Links",
+                reminders: "11. Session Notes & Reminders",
+                payments: "12. Payments & Receipts",
+                analytics: "13. Revenue & Analytics",
+                settings: "14. Portal Settings",
+                profile: "15. Account Profile"
             };
 
             titleEl.innerText = titles[key] || "⚙️ Management Module";
 
-            if (key === 'dashboard') {
+            if (key === 'schools') {
+                if (!isSuperAdmin) {
+                    contentEl.innerHTML = `<p class="text-xs text-red-400 bg-red-500/10 p-3 rounded-xl border border-red-500/20">Only Super Admin can register or manage schools.</p>`;
+                    return;
+                }
+                contentEl.innerHTML = `
+                    <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
+                        <p class="text-amber-400 font-bold">🏫 Register a New School</p>
+                        <input type="text" id="newSchoolName" placeholder="School Name (e.g. Sunrise Model College)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="newSchoolCode" placeholder="Short School Code (e.g. SMC-01)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <button type="button" onclick="createNewSchool()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl">Create School 🏫</button>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <p class="text-slate-300 font-bold">Registered Schools (Isolated Portals):</p>
+                        <div id="schoolsDirectoryList" class="space-y-2 max-h-64 overflow-y-auto">Loading schools...</div>
+                    </div>
+                `;
+                renderSchoolsDirectory();
+            }
+            else if (key === 'sharedContent') {
+                if (isSuperAdmin) {
+                    const schoolCheckboxes = Object.values(schoolsCache).map(sc => `
+                        <label class="flex items-center gap-2 text-xs bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                            <input type="checkbox" name="shareSchoolCheck" value="${escapeHtml(sc.id)}">
+                            <span>${escapeHtml(sc.name)} ${sc.code ? `(${escapeHtml(sc.code)})` : ''}</span>
+                        </label>
+                    `).join('');
+
+                    contentEl.innerHTML = `
+                        <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
+                            <p class="text-amber-400 font-bold">🌐 Share From Great Stand to Partner Schools</p>
+                            <p class="text-[10px] text-slate-400">Anything you share here appears inside the partner schools' &amp; their students' "Shared by Great Stand" section without touching their private school records.</p>
+                            <input type="text" id="sharedTitle" placeholder="Title (e.g. JAMB Syllabus Guide or Exam Tip)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="sharedCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white">
+                                    <option value="Study Note">Study Note</option>
+                                    <option value="Guidance & Updates">Guidance &amp; Updates</option>
+                                    <option value="Past Question / Guide">Past Question / Guide</option>
+                                </select>
+                                <input type="text" id="sharedSubject" placeholder="Subject (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white">
+                            </div>
+                            <input type="url" id="sharedLinkUrl" placeholder="Optional Link (Video, Drive, or Resource URL)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-bold block mb-1">Formatting Toolbar:</span>
+                                <div class="flex flex-wrap gap-1.5 bg-slate-950 p-2 rounded-xl border border-slate-800">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('b')" class="bg-slate-900 text-amber-400 font-bold px-3 py-1 rounded border border-slate-800 text-xs">B</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('i')" class="bg-slate-900 text-amber-400 font-bold px-3 py-1 rounded border border-slate-800 text-xs italic">I</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('u')" class="bg-slate-900 text-amber-400 font-bold px-3 py-1 rounded border border-slate-800 text-xs underline">U</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('table')" class="bg-slate-900 text-amber-400 font-bold px-2.5 py-1 rounded border border-slate-800 text-xs">📊 Table</button>
+                                </div>
+                            </div>
+
+                            <div id="sharedBody" contenteditable="true" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white h-36 overflow-y-auto leading-relaxed text-xs focus:outline-none focus:border-amber-400"></div>
+
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                                <label class="flex items-center gap-2 font-bold text-emerald-300">
+                                    <input type="checkbox" id="shareAllSchoolsCb" checked onchange="toggleSharedSchoolPicker()">
+                                    <span>Share with All Partner Schools</span>
+                                </label>
+                                <div id="shareSpecificSchoolsBox" class="hidden space-y-1.5 pt-1 border-t border-slate-800">
+                                    <span class="text-[10px] text-slate-400 block">Or choose specific schools:</span>
+                                    <div class="space-y-1 max-h-32 overflow-y-auto">${schoolCheckboxes || '<span class="text-[10px] text-slate-500">No schools created yet.</span>'}</div>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="publishSharedResource()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl">Publish Shared Content 🌐</button>
+                        </div>
+                        <div class="space-y-2 text-xs">
+                            <p class="text-slate-300 font-bold">Currently Shared Materials:</p>
+                            <div id="adminSharedHubList" class="space-y-2 max-h-60 overflow-y-auto">Loading...</div>
+                        </div>
+                    `;
+                    renderSharedContentList('adminSharedHubList', null);
+                } else {
+                    contentEl.innerHTML = `
+                        <div class="space-y-3 text-xs">
+                            <p class="text-slate-400">Materials &amp; resources shared directly by Great Stand Educational Consult:</p>
+                            <div id="staffSharedHubList" class="space-y-2.5">Loading...</div>
+                        </div>
+                    `;
+                    renderSharedContentList('staffSharedHubList', loggedInUserData.schoolId || 'great_stand_hq');
+                }
+            }
+            else if (key === 'dashboard') {
                 contentEl.innerHTML = `
                     <div class="grid grid-cols-2 gap-3 mb-4">
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Total Users</span>
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Scoped Users</span>
                             <span id="statUsers" class="text-xl font-black text-amber-400">Loading...</span>
                         </div>
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Published Notes</span>
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Scoped Notes</span>
                             <span id="statNotes" class="text-xl font-black text-emerald-400">Loading...</span>
                         </div>
                     </div>
                 `;
-                db.collection('users').get().then(snap => { let el = document.getElementById('statUsers'); if(el) el.innerText = snap.size; });
-                db.collection('notes').get().then(snap => { let el = document.getElementById('statNotes'); if(el) el.innerText = snap.size; });
+                db.collection('users').get().then(snap => {
+                    let count = 0;
+                    snap.forEach(d => { if (belongsToActiveScope(d.data().schoolId)) count++; });
+                    let el = document.getElementById('statUsers');
+                    if(el) el.innerText = count;
+                });
+                db.collection('notes').get().then(snap => {
+                    let count = 0;
+                    snap.forEach(d => { if (belongsToActiveScope(d.data().schoolId)) count++; });
+                    let el = document.getElementById('statNotes');
+                    if(el) el.innerText = count;
+                });
             }
             else if (key === 'studentAccounts') {
+                const roleOptionsHtml = isSchoolAdmin
+                    ? `<option value="student">Student</option><option value="tutor">Tutor</option><option value="bursar">Bursar</option>`
+                    : `<option value="student">Student</option>`;
+
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
-                        <p class="text-amber-400 font-bold">➕ Create New Student Account</p>
-                        <p class="text-[10px] text-slate-400">Create a student login account so they can access study notes, timetables, and CBT exams.</p>
-                        <input type="text" id="tStudentName" placeholder="Student Full Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <input type="email" id="tStudentEmail" placeholder="Student Email Address" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <p class="text-amber-400 font-bold">➕ Create Account (${escapeHtml(getSchoolNameById(getTargetSchoolIdForWrite()))})</p>
+                        <p class="text-[10px] text-slate-400">Accounts created here are automatically locked to this school's isolated space.</p>
+                        <input type="text" id="tStudentName" placeholder="Full Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="email" id="tStudentEmail" placeholder="Email Address" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="password" id="tStudentPass" placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <button type="button" onclick="createStudentAccountByTutor()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Create Student Account 🚀</button>
+                        <select id="tAccountRole" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">${roleOptionsHtml}</select>
+                        <button type="button" onclick="createStudentAccountByTutor()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Create Account 🚀</button>
                     </div>
                     <div class="space-y-2">
-                        <p class="text-xs font-bold text-slate-300">Recent Student Accounts:</p>
+                        <p class="text-xs font-bold text-slate-300">School Student Accounts:</p>
                         <div id="tutorStudentList" class="space-y-2 max-h-56 overflow-y-auto text-xs">Loading students...</div>
                     </div>
                 `;
@@ -2102,7 +2545,7 @@
             else if (key === 'studentProgress') {
                 contentEl.innerHTML = `
                     <div class="space-y-2 text-xs">
-                        <p class="text-slate-400">Track student subjects, target exams, and notes marked as read:</p>
+                        <p class="text-slate-400">Track student subjects, target exams, and notes marked as read (${escapeHtml(scopedSchool ? getSchoolNameById(scopedSchool) : 'All Schools')}):</p>
                         <div id="studentProgressList" class="space-y-2 max-h-72 overflow-y-auto text-xs">Loading student progress...</div>
                     </div>
                 `;
@@ -2110,10 +2553,15 @@
                     db.collection('users').where('role', '==', 'student').get(),
                     db.collection('notes').get()
                 ]).then(([userSnap, notesSnap]) => {
-                    let totalNotes = notesSnap.size;
                     let html = '';
                     userSnap.forEach(doc => {
                         let u = doc.data();
+                        let uSchool = u.schoolId || 'great_stand_hq';
+                        if (!belongsToActiveScope(uSchool)) return;
+                        let schoolNotesCount = 0;
+                        notesSnap.forEach(nd => {
+                            if (String(nd.data().schoolId || 'great_stand_hq') === uSchool) schoolNotesCount++;
+                        });
                         let subs = Array.isArray(u.assignedSubjects) ? u.assignedSubjects : [];
                         let exams = Array.isArray(u.targetExams) ? u.targetExams : [];
                         let readNotes = Array.isArray(u.completedNotes) ? u.completedNotes.length : 0;
@@ -2123,8 +2571,9 @@
                                     <div>
                                         <span class="font-bold text-white block">${escapeHtml(u.name || 'Student')}</span>
                                         <span class="text-[10px] text-slate-400 block">${escapeHtml(u.email)}</span>
+                                        <span class="text-[9px] text-amber-300 block">School: ${escapeHtml(getSchoolNameById(uSchool))}</span>
                                     </div>
-                                    <span class="text-[10px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">${readNotes}/${totalNotes} Read</span>
+                                    <span class="text-[10px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">${readNotes}/${schoolNotesCount} Read</span>
                                 </div>
                                 <div class="text-[10px] text-amber-300">Exams: ${exams.length ? escapeHtml(exams.join(', ')) : 'Not set'}</div>
                                 <div class="text-[10px] text-slate-300">Subjects (${subs.length}): ${subs.length ? escapeHtml(subs.join(', ')) : 'None assigned'}</div>
@@ -2132,14 +2581,14 @@
                         `;
                     });
                     let el = document.getElementById('studentProgressList');
-                    if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts found.</p>';
+                    if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts found in this scope.</p>';
                 });
             }
             else if (key === 'reminders') {
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">📝 Save Session Note / Class Reminder</p>
-                        <input type="text" id="remTitle" placeholder="Topic / Session (e.g. Evening Audio Class - Concord)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="remTitle" placeholder="Topic / Session" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <textarea id="remText" placeholder="Key takeaway, homework prompt, or reminder..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white h-20"></textarea>
                         <button type="button" onclick="saveSessionReminder()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Reminder 💾</button>
                     </div>
@@ -2149,9 +2598,13 @@
             }
             else if (key === 'userManagement') {
                 if (!isSuperAdmin) {
-                    contentEl.innerHTML = `<p class="text-xs text-red-400 bg-red-500/10 p-3 rounded-xl border border-red-500/20">Only Super Admin can manage all user roles, suspensions, and deletions.</p>`;
+                    contentEl.innerHTML = `<p class="text-xs text-red-400 bg-red-500/10 p-3 rounded-xl border border-red-500/20">Only Super Admin can manage all user roles, suspensions, and deletions across schools.</p>`;
                     return;
                 }
+                const schoolOpts = Object.values(schoolsCache).map(sc =>
+                    `<option value="${escapeHtml(sc.id)}">${escapeHtml(sc.name)} ${sc.code ? `(${escapeHtml(sc.code)})` : ''}</option>`
+                ).join('');
+
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">➕ Create New User Account</p>
@@ -2160,9 +2613,14 @@
                         <input type="password" id="mUserPass" placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <select id="mUserRole" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                             <option value="student">Student</option>
-                            <option value="super_admin">Admin</option>
+                            <option value="school_admin">School Admin</option>
                             <option value="tutor">Tutor</option>
                             <option value="bursar">Bursar</option>
+                            <option value="super_admin">Super Admin</option>
+                        </select>
+                        <select id="mUserSchoolId" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <option value="great_stand_hq">🏛️ Great Stand HQ</option>
+                            ${schoolOpts}
                         </select>
                         <button onclick="createNewAccountCustom()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Create Account 🚀</button>
                     </div>
@@ -2172,20 +2630,23 @@
                             <select id="userRoleFilter" onchange="fetchMasterUserList(this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-amber-400 font-bold">
                                 <option value="all">All Roles</option>
                                 <option value="student">Students</option>
+                                <option value="school_admin">School Admins</option>
                                 <option value="tutor">Tutors</option>
-                                <option value="super_admin">Admins</option>
                                 <option value="bursar">Bursars</option>
+                                <option value="super_admin">Super Admins</option>
                             </select>
                         </div>
                         <div id="masterUserList" class="space-y-2 max-h-60 overflow-y-auto text-xs">Loading users...</div>
                     </div>
                 `;
+                const mSchoolSel = document.getElementById('mUserSchoolId');
+                if (mSchoolSel && scopedSchool) mSchoolSel.value = scopedSchool;
                 fetchMasterUserList('all');
             }
             else if (key === 'subjects') {
                 contentEl.innerHTML = `
                     <div class="space-y-3 text-xs">
-                        <p class="text-slate-400 font-bold">Assign subjects (General, Sciences, Arts, Commercial):</p>
+                        <p class="text-slate-400 font-bold">Assign subjects (${escapeHtml(scopedSchool ? getSchoolNameById(scopedSchool) : 'All Schools')}):</p>
                         <select id="targetStudentSelect" onchange="applyStudentSubjectsToCheckboxes(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="">Loading students...</option></select>
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-3 max-h-72 overflow-y-auto">
                             <div>
@@ -2227,6 +2688,7 @@
                     let opts = '<option value="">-- Choose Student --</option>';
                     snap.forEach(d => {
                         let u = d.data();
+                        if (!belongsToActiveScope(u.schoolId)) return;
                         studentsLookupCache[d.id] = u;
                         opts += `<option value="${d.id}">${escapeHtml(u.name || 'Student')} (${escapeHtml(u.email)})</option>`;
                     });
@@ -2266,6 +2728,7 @@
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('u')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-3 py-1 rounded border border-slate-800 text-xs underline">U</button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('img')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-2.5 py-1 rounded border border-slate-800 text-xs">🖼️ Image</button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('video')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-2.5 py-1 rounded border border-slate-800 text-xs">🎬 Video</button>
+                                <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('deleteVideo')" class="bg-red-950/70 hover:bg-red-900/70 text-red-300 font-bold px-2.5 py-1 rounded border border-red-800/50 text-xs">🗑️ Del Video</button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('table')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-2.5 py-1 rounded border border-slate-800 text-xs">📊 Table</button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('deleteTable')" class="bg-red-950/70 hover:bg-red-900/70 text-red-300 font-bold px-2.5 py-1 rounded border border-red-800/50 text-xs">🗑️ Del Table</button>
                             </div>
@@ -2325,7 +2788,11 @@
                 `;
                 adminResultsCache = [];
                 db.collection('cbtResults').orderBy('submittedAt', 'desc').get().then(snap => {
-                    snap.forEach(doc => { adminResultsCache.push({ id: doc.id, data: doc.data() }); });
+                    snap.forEach(doc => {
+                        const d = doc.data();
+                        if (!belongsToActiveScope(d.schoolId)) return;
+                        adminResultsCache.push({ id: doc.id, data: d });
+                    });
                     renderFilteredAdminResults();
                 });
             }
@@ -2333,7 +2800,7 @@
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">📅 Add Live Class / Session Schedule</p>
-                        <input type="text" id="ttSubject" placeholder="Subject / Topic (e.g. English Language - Concord)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="ttSubject" placeholder="Subject / Topic" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="ttSchedule" placeholder="Day &amp; Time (e.g. Mon &amp; Wed • 9:00 PM)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="ttTutor" placeholder="Tutor Name (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="url" id="ttLink" placeholder="Class / Audio / Meeting Link (Optional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
@@ -2347,7 +2814,6 @@
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
                         <p class="text-amber-400 font-bold">📢 Post Public Announcement / Admission Update</p>
-                        <p class="text-[10px] text-slate-400">Posts published here appear on the public homepage feed so everyone can read them without logging in. You can attach an image directly from your device below.</p>
                         <select id="annCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="General Announcement">General Announcement</option><option value="Admission Update">Admission Update 🏛️</option></select>
                         <input type="text" id="annTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
@@ -2364,9 +2830,12 @@
                 fetchAdminAnnouncements();
             }
             else if (key === 'analytics') {
-                contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center"><span class="text-[10px] text-slate-400 block font-bold">Total Platform Revenue</span><span id="analyticsRev" class="text-lg font-black text-emerald-400">Calculating...</span></div></div>`;
+                contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center"><span class="text-[10px] text-slate-400 block font-bold">Scoped Revenue</span><span id="analyticsRev" class="text-lg font-black text-emerald-400">Calculating...</span></div></div>`;
                 db.collection('payments').get().then(snap => {
-                    let total = 0; snap.forEach(d => total += Number(d.data().amount || 0));
+                    let total = 0;
+                    snap.forEach(d => {
+                        if (belongsToActiveScope(d.data().schoolId)) total += Number(d.data().amount || 0);
+                    });
                     let el = document.getElementById('analyticsRev');
                     if(el) el.innerText = `₦${total.toLocaleString()}`;
                 });
@@ -2377,7 +2846,7 @@
                         <p class="text-amber-400 font-bold">💳 Record Student Payment</p>
                         <input type="email" id="payStudentEmail" placeholder="Student Email" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="number" id="payAmount" placeholder="Amount (e.g. 45000)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                        <input type="text" id="payPurpose" placeholder="Purpose (e.g. Tutorial Fee)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                        <input type="text" id="payPurpose" placeholder="Purpose (e.g. Tutorial / School Fee)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <input type="text" id="payTerm" placeholder="Term / Cohort" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <button onclick="recordPayment()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save &amp; Generate Receipt 🧾</button>
                     </div>
@@ -2389,6 +2858,10 @@
                 fetchAdminPayments();
             }
             else if (key === 'settings') {
+                if (!isSuperAdmin) {
+                    contentEl.innerHTML = `<p class="text-xs text-slate-400 bg-slate-950 p-3 rounded-xl border border-slate-800">Portal-wide AI and branding settings are managed by Super Admin.</p>`;
+                    return;
+                }
                 contentEl.innerHTML = `
                     <div class="space-y-3 text-xs">
                         <label class="block text-[10px] font-bold text-slate-400 uppercase">Portal Name</label>
@@ -2396,10 +2869,9 @@
 
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
                             <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Direct Gemini Setup)</span>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">Paste your Gemini API key below for direct thinking &amp; detailed answers with automatic retry and fallback across Gemini models.</p>
                             <input type="password" id="settingGeminiKey" value="${escapeHtml(GREAT_STAND_AI_CONFIG.geminiApiKey)}" placeholder="Gemini API Key (AIza...)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                             <input type="text" id="settingGeminiModel" value="${escapeHtml(GREAT_STAND_AI_CONFIG.geminiModel || 'gemini-3.5-flash-lite')}" placeholder="Model (e.g. gemini-3.5-flash-lite)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                            <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom backend URL (leave blank to use Gemini key)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom backend URL" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
                             <label class="flex items-center gap-2 text-[11px] text-slate-200 pt-1">
                                 <input type="checkbox" id="settingEnableThinking" ${GREAT_STAND_AI_CONFIG.enableThinking !== false ? 'checked' : ''}>
                                 <span>Enable thinking mode &amp; detailed responses</span>
@@ -2419,8 +2891,80 @@
                 `;
             }
             else if (key === 'profile') {
-                contentEl.innerHTML = `<div class="space-y-3 text-xs"><label class="block font-bold text-slate-400 uppercase text-[10px]">Account Email</label><input type="email" disabled value="${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-amber-400 font-bold"></div>`;
+                contentEl.innerHTML = `
+                    <div class="space-y-3 text-xs">
+                        <label class="block font-bold text-slate-400 uppercase text-[10px]">Account Email</label>
+                        <input type="email" disabled value="${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-amber-400 font-bold">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-[11px] text-slate-300">
+                            Assigned School: <b class="text-emerald-300">${escapeHtml(getSchoolNameById(loggedInUserData.schoolId))}</b>
+                        </div>
+                    </div>
+                `;
             }
+        }
+
+        function createNewSchool() {
+            if (!isSuperAdminRole()) return;
+            const name = (document.getElementById('newSchoolName')?.value || '').trim();
+            const code = (document.getElementById('newSchoolCode')?.value || '').trim().toUpperCase();
+            if (!name) { alert('Enter a school name.'); return; }
+
+            const slug = (code || name)
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_|_$/g, '')
+                .slice(0, 28) || ('school_' + Date.now());
+            const schoolId = `school_${slug}_${Math.floor(100 + Math.random() * 900)}`;
+
+            db.collection('schools').doc(schoolId).set({
+                name,
+                code: code || slug.toUpperCase().slice(0, 8),
+                status: 'active',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(async () => {
+                alert(`School "${name}" created! ID: ${schoolId}`);
+                await refreshSchoolsCache();
+                loadModule('schools', true);
+            }).catch(err => alert('Could not create school: ' + err.message));
+        }
+
+        function toggleSchoolStatus(schoolId, currentStatus) {
+            if (!isSuperAdminRole()) return;
+            const nextStatus = currentStatus === 'suspended' ? 'active' : 'suspended';
+            db.collection('schools').doc(schoolId).update({ status: nextStatus })
+                .then(async () => {
+                    await refreshSchoolsCache();
+                    loadModule('schools', true);
+                })
+                .catch(err => alert('Error: ' + err.message));
+        }
+
+        function renderSchoolsDirectory() {
+            const listEl = document.getElementById('schoolsDirectoryList');
+            if (!listEl) return;
+            const list = Object.values(schoolsCache);
+            if (list.length === 0) {
+                listEl.innerHTML = '<p class="text-slate-500 text-xs">No partner schools created yet.</p>';
+                return;
+            }
+            listEl.innerHTML = list.map(sc => {
+                const isSusp = sc.status === 'suspended';
+                return `
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="font-bold text-white block">${escapeHtml(sc.name)}</span>
+                                <span class="text-[10px] text-amber-300 font-semibold block">Code: ${escapeHtml(sc.code || '')} • ID: ${escapeHtml(sc.id)}</span>
+                                <span class="text-[9px] font-bold ${isSusp ? 'text-red-400' : 'text-emerald-400'}">Status: ${escapeHtml(sc.status || 'active')}</span>
+                            </div>
+                            <div class="flex flex-col gap-1 shrink-0">
+                                <button type="button" onclick="handleSuperAdminSchoolSwitch('${escapeHtml(sc.id)}'); loadModule('dashboard', true);" class="text-[10px] bg-blue-500/15 text-blue-300 border border-blue-500/30 px-2 py-1 rounded font-bold">Inspect</button>
+                                <button type="button" onclick="toggleSchoolStatus('${escapeHtml(sc.id)}', '${sc.status || 'active'}')" class="text-[10px] ${isSusp ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-red-500/15 text-red-300 border-red-500/30'} border px-2 py-1 rounded font-bold">${isSusp ? 'Activate' : 'Suspend'}</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function handleAnnouncementFileSelect(inputEl) {
@@ -2532,7 +3076,7 @@
             filtered.forEach(item => {
                 let r = item.data;
                 let autoTag = r.autoSubmitted ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold ml-1">Auto-Submitted</span>` : '';
-                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(r.studentEmail)}${autoTag}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div><div class="flex items-center gap-2"><span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span><button onclick="db.collection('cbtResults').doc('${item.id}').delete().then(() => loadModule('cbtResults'));" class="text-red-400 text-[10px]">Delete</button></div></div>`;
+                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(r.studentEmail)}${autoTag}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total} • ${escapeHtml(getSchoolNameById(r.schoolId))}</span></div><div class="flex items-center gap-2"><span class="text-xs font-black ${r.percentage >= 50 ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span><button onclick="db.collection('cbtResults').doc('${item.id}').delete().then(() => loadModule('cbtResults', true));" class="text-red-400 text-[10px]">Delete</button></div></div>`;
             });
             listEl.innerHTML = html || '<p class="text-slate-500 text-xs">No CBT results match.</p>';
         }
@@ -2544,11 +3088,12 @@
             db.collection('sessionReminders').add({
                 title,
                 note,
+                schoolId: getTargetSchoolIdForWrite(),
                 author: auth.currentUser ? auth.currentUser.email : 'Staff',
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             }).then(() => {
                 alert('Reminder saved!');
-                loadModule('reminders');
+                loadModule('reminders', true);
             });
         }
 
@@ -2557,7 +3102,8 @@
                 let html = '';
                 snap.forEach(doc => {
                     let r = doc.data();
-                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-start gap-2"><div class="space-y-0.5"><span class="font-bold text-white block">${escapeHtml(r.title)}</span><p class="text-[11px] text-slate-300">${escapeHtml(r.note)}</p></div><button onclick="db.collection('sessionReminders').doc('${doc.id}').delete().then(() => loadModule('reminders'));" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
+                    if (!belongsToActiveScope(r.schoolId)) return;
+                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-start gap-2"><div class="space-y-0.5"><span class="font-bold text-white block">${escapeHtml(r.title)}</span><p class="text-[11px] text-slate-300">${escapeHtml(r.note)}</p></div><button onclick="db.collection('sessionReminders').doc('${doc.id}').delete().then(() => loadModule('reminders', true));" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
                 });
                 let el = document.getElementById('remindersList');
                 if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No reminders saved yet.</p>';
@@ -2677,13 +3223,39 @@
         }
 
         function formatNoteText(type) {
-            let editor = document.getElementById('noteBody');
+            let editor = document.getElementById('noteBody') || document.getElementById('sharedBody');
             if(!editor) return;
             editor.focus();
 
             if(type === 'b') { document.execCommand('bold', false, null); return; }
             if(type === 'i') { document.execCommand('italic', false, null); return; }
             if(type === 'u') { document.execCommand('underline', false, null); return; }
+
+            if(type === 'deleteVideo') {
+                const videos = editor.querySelectorAll('iframe');
+                if (videos.length === 0) {
+                    alert('No video found in this note.');
+                    return;
+                }
+                let targetIframe = videos[0];
+                if (videos.length > 1) {
+                    const num = prompt(`There are ${videos.length} videos in this note. Enter the number (1 to ${videos.length}) of the video to delete:`, String(videos.length));
+                    if (num === null) return;
+                    const idx = parseInt(num, 10) - 1;
+                    if (!Number.isFinite(idx) || idx < 0 || idx >= videos.length) {
+                        alert('Invalid video number.');
+                        return;
+                    }
+                    targetIframe = videos[idx];
+                }
+                const wrapper = targetIframe.parentElement;
+                if (wrapper && wrapper !== editor && wrapper.tagName === 'DIV') {
+                    wrapper.remove();
+                } else {
+                    targetIframe.remove();
+                }
+                return;
+            }
 
             if(type === 'deleteTable') {
                 const sel = window.getSelection();
@@ -2771,25 +3343,29 @@
             let name = (document.getElementById('tStudentName')?.value || '').trim();
             let email = (document.getElementById('tStudentEmail')?.value || '').trim();
             let password = document.getElementById('tStudentPass')?.value || '';
-            if(!name || !email || !password) { alert('Fill student name, email, and password.'); return; }
+            let role = document.getElementById('tAccountRole')?.value || 'student';
+            if (!isSchoolAdminRole() && role !== 'student') role = 'student';
+            if(!name || !email || !password) { alert('Fill full name, email, and password.'); return; }
 
+            const targetSchoolId = getTargetSchoolIdForWrite();
             let secondaryApp = firebase.initializeApp(firebaseConfig, 'SecTutor_' + Date.now());
             secondaryApp.auth().createUserWithEmailAndPassword(email, password)
                 .then(cred => db.collection('users').doc(cred.user.uid).set({
                     name,
                     email,
-                    role: 'student',
+                    role,
+                    schoolId: targetSchoolId,
                     status: 'active',
-                    createdByTutor: auth.currentUser ? auth.currentUser.email : '',
+                    createdBy: auth.currentUser ? auth.currentUser.email : '',
                     assignedSubjects: [],
                     targetExams: [],
                     completedNotes: []
                 }))
                 .then(() => {
-                    alert('Student account created successfully!');
+                    alert(`${role.toUpperCase()} account created for ${getSchoolNameById(targetSchoolId)}!`);
                     secondaryApp.auth().signOut();
                     secondaryApp.delete();
-                    loadModule('studentAccounts');
+                    loadModule('studentAccounts', true);
                 })
                 .catch(err => {
                     alert(err.message);
@@ -2803,24 +3379,26 @@
                 let html = '';
                 snap.forEach(doc => {
                     let u = doc.data();
+                    if (!belongsToActiveScope(u.schoolId)) return;
                     let isSuspended = u.status === 'suspended';
                     html += `
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
                             <div class="min-w-0">
                                 <span class="font-bold text-white block truncate">${escapeHtml(u.name || 'Student')}</span>
                                 <span class="text-[10px] text-slate-400 block truncate">${escapeHtml(u.email)}</span>
+                                <span class="text-[9px] text-amber-300 block truncate">${escapeHtml(getSchoolNameById(u.schoolId))}</span>
                             </div>
                             <span class="text-[9px] font-bold shrink-0 ${isSuspended ? 'text-red-400' : 'text-emerald-400'}">${escapeHtml(u.status || 'active')}</span>
                         </div>
                     `;
                 });
                 let el = document.getElementById('tutorStudentList');
-                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts yet.</p>';
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts in this scope yet.</p>';
             });
         }
 
         function createNewAccountCustom() {
-            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') {
+            if (!isSuperAdminRole()) {
                 alert('Only Super Admin can create accounts here.');
                 return;
             }
@@ -2828,30 +3406,33 @@
             let email = document.getElementById('mUserEmail').value;
             let password = document.getElementById('mUserPass').value;
             let role = document.getElementById('mUserRole').value;
+            let schoolId = document.getElementById('mUserSchoolId')?.value || 'great_stand_hq';
             if(!name || !email || !password) { alert('Fill all fields.'); return; }
 
             let secondaryApp = firebase.initializeApp(firebaseConfig, 'Sec_' + Date.now());
             secondaryApp.auth().createUserWithEmailAndPassword(email, password)
-                .then(cred => db.collection('users').doc(cred.user.uid).set({ name, email, role, status: 'active', assignedSubjects: [], targetExams: [], completedNotes: [] }))
-                .then(() => { alert('Account created successfully!'); secondaryApp.auth().signOut(); secondaryApp.delete(); loadModule('userManagement'); })
+                .then(cred => db.collection('users').doc(cred.user.uid).set({ name, email, role, schoolId, status: 'active', assignedSubjects: [], targetExams: [], completedNotes: [] }))
+                .then(() => { alert('Account created successfully!'); secondaryApp.auth().signOut(); secondaryApp.delete(); loadModule('userManagement', true); })
                 .catch(err => { alert(err.message); secondaryApp.auth().signOut(); secondaryApp.delete(); });
         }
 
         function fetchMasterUserList(roleFilter) {
-            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') return;
+            if (!isSuperAdminRole()) return;
             let query = db.collection('users');
             if(roleFilter && roleFilter !== 'all') { query = query.where('role', '==', roleFilter); }
             query.get().then(snap => {
                 let html = '';
                 snap.forEach(doc => {
                     let u = doc.data();
+                    if (!belongsToActiveScope(u.schoolId)) return;
                     let uid = doc.id;
                     let isSuspended = u.status === 'suspended';
                     html += `
                         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
                             <div>
                                 <span class="font-bold text-white block">${escapeHtml(u.name || 'User')} (${escapeHtml(u.role)})</span>
-                                <span class="text-[10px] text-slate-400">${escapeHtml(u.email)}</span>
+                                <span class="text-[10px] text-slate-400 block">${escapeHtml(u.email)}</span>
+                                <span class="text-[9px] text-amber-300 block">School: ${escapeHtml(getSchoolNameById(u.schoolId))}</span>
                                 <span class="text-[9px] block font-bold ${isSuspended ? 'text-red-400' : 'text-emerald-400'}">Status: ${escapeHtml(u.status || 'active')}</span>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
@@ -2867,24 +3448,24 @@
         }
 
         function toggleSuspendUser(uid, currentStatus) {
-            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') {
+            if (!isSuperAdminRole()) {
                 alert('Only Super Admin can suspend or activate users.');
                 return;
             }
             let newStatus = currentStatus === 'suspended' ? 'active' : 'suspended';
             db.collection('users').doc(uid).update({ status: newStatus })
-                .then(() => { alert(`User status updated to ${newStatus}.`); loadModule('userManagement'); })
+                .then(() => { alert(`User status updated to ${newStatus}.`); loadModule('userManagement', true); })
                 .catch(err => alert('Error: ' + err.message));
         }
 
         function deleteAccountPermanent(uid) {
-            if (String(currentUserRole || '').toLowerCase() !== 'super_admin') {
+            if (!isSuperAdminRole()) {
                 alert('Only Super Admin can delete accounts.');
                 return;
             }
             if(confirm('Are you sure you want to permanently delete this user account?')) {
                 db.collection('users').doc(uid).delete()
-                    .then(() => { alert('Account deleted.'); loadModule('userManagement'); })
+                    .then(() => { alert('Account deleted.'); loadModule('userManagement', true); })
                     .catch(err => alert('Error: ' + err.message));
             }
         }
@@ -2987,6 +3568,10 @@
         }
 
         function saveNoteToFirestore(title, subject, examFocus, priority, body, resourceUrl, fileName) {
+            const targetSchoolId = editingNoteId && adminNotesCache[editingNoteId]
+                ? (adminNotesCache[editingNoteId].schoolId || getTargetSchoolIdForWrite())
+                : getTargetSchoolIdForWrite();
+
             if(editingNoteId) {
                 db.collection('notes').doc(editingNoteId).update({
                     title,
@@ -2996,11 +3581,12 @@
                     body,
                     resourceUrl,
                     fileName,
+                    schoolId: targetSchoolId,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }).then(() => {
                     editingNoteId = null;
                     alert('Note updated!');
-                    loadModule('notes');
+                    loadModule('notes', true);
                 });
             } else {
                 db.collection('notes').add({
@@ -3011,10 +3597,11 @@
                     body,
                     resourceUrl,
                     fileName,
+                    schoolId: targetSchoolId,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 }).then(() => {
                     alert('Note published!');
-                    loadModule('notes');
+                    loadModule('notes', true);
                 });
             }
         }
@@ -3025,10 +3612,12 @@
                 let html = '';
                 snap.forEach(doc => {
                     let n = doc.data();
+                    if (!belongsToActiveScope(n.schoolId)) return;
                     adminNotesCache[doc.id] = n;
                     let metaParts = [n.subject];
                     if(n.examFocus && n.examFocus !== 'All Exams') metaParts.push(n.examFocus);
                     if(n.priority) metaParts.push(n.priority);
+                    if(isSuperAdminRole() && selectedSuperAdminSchool === 'ALL') metaParts.push(getSchoolNameById(n.schoolId));
                     html += `
                         <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
                             <div class="min-w-0">
@@ -3037,7 +3626,7 @@
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <button onclick="startEditNote('${doc.id}')" class="text-amber-400 text-[10px] bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">Edit</button>
-                                <button onclick="db.collection('notes').doc('${doc.id}').delete().then(() => loadModule('notes'));" class="text-red-400 text-[10px]">Delete</button>
+                                <button onclick="db.collection('notes').doc('${doc.id}').delete().then(() => loadModule('notes', true));" class="text-red-400 text-[10px]">Delete</button>
                             </div>
                         </div>
                     `;
@@ -3053,8 +3642,8 @@
             let tutor = document.getElementById('ttTutor').value.trim();
             let link = document.getElementById('ttLink').value.trim();
             if(!subject || !schedule) { alert('Enter subject and day/time.'); return; }
-            db.collection('timetable').add({ subject, schedule, tutor, link, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert('Schedule saved!'); loadModule('timetable'); });
+            db.collection('timetable').add({ subject, schedule, tutor, link, schoolId: getTargetSchoolIdForWrite(), createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+                .then(() => { alert('Schedule saved!'); loadModule('timetable', true); });
         }
 
         function fetchAdminTimetable() {
@@ -3062,7 +3651,8 @@
                 let html = '';
                 snap.forEach(doc => {
                     let t = doc.data();
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(t.subject)}</span><span class="text-[10px] text-amber-400">${escapeHtml(t.schedule)}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span></div><button onclick="db.collection('timetable').doc('${doc.id}').delete().then(() => loadModule('timetable'));" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    if (!belongsToActiveScope(t.schoolId)) return;
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(t.subject)}</span><span class="text-[10px] text-amber-400">${escapeHtml(t.schedule)}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span></div><button onclick="db.collection('timetable').doc('${doc.id}').delete().then(() => loadModule('timetable', true));" class="text-red-400 text-[10px]">Delete</button></div>`;
                 });
                 let el = document.getElementById('adminTimetableList');
                 if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No schedules added yet.</p>';
@@ -3075,8 +3665,8 @@
             let purpose = document.getElementById('payPurpose').value.trim();
             let term = document.getElementById('payTerm').value.trim();
             if(!studentEmail || !amount || !purpose) { alert('Fill all fields.'); return; }
-            db.collection('payments').add({ studentEmail, amount, purpose, term, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert('Payment recorded!'); loadModule('payments'); });
+            db.collection('payments').add({ studentEmail, amount, purpose, term, schoolId: getTargetSchoolIdForWrite(), createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+                .then(() => { alert('Payment recorded!'); loadModule('payments', true); });
         }
 
         function renderFilteredPayments() {
@@ -3091,7 +3681,7 @@
             let html = '';
             filtered.forEach(item => {
                 let p = item.data;
-                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(p.studentEmail)}</span><span class="text-[10px] text-slate-400">${escapeHtml(p.purpose)} (${escapeHtml(p.term || 'General')})</span></div><div class="text-right"><span class="font-bold text-emerald-400 block">₦${Number(p.amount).toLocaleString()}</span><button onclick="db.collection('payments').doc('${item.id}').delete().then(() => loadModule('payments'));" class="text-red-400 text-[9px] underline">Delete</button></div></div>`;
+                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(p.studentEmail)}</span><span class="text-[10px] text-slate-400">${escapeHtml(p.purpose)} (${escapeHtml(p.term || 'General')}) • ${escapeHtml(getSchoolNameById(p.schoolId))}</span></div><div class="text-right"><span class="font-bold text-emerald-400 block">₦${Number(p.amount).toLocaleString()}</span><button onclick="db.collection('payments').doc('${item.id}').delete().then(() => loadModule('payments', true));" class="text-red-400 text-[9px] underline">Delete</button></div></div>`;
             });
             let el = document.getElementById('adminPaymentsList');
             if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No matching payment records.</p>';
@@ -3100,7 +3690,11 @@
         function fetchAdminPayments() {
             adminPaymentsCache = [];
             db.collection('payments').orderBy('createdAt', 'desc').get().then(snap => {
-                snap.forEach(doc => { adminPaymentsCache.push({ id: doc.id, data: doc.data() }); });
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    if (!belongsToActiveScope(d.schoolId)) return;
+                    adminPaymentsCache.push({ id: doc.id, data: d });
+                });
                 renderFilteredPayments();
             });
         }
@@ -3134,12 +3728,13 @@
                     title,
                     imageUrl,
                     content,
+                    publicVisible: true,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
 
                 alert('Public post published!');
                 loadPublicUpdatesFeed();
-                loadModule('announcements');
+                loadModule('announcements', true);
             } catch (err) {
                 alert('Could not publish post: ' + (err.message || err));
             } finally {
@@ -3156,7 +3751,7 @@
                 snap.forEach(doc => {
                     let a = doc.data();
                     let imgTag = a.imageUrl ? ` • 🖼️ Image Attached` : '';
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400 block truncate">${escapeHtml(a.category)}${imgTag}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadModule('announcements'); });" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400 block truncate">${escapeHtml(a.category)}${imgTag}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadModule('announcements', true); });" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
                 });
                 document.getElementById('adminAnnList').innerHTML = html || '<p class="text-slate-500 text-xs">No announcements.</p>';
             });
@@ -3236,8 +3831,8 @@
             let questions = extractQuestionsFromText(rawText);
             if(questions.length === 0) { alert('Could not parse questions. Ensure correct format.'); return; }
 
-            db.collection('cbts').add({ title, subject, examFocus, priority, duration, questions, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert(`Successfully published exam with ${questions.length} questions and ${duration} mins timer!`); loadModule('cbts'); });
+            db.collection('cbts').add({ title, subject, examFocus, priority, duration, questions, schoolId: getTargetSchoolIdForWrite(), createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+                .then(() => { alert(`Successfully published exam with ${questions.length} questions and ${duration} mins timer!`); loadModule('cbts', true); });
         }
 
         function fetchAdminCBTs() {
@@ -3245,11 +3840,12 @@
                 let html = '';
                 snap.forEach(doc => {
                     let c = doc.data();
+                    if (!belongsToActiveScope(c.schoolId)) return;
                     let parts = [`⏱️ ${c.duration} mins`, `📝 ${c.questions ? c.questions.length : 0} Qs`];
                     if(c.subject) parts.push(c.subject);
                     if(c.examFocus && c.examFocus !== 'All Exams') parts.push(c.examFocus);
                     if(c.priority) parts.push(c.priority);
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">${escapeHtml(parts.join(' • '))}</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete().then(() => loadModule('cbts'));" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">${escapeHtml(parts.join(' • '))}</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete().then(() => loadModule('cbts', true));" class="text-red-400 text-[10px]">Delete</button></div>`;
                 });
                 let el = document.getElementById('adminCbtList');
                 if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No exams.</p>';
@@ -3349,382 +3945,341 @@
                     </div>
                     <div class="grid grid-cols-10 gap-1.5 max-h-40 overflow-y-auto">
                         ${questions.map((_, idx) => {
-                            const isAnswered = Boolean(answers[idx]);
-                            const isOnCurrentPage = pageMode === 'questions' && idx >= startIdx && idx < endIdx;
-                            const cls = isAnswered
-                                ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                                : 'bg-slate-900 text-slate-300 border-slate-700';
-                            const ringCls = isOnCurrentPage ? 'ring-2 ring-amber-400' : '';
-                            return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="h-7 rounded-lg border text-[10px] font-black transition ${cls} ${ringCls}">${idx + 1}</button>`;
+                            const isAns = Boolean(answers[idx]);
+                            const inCurrentPage = pageMode === 'questions' && idx >= startIdx && idx < endIdx;
+                            return `
+                                <button type="button" onclick="jumpToCbtQuestion(${idx})" class="py-1 rounded text-[10px] font-black border ${isAns ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-300 border-slate-800'} ${inCurrentPage ? 'ring-2 ring-amber-400' : ''}">
+                                    ${idx + 1}
+                                </button>
+                            `;
                         }).join('')}
                     </div>
                 </div>
             ` : '';
 
-            let bodySectionHtml = '';
-
             if (pageMode === 'preview') {
-                const unansweredListHtml = stats.unansweredItems.length > 0
-                    ? stats.unansweredItems.map(item => `
-                        <button type="button" onclick="jumpToCbtQuestion(${item.idx})" class="w-full text-left bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
-                            <div class="min-w-0">
-                                <span class="text-[11px] font-black text-red-300 block">Question ${item.num} — Unanswered</span>
-                                <span class="text-[10px] text-slate-300 block truncate">${escapeHtml(item.qText)}</span>
-                            </div>
-                            <span class="text-[10px] font-extrabold text-amber-300 shrink-0">Answer →</span>
-                        </button>
-                    `).join('')
-                    : `<div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-emerald-300 text-xs font-bold">✅ All ${stats.total} questions have been answered!</div>`;
-
                 const answeredListHtml = stats.answeredItems.length > 0
                     ? stats.answeredItems.map(item => `
-                        <button type="button" onclick="jumpToCbtQuestion(${item.idx})" class="w-full text-left bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
-                            <div class="min-w-0">
-                                <span class="text-[11px] font-black text-emerald-300 block">Question ${item.num} — Option ${escapeHtml(item.chosen)}</span>
-                                <span class="text-[10px] text-slate-300 block truncate">${escapeHtml(item.qText)}</span>
-                            </div>
-                            <span class="text-[10px] font-extrabold text-emerald-300 shrink-0">Edit →</span>
+                        <button type="button" onclick="jumpToCbtQuestion(${item.idx})" class="w-full text-left bg-slate-900 hover:bg-slate-800 border border-emerald-500/30 rounded-xl p-2.5 flex justify-between items-center gap-2 text-xs">
+                            <span class="truncate"><b class="text-emerald-400">Q${item.num}:</b> ${escapeHtml(item.qText)}</span>
+                            <span class="shrink-0 bg-emerald-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded">Ans: ${escapeHtml(item.chosen)}</span>
                         </button>
                     `).join('')
-                    : `<p class="text-slate-400 text-xs bg-slate-900 border border-slate-800 rounded-xl p-3">No questions answered yet.</p>`;
+                    : `<p class="text-[11px] text-slate-500 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">No questions answered yet.</p>`;
 
-                bodySectionHtml = `
-                    <div class="bg-slate-950 border border-amber-400/40 rounded-2xl p-4 space-y-4">
-                        <div class="space-y-1">
-                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 block">📋 Exam Submission Preview Page</span>
-                            <h4 class="text-base font-black text-white">Are you sure you want to submit?</h4>
-                            <p class="text-[11px] text-slate-400">Review your answered and unanswered questions below before submitting.</p>
+                const unansweredListHtml = stats.unansweredItems.length > 0
+                    ? stats.unansweredItems.map(item => `
+                        <button type="button" onclick="jumpToCbtQuestion(${item.idx})" class="w-full text-left bg-slate-900 hover:bg-slate-800 border border-red-500/30 rounded-xl p-2.5 flex justify-between items-center gap-2 text-xs">
+                            <span class="truncate"><b class="text-red-400">Q${item.num}:</b> ${escapeHtml(item.qText)}</span>
+                            <span class="shrink-0 bg-red-500/20 text-red-300 border border-red-500/30 font-bold text-[10px] px-2 py-0.5 rounded">Unanswered →</span>
+                        </button>
+                    `).join('')
+                    : `<p class="text-[11px] text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/30 font-bold">🎉 Every single question (${stats.total}/${stats.total}) has been answered!</p>`;
+
+                contentEl.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/30 flex justify-between items-center text-xs sticky top-14 z-10 shadow-lg">
+                            <div>
+                                <span class="text-amber-400 font-black block">${escapeHtml(title)}</span>
+                                <span class="text-[10px] text-slate-400">Submission Preview • ${stats.answeredCount}/${stats.total} Answered</span>
+                            </div>
+                            <span id="liveExamTimer" class="font-mono font-black text-sm text-amber-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">${m}:${s<10?'0'+s:s}</span>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2.5 text-center">
+                        <div class="grid grid-cols-2 gap-2.5 text-center text-xs">
                             <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
                                 <span class="text-[10px] uppercase font-bold text-emerald-300 block">Answered</span>
-                                <span class="text-xl font-black text-emerald-400">${stats.answeredCount} / ${stats.total}</span>
+                                <span class="text-lg font-black text-emerald-400">${stats.answeredCount}</span>
                             </div>
                             <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3">
                                 <span class="text-[10px] uppercase font-bold text-red-300 block">Unanswered</span>
-                                <span class="text-xl font-black text-red-400">${stats.unansweredCount} / ${stats.total}</span>
+                                <span class="text-lg font-black text-red-400">${stats.unansweredCount}</span>
                             </div>
                         </div>
 
-                        <div class="space-y-2">
-                            <h5 class="text-xs font-black text-red-300">Unanswered Questions (${stats.unansweredCount})</h5>
+                        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                            <h4 class="text-xs font-black text-red-400 uppercase">❌ Unanswered Questions (${stats.unansweredCount}) — Tap to Answer</h4>
                             <div class="space-y-1.5 max-h-48 overflow-y-auto">${unansweredListHtml}</div>
                         </div>
 
-                        <div class="space-y-2">
-                            <h5 class="text-xs font-black text-emerald-300">Answered Questions (${stats.answeredCount})</h5>
+                        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                            <h4 class="text-xs font-black text-emerald-400 uppercase">✅ Answered Questions (${stats.answeredCount}) — Tap to Change</h4>
                             <div class="space-y-1.5 max-h-48 overflow-y-auto">${answeredListHtml}</div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2.5 pt-2">
-                            <button type="button" onclick="backToCbtQuestionsPage()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl border border-slate-700">
-                                ← Back to Questions
-                            </button>
-                            <button type="button" onclick="submitExam(false)" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-3 rounded-xl shadow-lg">
-                                Yes, Submit Exam 🚀
-                            </button>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="backToCbtQuestionsPage()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold py-3 rounded-xl border border-slate-700 text-xs">← Back to Questions</button>
+                            <button type="button" onclick="submitExam(false)" class="w-1/2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 rounded-xl text-xs">Submit Final Exam 🚀</button>
                         </div>
                     </div>
                 `;
-            } else {
-                let pageQuestionsHtml = '';
-                for (let idx = startIdx; idx < endIdx; idx++) {
-                    const q = questions[idx] || {};
-                    const chosen = String(answers[idx] || '').toUpperCase();
-                    const opts = [
-                        { letter: 'A', text: q.a },
-                        { letter: 'B', text: q.b },
-                        { letter: 'C', text: q.c },
-                        { letter: 'D', text: q.d }
-                    ].filter(o => o.text);
+                return;
+            }
 
-                    const optionsHtml = opts.map(o => {
-                        const selected = chosen === o.letter;
-                        const rowCls = selected
-                            ? 'bg-amber-500/15 border-amber-400 text-white font-bold'
-                            : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-slate-600';
-                        return `
-                            <label onclick="selectCbtOption(${idx}, '${o.letter}')" class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${rowCls}">
-                                <input type="radio" name="q_${idx}" value="${o.letter}" ${selected ? 'checked' : ''} class="mt-0.5 accent-amber-400">
-                                <span class="text-xs leading-snug"><b>${o.letter})</b> ${escapeHtml(o.text)}</span>
-                            </label>
-                        `;
-                    }).join('');
+            let questionsHtml = '';
+            for (let i = startIdx; i < endIdx; i++) {
+                const q = questions[i];
+                const chosen = answers[i] || '';
+                const opts = [
+                    { letter: 'A', text: q.a },
+                    { letter: 'B', text: q.b },
+                    { letter: 'C', text: q.c },
+                    { letter: 'D', text: q.d }
+                ].filter(o => o.text);
 
-                    pageQuestionsHtml += `
-                        <div class="bg-slate-950 p-4 rounded-xl border ${chosen ? 'border-emerald-500/30' : 'border-slate-800'} space-y-2.5">
-                            <div class="flex justify-between items-center gap-2">
-                                <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">Question ${idx + 1} of ${questions.length}</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${chosen ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${chosen ? `Selected: ${chosen}` : 'Not Answered'}</span>
-                            </div>
-                            <p class="text-xs font-bold text-white leading-relaxed">${escapeHtml(q.q)}</p>
-                            <div class="space-y-1.5">${optionsHtml}</div>
+                questionsHtml += `
+                    <div class="bg-slate-950 p-3.5 rounded-xl border ${chosen ? 'border-emerald-500/30' : 'border-slate-800'} space-y-2 text-xs">
+                        <div class="flex justify-between items-start gap-2">
+                            <p class="font-bold text-white leading-snug">Q${i + 1}: ${escapeHtml(q.q)}</p>
+                            <span class="shrink-0 text-[9px] font-bold px-2 py-0.5 rounded ${chosen ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-900 text-slate-400 border border-slate-800'}">${chosen ? `Ans: ${escapeHtml(chosen)}` : 'Unanswered'}</span>
                         </div>
-                    `;
-                }
-
-                const isFirstPage = safePage === 0;
-                const isLastPage = safePage >= totalPages - 1;
-
-                bodySectionHtml = `
-                    <div class="space-y-3 mb-4">${pageQuestionsHtml}</div>
-
-                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
-                        <div class="flex justify-between items-center text-[11px] text-slate-400">
-                            <span>Page <b class="text-white">${safePage + 1}</b> of <b class="text-white">${totalPages}</b></span>
-                            <span>Answered: <b class="text-emerald-400">${stats.answeredCount}</b> • Left: <b class="text-amber-400">${stats.unansweredCount}</b></span>
+                        <div class="space-y-1.5 pl-1 pt-1">
+                            ${opts.map(o => {
+                                const checkedAttr = chosen === o.letter ? 'checked' : '';
+                                const rowStyle = chosen === o.letter
+                                    ? 'bg-amber-500/15 border-amber-400 text-amber-200 font-bold'
+                                    : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-slate-700';
+                                return `
+                                    <label class="flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition ${rowStyle}">
+                                        <input type="radio" name="cbt_q_${i}" value="${o.letter}" ${checkedAttr} onchange="selectCbtOption(${i}, '${o.letter}')" class="accent-amber-400">
+                                        <span><b>${o.letter})</b> ${escapeHtml(o.text)}</span>
+                                    </label>
+                                `;
+                            }).join('')}
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <button type="button" onclick="goToCbtPage(${safePage - 1})" ${isFirstPage ? 'disabled' : ''} class="flex-1 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-xs py-2.5 rounded-xl border border-slate-700">
-                                ← Previous
-                            </button>
-                            ${!isLastPage ? `
-                                <button type="button" onclick="goToCbtPage(${safePage + 1})" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">
-                                    Next →
-                                </button>
-                            ` : `
-                                <button type="button" onclick="openCbtPreviewPage()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-lg">
-                                    Preview &amp; Submit →
-                                </button>
-                            `}
-                        </div>
-                        ${!isLastPage ? `
-                            <button type="button" onclick="openCbtPreviewPage()" class="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-extrabold text-[11px] py-2 rounded-xl">
-                                Preview Answered &amp; Unanswered / Submit
-                            </button>
-                        ` : ''}
                     </div>
                 `;
             }
 
+            const isFirstPage = safePage === 0;
+            const isLastPage = safePage >= totalPages - 1;
+
             contentEl.innerHTML = `
-                <div class="sticky top-12 bg-slate-900 border border-amber-500/30 p-3 rounded-xl space-y-2 mb-3 text-xs z-40 shadow-lg">
-                    <div class="flex justify-between items-center gap-2">
-                        <span class="font-bold text-white truncate">${escapeHtml(title)}</span>
-                        <span class="text-red-400 font-extrabold text-sm shrink-0">⏱️ <span id="timerDisplay">${m}:${s < 10 ? '0' : ''}${s}</span></span>
+                <div class="space-y-3.5">
+                    <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/30 flex justify-between items-center text-xs sticky top-14 z-10 shadow-lg">
+                        <div>
+                            <span class="text-amber-400 font-black block">${escapeHtml(title)}</span>
+                            <span class="text-[10px] text-slate-400">Page ${safePage + 1} of ${totalPages} • ${stats.answeredCount}/${stats.total} Answered</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleCbtQuestionMap()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg">${mapOpen ? 'Hide Grid' : 'Q Grid'}</button>
+                            <span id="liveExamTimer" class="font-mono font-black text-sm text-amber-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">${m}:${s<10?'0'+s:s}</span>
+                        </div>
                     </div>
-                    <div class="flex justify-between items-center pt-1 border-t border-slate-800">
-                        <span class="text-[10px] text-slate-400">Answered: <b class="text-emerald-400">${stats.answeredCount}</b>/${stats.total}</span>
-                        <button type="button" onclick="toggleCbtQuestionMap()" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg">
-                            ${mapOpen ? 'Hide Question Map ▲' : 'Question Map ▼'}
-                        </button>
-                    </div>
+
                     ${qMapGridHtml}
+
+                    <div class="space-y-3">${questionsHtml}</div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" onclick="goToCbtPage(${safePage - 1})" ${isFirstPage ? 'disabled' : ''} class="w-1/2 py-3 rounded-xl border text-xs font-bold transition ${isFirstPage ? 'bg-slate-900/50 text-slate-600 border-slate-800 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-700'}">← Previous</button>
+                        ${isLastPage
+                            ? `<button type="button" onclick="openCbtPreviewPage()" class="w-1/2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">Preview &amp; Submit (${stats.answeredCount}/${stats.total}) →</button>`
+                            : `<button type="button" onclick="goToCbtPage(${safePage + 1})" class="w-1/2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">Next →</button>`
+                        }
+                    </div>
+
+                    <button type="button" onclick="openCbtPreviewPage()" class="w-full bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 font-bold py-2.5 rounded-xl text-[11px]">📋 Review Answered &amp; Unanswered Questions Before Submit</button>
                 </div>
-                ${bodySectionHtml}
             `;
         }
 
         function startLiveExam(cbtId) {
+            if(activeTimer) clearInterval(activeTimer);
+            isSubmittingExam = false;
             db.collection('cbts').doc(cbtId).get().then(doc => {
                 if(!doc.exists) return;
-                let exam = doc.data();
-                let questions = exam.questions || [];
-                if (questions.length === 0) {
-                    alert('This exam has no questions yet.');
-                    return;
-                }
-                let timeLeft = (exam.duration || 10) * 60;
-                isSubmittingExam = false;
+                let data = doc.data();
+                let questions = data.questions || [];
+                let durationMins = data.duration || 15;
+                let totalSeconds = durationMins * 60;
+
                 activeExamSession = {
                     cbtId,
-                    title: exam.title || 'CBT Exam',
+                    title: data.title,
+                    schoolId: data.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
                     questions,
                     answers: {},
                     currentPage: 0,
-                    timeLeft,
                     pageMode: 'questions',
-                    mapOpen: false
+                    mapOpen: false,
+                    timeLeft: totalSeconds
                 };
 
+                document.getElementById('studentModuleTitle').innerText = `⏱️ Live CBT: ${data.title}`;
                 renderCbtExamScreen();
 
-                if(activeTimer) clearInterval(activeTimer);
                 activeTimer = setInterval(() => {
-                    if (!activeExamSession || isSubmittingExam) {
+                    if (!activeExamSession) {
                         clearInterval(activeTimer);
                         return;
                     }
-                    activeExamSession.timeLeft--;
-                    let tEl = document.getElementById('timerDisplay');
-                    if(tEl) {
-                        let m = Math.floor(activeExamSession.timeLeft / 60);
-                        let s = activeExamSession.timeLeft % 60;
-                        tEl.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
-                    }
-                    if(activeExamSession.timeLeft <= 0) {
+                    activeExamSession.timeLeft -= 1;
+                    if(activeExamSession.timeLeft < 0) {
                         clearInterval(activeTimer);
                         submitExam(true);
+                        return;
                     }
+                    let m = Math.floor(activeExamSession.timeLeft / 60);
+                    let s = activeExamSession.timeLeft % 60;
+                    let tEl = document.getElementById('liveExamTimer');
+                    if(tEl) tEl.innerText = `${m}:${s<10?'0'+s:s}`;
                 }, 1000);
             });
         }
 
-        function submitExam(autoSubmitted = false) {
-            if(isSubmittingExam || !activeExamSession) return;
+        function submitExam(isAuto = false) {
+            if (!activeExamSession || isSubmittingExam) return;
             isSubmittingExam = true;
-            if(activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+            if(activeTimer) clearInterval(activeTimer);
 
-            const sessionSnapshot = {
-                cbtId: activeExamSession.cbtId,
-                questions: activeExamSession.questions || [],
-                answersGiven: { ...(activeExamSession.answers || {}) }
-            };
-            activeExamSession = null;
-
+            const session = activeExamSession;
+            const questions = session.questions || [];
+            const answersMap = session.answers || {};
             let score = 0;
-            const { cbtId, questions, answersGiven } = sessionSnapshot;
 
             questions.forEach((q, idx) => {
-                let val = String(answersGiven[idx] || '').toUpperCase();
-                if(val && val === String(q.correct || '').toUpperCase()) score++;
+                if(answersMap[idx] && answersMap[idx] === q.correct) score++;
             });
-            let totalCount = questions.length;
-            let percentage = totalCount > 0 ? Math.round((score / totalCount) * 100) : 0;
 
-            if(!auth.currentUser) { isSubmittingExam = false; return; }
+            let total = questions.length;
+            let pct = total > 0 ? Math.round((score / total) * 100) : 0;
 
             db.collection('cbtResults').add({
                 studentEmail: auth.currentUser.email,
-                cbtId,
+                cbtId: session.cbtId,
+                schoolId: session.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
                 score,
-                total: totalCount,
-                percentage,
-                answers: answersGiven,
-                autoSubmitted: Boolean(autoSubmitted),
+                total,
+                percentage: pct,
+                answers: answersMap,
+                autoSubmitted: Boolean(isAuto),
                 submittedAt: firebase.firestore.FieldValue.serverTimestamp()
             }).then(() => {
+                activeExamSession = null;
                 isSubmittingExam = false;
-                let correctionHtml = '';
-                questions.forEach((q, idx) => {
-                    let studentLetter = String(answersGiven[idx] || '').toUpperCase();
-                    let studentDisplay = studentLetter ? formatOptionChoice(q, studentLetter) : 'Not Answered';
-                    let correctDisplay = formatOptionChoice(q, q.correct);
-                    let isCorrect = studentLetter && studentLetter === String(q.correct || '').toUpperCase();
-                    correctionHtml += `
-                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-left space-y-1">
-                            <p class="font-bold text-white text-xs">Q${idx+1}: ${escapeHtml(q.q)}</p>
-                            <p class="text-[11px]">Your Answer: <span class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(studentDisplay)}</span></p>
-                            <p class="text-[11px] text-amber-400 font-bold">Correct Answer: ${escapeHtml(correctDisplay)}</p>
-                        </div>
-                    `;
-                });
-
-                let modEl = document.getElementById('studentModuleContent');
-                if(modEl) {
-                    modEl.innerHTML = `
-                        <div class="bg-slate-950 p-6 rounded-2xl text-center space-y-4">
-                            <h3 class="text-lg font-black text-amber-400">${autoSubmitted ? 'Exam Auto-Submitted!' : 'Exam Submitted Successfully!'}</h3>
-                            ${autoSubmitted ? `<p class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 p-2 rounded-lg">Your session was submitted automatically because you left the exam or time expired.</p>` : ''}
-                            <div class="text-3xl font-black text-emerald-400">${score}/${totalCount} (${percentage}%)</div>
-                            <p class="text-xs text-slate-400">Review your corrections below:</p>
-                            <div class="space-y-2 max-h-72 overflow-y-auto text-left">${correctionHtml}</div>
-                            <button onclick="loadStudentModule('cbts')" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs">Back to Exams</button>
-                        </div>
-                    `;
-                }
-            }).catch(() => {
+                alert(`${isAuto ? 'Time is up! Exam auto-submitted.' : 'Exam submitted!'} Score: ${score}/${total} (${pct}%)`);
+                loadStudentModule('results', true);
+            }).catch(err => {
                 isSubmittingExam = false;
+                alert('Error submitting exam: ' + err.message);
             });
         }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && activeExamSession && !isSubmittingExam) {
-                submitExam(true);
-            }
-        });
-
-        window.addEventListener('blur', () => {
-            if (activeExamSession && !isSubmittingExam) {
-                submitExam(true);
-            }
-        });
 
         function handleLogin(e) {
             e.preventDefault();
+            let email = document.getElementById('loginEmail').value;
+            let password = document.getElementById('loginPassword').value;
             let errBox = document.getElementById('loginError');
             let infoBox = document.getElementById('loginInfo');
-            if (errBox) errBox.classList.add('hidden');
+            errBox.classList.add('hidden');
             if (infoBox) infoBox.classList.add('hidden');
 
-            auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value)
-                .then(cred => routeUser(cred.user.uid))
+            auth.signInWithEmailAndPassword(email, password)
+                .then(userCred => routeUser(userCred.user.uid))
                 .catch(err => {
-                    if (errBox) {
-                        errBox.innerText = err.message;
-                        errBox.classList.remove('hidden');
-                    }
+                    errBox.innerText = err.message;
+                    errBox.classList.remove('hidden');
                 });
         }
 
-        function routeUser(uid) {
-            db.collection('users').doc(uid).get().then(doc => {
-                let userData = doc.exists ? doc.data() : { role: 'student', name: 'Student', status: 'active', assignedSubjects: [], targetExams: [], completedNotes: [] };
-                
-                if(userData.status === 'suspended') {
-                    alert('Your account has been suspended by the Super Admin.');
-                    auth.signOut();
-                    return;
-                }
-
-                loggedInUserData = userData;
-                currentUserRole = userData.role || 'student';
-                populateMenu(currentUserRole, userData.name);
-
-                let roleBadgeEl = document.getElementById('roleBadge');
-                let roleSubBadgeEl = document.getElementById('roleSubBadge');
-                let lowerRole = String(currentUserRole).toLowerCase();
-
-                if (lowerRole === 'super_admin' || lowerRole === 'bursar') {
-                    if(roleBadgeEl) {
-                        roleBadgeEl.innerText = lowerRole === 'super_admin' ? "Super Admin" : "Bursary Portal";
-                        roleBadgeEl.className = "bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider";
-                    }
-                    if(roleSubBadgeEl) roleSubBadgeEl.innerText = lowerRole === 'super_admin' ? "Master Control" : "Finance Office";
-                    document.getElementById('superAdminName').innerText = `Welcome, ${userData.name || (lowerRole === 'super_admin' ? 'Boss' : 'Bursar')}`;
-                    switchView('superAdminView');
-                    loadDashboardFeed('dashboardAnnouncementsFeed');
-                    loadModule('dashboard');
-                } else if (lowerRole === 'tutor') {
-                    if(roleBadgeEl) {
-                        roleBadgeEl.innerText = "Tutor Portal";
-                        roleBadgeEl.className = "bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider";
-                    }
-                    if(roleSubBadgeEl) roleSubBadgeEl.innerText = "Academic Staff";
-                    document.getElementById('superAdminName').innerText = `Welcome, ${userData.name || 'Tutor'}`;
-                    switchView('superAdminView');
-                    loadDashboardFeed('dashboardAnnouncementsFeed');
-                    loadModule('dashboard');
-                } else {
-                    document.getElementById('standardUserName').innerText = `Welcome, ${userData.name || 'Student'}`;
-                    renderStudentExamBadges();
-                    switchView('standardView');
-                    loadStudentModule('dashboard', true);
-                }
-            });
-        }
-
         function handleLogout() {
-            if (activeExamSession && !isSubmittingExam) {
-                submitExam(true);
-            }
             if(activeTimer) clearInterval(activeTimer);
+            activeExamSession = null;
+            isSubmittingExam = false;
+            greatStandAiContextNote = null;
+            greatStandAiMessages = [];
+            lastDiscussedTopic = '';
+            selectedSuperAdminSchool = 'ALL';
+            loggedInUserData = {};
             auth.signOut().then(() => {
                 switchView('homeView');
                 loadPublicUpdatesFeed();
             });
         }
 
-        applyHomepageMedia();
-        applyPortalImages();
-        loadSavedPortalAiConfig();
-        loadPublicUpdatesFeed();
+        function routeUser(uid) {
+            db.collection('users').doc(uid).get().then(async doc => {
+                if (!doc.exists) {
+                    alert("User profile not found in Firestore. Contact administrator.");
+                    auth.signOut();
+                    return;
+                }
+                let data = doc.data() || {};
+                if (data.status === 'suspended') {
+                    alert("Your account has been suspended. Contact administrator.");
+                    auth.signOut();
+                    return;
+                }
+
+                await refreshSchoolsCache();
+
+                let schoolId = data.schoolId || 'great_stand_hq';
+                if (data.role !== 'super_admin' && schoolsCache[schoolId] && schoolsCache[schoolId].status === 'suspended') {
+                    alert("This school portal is currently suspended. Contact Great Stand administrator.");
+                    auth.signOut();
+                    return;
+                }
+
+                loggedInUserData = { ...data, schoolId };
+                currentUserRole = data.role;
+                let name = data.name || auth.currentUser.email;
+
+                if (hasSchoolManagementAccess()) {
+                    document.getElementById('superAdminName').innerText = `Welcome, ${name}`;
+                    const badgeEl = document.getElementById('roleBadge');
+                    const subBadgeEl = document.getElementById('roleSubBadge');
+
+                    if (data.role === 'super_admin') {
+                        badgeEl.className = 'bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        badgeEl.innerText = 'Super Admin';
+                        subBadgeEl.innerText = 'Master Control';
+                    } else if (data.role === 'school_admin') {
+                        badgeEl.className = 'bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        badgeEl.innerText = 'School Admin';
+                        subBadgeEl.innerText = getSchoolNameById(schoolId);
+                    } else if (data.role === 'tutor') {
+                        badgeEl.className = 'bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        badgeEl.innerText = 'Tutor';
+                        subBadgeEl.innerText = getSchoolNameById(schoolId);
+                    } else {
+                        badgeEl.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        badgeEl.innerText = 'Bursar';
+                        subBadgeEl.innerText = getSchoolNameById(schoolId);
+                    }
+
+                    populateSuperAdminSchoolSwitcher();
+                    updateHeaderSchoolLabels();
+                    applyPortalImages();
+                    switchView('superAdminView');
+                    populateMenu(data.role, name);
+                    loadDashboardFeed('dashboardAnnouncementsFeed');
+                    loadModule('dashboard', true);
+                } else {
+                    document.getElementById('standardUserName').innerText = `Welcome, ${name}`;
+                    updateHeaderSchoolLabels();
+                    renderStudentExamBadges();
+                    switchView('standardView');
+                    populateMenu('student', name);
+                    loadStudentModule('dashboard', true);
+                }
+            }).catch(err => console.error("Routing error:", err));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyHomepageMedia();
+            loadPublicUpdatesFeed();
+            loadSavedPortalAiConfig();
+        });
+
         auth.onAuthStateChanged(user => {
             if (user) {
                 routeUser(user.uid);
             } else {
-                switchView('homeView');
+                const activeView = document.querySelector('.view-section.active');
+                if (!activeView || activeView.id !== 'homeView') {
+                    switchView('homeView');
+                }
                 loadPublicUpdatesFeed();
             }
         });
