@@ -3,188 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Great Stand Educational Consult | Guiding Students. Building Futures.</title>
+    <title>Great Stand Educational Consult - Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
         .view-section { display: none; }
         .view-section.active { display: block; }
+        html { scroll-behavior: smooth; }
     </style>
 </head>
-<body class="bg-[#050e24] text-slate-100 min-h-screen flex flex-col justify-between">
+<body class="bg-slate-950 text-white min-h-screen flex flex-col font-sans">
 
-    <!-- TOP HEADER BAR -->
-    <header id="mainHeader" class="bg-white text-[#050e24] border-b border-slate-200 px-4 py-2.5 sticky top-0 z-50 shadow-sm">
-        <div class="max-w-md mx-auto flex justify-between items-center gap-2">
-            <div onclick="openPublicHome()" class="flex items-center gap-2.5 cursor-pointer min-w-0">
-                <button id="menuBtn" onclick="event.stopPropagation(); toggleDrawer();" class="hidden text-[#050e24] hover:text-amber-600 p-1 focus:outline-none text-xl font-bold">
-                    ☰
-                </button>
-                <div class="w-10 h-10 rounded-full bg-[#050e24] border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0">
+    <!-- TOP HEADER -->
+    <header id="topHeader" class="bg-white text-[#050e24] border-b border-slate-200 px-4 py-3 flex justify-between items-center sticky top-0 z-40 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <button id="menuBtn" onclick="toggleDrawer()" class="hidden text-[#050e24] hover:text-amber-600 text-xl font-bold focus:outline-none">
+                &#9776;
+            </button>
+            <button type="button" onclick="openPublicHome()" class="flex items-center gap-2.5 text-left min-w-0 focus:outline-none">
+                <div class="w-9 h-9 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
                     <img id="brandLogoImg" alt="Great Stand Logo" class="w-full h-full object-cover hidden">
-                    <span id="brandLogoFallback" class="text-amber-400 font-black text-base leading-none">G</span>
+                    <span id="brandLogoFallback" class="text-[#050e24] font-black text-sm">G</span>
                 </div>
                 <div class="min-w-0">
-                    <span id="brandTitleText" class="font-black text-xs tracking-tight text-[#050e24] block truncate uppercase">GREAT STAND</span>
-                    <span id="brandSubText" class="text-[9px] text-slate-600 font-bold uppercase tracking-widest block truncate">EDUCATIONAL CONSULT</span>
+                    <span id="brandTitleText" class="font-black text-sm tracking-tight text-[#050e24] block leading-none truncate">GREAT STAND</span>
+                    <span class="text-[8px] font-extrabold tracking-[0.14em] text-amber-500 uppercase block leading-tight mt-0.5 truncate">EDUCATIONAL CONSULT</span>
                 </div>
-            </div>
-
-            <div id="headerAuthArea" class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="openLoginPage('student')" class="bg-[#050e24] hover:bg-slate-800 text-amber-400 font-extrabold text-[11px] px-3.5 py-2 rounded-lg tracking-wide transition">
-                    LOGIN
-                </button>
-                <button type="button" onclick="togglePublicNav()" class="bg-slate-100 hover:bg-slate-200 text-[#050e24] border border-slate-300 px-2.5 py-1.5 rounded-lg text-sm font-bold">
-                    ☰
-                </button>
-            </div>
+            </button>
         </div>
 
-        <!-- PUBLIC SITE NAVIGATION DROPDOWN -->
-        <div id="publicNavMenu" class="hidden bg-white border-t border-slate-200 mt-2.5 pt-3 pb-2 px-4 space-y-2 text-xs text-[#050e24]">
-            <div class="max-w-md mx-auto space-y-1.5">
-                <a href="#whoWeAreSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">About &amp; Who We Are</a>
-                <a href="#whatWeDoSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">What We Do &amp; Services</a>
-                <a href="#foundersSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Meet Our Founders</a>
-                <a href="#publicUpdatesSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Public Updates &amp; Admissions</a>
-                <a href="#contactSection" onclick="closePublicNav()" class="block py-1.5 font-bold hover:text-amber-600">Contact &amp; Enquiry</a>
-                <div class="pt-2 flex gap-2">
-                    <button type="button" onclick="closePublicNav(); openLoginPage('student');" class="w-1/2 bg-[#050e24] text-amber-400 font-extrabold py-2 rounded-lg">Student Login</button>
-                    <button type="button" onclick="closePublicNav(); openLoginPage('admin');" class="w-1/2 bg-amber-400 text-[#050e24] font-extrabold py-2 rounded-lg">Admin / Staff</button>
-                </div>
-            </div>
-        </div>
+        <div id="headerAuthArea" class="flex items-center gap-2 shrink-0"></div>
     </header>
 
-    <!-- SLIDE-OUT PORTAL MENU DRAWER (LOGGED-IN USERS) -->
-    <div id="navDrawer" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex">
-        <div class="bg-slate-900 w-80 h-full border-r border-slate-800 p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
+    <!-- COLLAPSIBLE PUBLIC HOMEPAGE MENU -->
+    <div id="publicNavMenu" class="hidden bg-white text-[#050e24] border-b border-slate-200 px-4 py-3 shadow-md sticky top-[61px] z-30">
+        <div class="max-w-md mx-auto flex flex-col space-y-2 text-xs font-bold">
+            <a href="#whoWeAreSection" onclick="closePublicNav()" class="py-1.5 px-2 rounded-lg hover:bg-slate-100">About</a>
+            <a href="#whatWeDoSection" onclick="closePublicNav()" class="py-1.5 px-2 rounded-lg hover:bg-slate-100">Services</a>
+            <a href="#foundersSection" onclick="closePublicNav()" class="py-1.5 px-2 rounded-lg hover:bg-slate-100">Founders</a>
+            <a href="#publicUpdatesSection" onclick="closePublicNav()" class="py-1.5 px-2 rounded-lg hover:bg-slate-100">Updates</a>
+            <a href="#contactSection" onclick="closePublicNav()" class="py-1.5 px-2 rounded-lg hover:bg-slate-100">Contact</a>
+            <button type="button" onclick="openLoginPage('register_school')" class="py-2 px-3 rounded-xl bg-amber-400 text-[#050e24] font-extrabold text-left">
+                Register Your School →
+            </button>
+        </div>
+    </div>
+
+    <!-- SIDEBAR DRAWER (PORTAL MODULES) -->
+    <div id="navDrawer" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex">
+        <div class="w-72 bg-slate-900 border-r border-slate-800 h-full p-4 flex flex-col justify-between overflow-y-auto">
             <div>
-                <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-3">
+                <div class="flex justify-between items-center pb-4 border-b border-slate-800">
                     <div>
-                        <span id="drawerRoleTitle" class="text-[10px] font-black text-amber-400 uppercase tracking-wider block">👑 Portal Menu</span>
-                        <span id="drawerUserName" class="text-xs font-extrabold text-white">Full Portal Access</span>
-                        <span id="drawerSchoolSubtitle" class="text-[10px] text-slate-400 block truncate"></span>
+                        <span id="drawerRoleTitle" class="text-xs font-black tracking-wider uppercase text-amber-400 block">Menu</span>
+                        <span id="drawerUserName" class="text-xs text-slate-300 font-semibold block mt-0.5">User</span>
+                        <span id="drawerSchoolSubtitle" class="text-[10px] text-emerald-300 font-semibold block"></span>
                     </div>
-                    <button onclick="toggleDrawer()" class="text-slate-400 hover:text-white font-bold text-xs bg-slate-800 px-2.5 py-1 rounded-lg">✕ Close</button>
+                    <button onclick="toggleDrawer()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
                 </div>
-                <div id="drawerLinks" class="space-y-1 text-xs"></div>
+                <div id="drawerLinks" class="mt-4 space-y-1 text-xs"></div>
             </div>
-            <div class="pt-4 border-t border-slate-800 mt-4">
-                <button onclick="handleLogout(); toggleDrawer();" class="w-full bg-red-500/20 text-red-300 border border-red-500/30 font-bold text-xs py-2.5 rounded-xl transition">
-                    🚪 Logout
-                </button>
-            </div>
+            <button onclick="handleLogout()" class="w-full mt-6 bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-600/30 font-bold py-2.5 rounded-xl text-xs transition">
+                Sign Out
+            </button>
         </div>
         <div class="flex-grow" onclick="toggleDrawer()"></div>
     </div>
 
-    <!-- MAIN CONTAINER -->
-    <main class="max-w-md mx-auto w-full flex-grow">
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow flex flex-col items-center w-full max-w-md mx-auto">
 
-        <!-- ================= PUBLIC HOMEPAGE VIEW ================= -->
-        <div id="homeView" class="view-section active w-full">
+        <!-- ================= MOBILE PUBLIC HOMEPAGE VIEW ================= -->
+        <div id="homeView" class="view-section active w-full bg-white text-[#050e24]">
 
-            <!-- 1. DARK NAVY HERO SECTION -->
-            <section class="bg-[#050e24] text-white px-5 pt-7 pb-8 relative overflow-hidden">
-                <div class="relative z-10 space-y-4">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-0.5 bg-amber-400 inline-block"></span>
-                        <span class="text-[10px] font-extrabold tracking-[0.2em] text-amber-400 uppercase">EDUCATION • GUIDANCE • GROWTH</span>
-                    </div>
+            <!-- 1. HERO SECTION -->
+            <section class="relative bg-[#050e24] text-white px-5 pt-7 pb-10 overflow-hidden">
+                <div class="w-16 h-16 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center overflow-hidden mb-5 shadow-md">
+                    <img id="heroLogoImg" alt="Great Stand Crest" class="w-full h-full object-cover hidden">
+                    <span id="heroLogoFallback" class="text-[#050e24] font-black text-2xl">G</span>
+                </div>
 
-                    <h1 class="text-3xl font-black leading-[1.12] tracking-tight">
-                        Your education.<br>
-                        <span class="text-amber-400">Your future.</span><br>
-                        The right guidance.
-                    </h1>
+                <span class="inline-block text-[10px] font-extrabold tracking-[0.18em] text-amber-400 uppercase mb-2">
+                    GREAT STAND EDUCATIONAL CONSULT
+                </span>
 
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Intensive online tutorials, educational consultancy and admission guidance designed to help students prepare with confidence and move forward with clarity.
-                    </p>
+                <h1 class="text-3xl font-black leading-[1.12] tracking-tight">
+                    Guiding <span class="text-amber-400">Students.</span><br>
+                    Building <span class="text-amber-400">Futures.</span>
+                </h1>
 
-                    <div class="flex flex-wrap gap-2.5 pt-1">
-                        <a href="#whatWeDoSection" class="bg-amber-400 hover:bg-amber-500 text-[#050e24] font-extrabold text-xs px-4 py-3 rounded-xl transition inline-flex items-center gap-1.5">
-                            Explore Our Services <span>→</span>
-                        </a>
-                        <a href="#contactSection" class="bg-white/5 hover:bg-white/10 text-white border border-white/25 font-bold text-xs px-4 py-3 rounded-xl transition">
-                            Talk to a Consultant
-                        </a>
-                    </div>
+                <p class="text-xs text-slate-300 leading-relaxed mt-3.5">
+                    Supporting students through JAMB, WAEC, Post-UTME, educational consultancy, admission guidance and clear academic direction.
+                </p>
 
-                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
-                        <div>
-                            <span class="font-extrabold text-white block">Since 2024</span>
-                            <span class="text-[11px] text-slate-400">Serving students with purpose</span>
-                        </div>
-                        <div>
-                            <span class="font-extrabold text-white block">Online-first</span>
-                            <span class="text-[11px] text-slate-400">Learning &amp; guidance</span>
-                        </div>
-                    </div>
-
-                    <!-- BRAND LOGO SHOWCASE CARD -->
-                    <div class="bg-[#0a1938] border border-white/15 rounded-2xl p-4 mt-3 flex flex-col items-center text-center shadow-xl">
-                        <div class="w-28 h-28 rounded-full bg-white border-4 border-amber-400 flex items-center justify-center overflow-hidden mb-2.5">
-                            <img id="heroLogoImg" alt="Great Stand Educational Consult Logo" class="w-full h-full object-cover hidden">
-                            <span id="heroLogoFallback" class="text-[#050e24] font-black text-3xl">G</span>
-                        </div>
-                        <span class="text-sm font-black tracking-wide text-white">GREAT STAND</span>
-                        <span class="text-[9px] font-bold tracking-[0.2em] text-amber-400 uppercase mt-0.5">EDUCATIONAL CONSULT</span>
-                        <span class="text-[10px] text-slate-300 mt-1">GUIDING STUDENTS. BUILDING FUTURES.</span>
-                        <div class="flex justify-between w-full text-[9px] font-extrabold tracking-wider text-amber-400/90 uppercase mt-3 pt-2 border-t border-white/10">
-                            <span>GUIDING STUDENTS.</span>
-                            <span>BUILDING FUTURES.</span>
-                        </div>
-                    </div>
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                    <button type="button" onclick="openLoginPage('student')" class="bg-amber-400 hover:bg-amber-500 text-[#050e24] font-extrabold text-xs px-4 py-3 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                        Explore Our Services <span>→</span>
+                    </button>
+                    <a href="#contactSection" class="bg-white/10 hover:bg-white/15 text-white border border-white/25 font-bold text-xs px-4 py-3 rounded-xl transition">
+                        Get In Touch
+                    </a>
                 </div>
             </section>
 
             <!-- 2. WHO WE ARE -->
-            <section id="whoWeAreSection" class="bg-white text-[#050e24] px-5 py-9 space-y-4">
+            <section id="whoWeAreSection" class="bg-white text-[#050e24] px-5 py-8 space-y-3">
                 <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">WHO WE ARE</span>
                 <h2 class="text-2xl font-black leading-tight">
-                    More than tutorials. <span class="text-amber-500">We help students navigate the journey.</span>
+                    Direction for students <span class="text-amber-500">moving forward.</span>
                 </h2>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    <b class="text-[#050e24]">Great Stand Educational Consult</b> is a modern online educational platform established in <b class="text-[#050e24]">November 2024</b> by <b class="text-[#050e24]">A.O. Joshua</b> and <b class="text-[#050e24]">Joseph Olawale</b>.
+                    Great Stand Educational Consult is committed to helping students prepare better, understand their options and make informed educational decisions.
                 </p>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    We combine academic preparation with educational and admission guidance, helping students understand what they need to learn, what they need to do and what to expect as they transition into higher education.
+                    Whether a student is getting ready for JAMB, WAEC, Post-UTME or navigating admission and higher education choices, we provide practical guidance and learning support at every step.
                 </p>
-                <a href="#purposeSection" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#050e24] hover:text-amber-600">
-                    Discover our story <span class="text-amber-500">↗</span>
-                </a>
             </section>
 
-            <!-- 3. OUR PURPOSE, MISSION, VISION & 01-04 STEPS -->
-            <section id="purposeSection" class="bg-slate-50 text-[#050e24] px-5 py-8 space-y-4">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-                    <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">OUR PURPOSE</span>
-                    <h3 class="text-xl font-black leading-snug">
-                        Helping students prepare today for the opportunities of tomorrow.
-                    </h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        At Great Stand, we believe success goes beyond simply passing an examination—it requires clarity, direction, and practical preparation to make informed academic decisions.
-                    </p>
-                    <div class="border-t border-slate-100 pt-3 space-y-1">
-                        <span class="text-[10px] font-extrabold tracking-[0.18em] text-amber-500 uppercase block">MISSION</span>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            To provide accessible, quality and practical educational support that helps students perform better academically, make informed admission decisions and confidently transition into higher education.
-                        </p>
-                    </div>
-                    <div class="border-t border-slate-100 pt-3 space-y-1">
-                        <span class="text-[10px] font-extrabold tracking-[0.18em] text-amber-500 uppercase block">VISION</span>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            To become a trusted digital educational platform known for academic excellence, reliable admission guidance and student success.
-                        </p>
-                    </div>
+            <!-- 3. OUR APPROACH (01 - 04) -->
+            <section class="bg-slate-50 text-[#050e24] px-5 py-8 space-y-4">
+                <div>
+                    <span class="text-[10px] font-extrabold tracking-[0.18em] text-slate-400 uppercase block">OUR APPROACH</span>
+                    <h2 class="text-2xl font-black leading-tight mt-1">
+                        A clear process <span class="text-amber-500">from start to finish.</span>
+                    </h2>
                 </div>
 
                 <div class="space-y-2.5">
                     <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start gap-4">
-                        <span class="text-xs font-black text-slate-400 pt-0.5">01</span>
+                        <span class="text-xs font-black text-amber-500 pt-0.5">01</span>
                         <div>
                             <h4 class="text-sm font-extrabold text-[#050e24]">Learn</h4>
                             <p class="text-xs text-slate-600 mt-0.5">Build the knowledge and understanding needed for academic success.</p>
@@ -419,14 +365,14 @@
                 </div>
 
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
-                    <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase block">FOR PARENTS &amp; GUARDIANS</span>
-                    <h3 class="text-xl font-black leading-snug text-[#050e24]">The right guidance can make the journey easier.</h3>
+                    <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-400 uppercase block">FOR SCHOOLS &amp; INSTITUTIONS</span>
+                    <h3 class="text-xl font-black leading-snug text-[#050e24]">Run your school's e-notes, CBT &amp; student portal.</h3>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        We provide structured learning, educational information and admission guidance designed to help students navigate their academic journey with confidence.
+                        Create your own school workspace to manage students, tutors, digital notes, CBT practice exams, and shared study resources from Great Stand.
                     </p>
-                    <a href="#contactSection" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-500 hover:underline pt-1">
-                        Speak with us <span>→</span>
-                    </a>
+                    <button type="button" onclick="openLoginPage('register_school')" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-600 hover:underline pt-1">
+                        Register your school <span>→</span>
+                    </button>
                 </div>
 
                 <div class="pt-3 space-y-3">
@@ -593,47 +539,101 @@
             </footer>
         </div>
 
-        <!-- ================= PORTAL LOGIN VIEW ================= -->
+        <!-- ================= PORTAL LOGIN & SCHOOL SELF-REGISTRATION VIEW ================= -->
         <div id="loginView" class="view-section w-full px-4 py-8">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
-                <div class="text-center space-y-1">
-                    <span id="loginModeBadge" class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                        🎓 Student &amp; School Portal
-                    </span>
-                    <h1 id="loginHeadingText" class="text-xl font-extrabold text-white">
-                        <span class="text-amber-400">Student</span> <span class="text-emerald-400">Login</span>
-                    </h1>
-                    <p class="text-xs text-slate-400">Great Stand Educational Consult • Enter your credentials.</p>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px]">
+                    <button type="button" id="authTabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950 transition">
+                        🔐 Portal Login
+                    </button>
+                    <button type="button" id="authTabRegisterSchool" onclick="switchAuthTab('register')" class="py-2 rounded-lg font-extrabold text-slate-300 hover:text-white transition">
+                        🏫 Register School
+                    </button>
                 </div>
 
-                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Email Address *</label>
-                        <input type="email" id="loginEmail" placeholder="Enter your email" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Password *</label>
-                        <input type="password" id="loginPassword" placeholder="Enter your password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
-                    </div>
-
-                    <div class="flex justify-end">
-                        <button type="button" onclick="handleForgotPassword()" class="text-[11px] text-amber-400 hover:underline font-semibold">
-                            Forgot password?
-                        </button>
+                <!-- SIGN IN PANEL -->
+                <div id="loginPanel" class="space-y-4">
+                    <div class="text-center space-y-1">
+                        <span id="loginModeBadge" class="inline-block text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                            🎓 Student &amp; School Portal
+                        </span>
+                        <h1 id="loginHeadingText" class="text-xl font-extrabold text-white">
+                            <span class="text-amber-400">Student</span> <span class="text-emerald-400">Login</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Great Stand Educational Consult • Enter your credentials.</p>
                     </div>
 
-                    <div id="loginError" class="text-red-400 text-xs hidden bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
-                    <div id="loginInfo" class="text-emerald-300 text-xs hidden bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20"></div>
+                    <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Email Address *</label>
+                            <input type="email" id="loginEmail" placeholder="Enter your email" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Password *</label>
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400">
+                        </div>
 
-                    <div class="grid grid-cols-2 gap-2.5 pt-1">
-                        <button type="submit" onclick="setLoginRoleHint('student')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
-                            Login
-                        </button>
-                        <button type="submit" onclick="setLoginRoleHint('admin')" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
-                            School / Admin
-                        </button>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="handleForgotPassword()" class="text-[11px] text-amber-400 hover:underline font-semibold">
+                                Forgot password?
+                            </button>
+                        </div>
+
+                        <div id="loginError" class="text-red-400 text-xs hidden bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
+                        <div id="loginInfo" class="text-emerald-300 text-xs hidden bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20"></div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <button type="submit" onclick="setLoginRoleHint('student')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+                                Login
+                            </button>
+                            <button type="submit" onclick="setLoginRoleHint('admin')" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+                                School / Admin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- SCHOOL SELF-REGISTRATION PANEL -->
+                <div id="registerSchoolPanel" class="hidden space-y-4">
+                    <div class="text-center space-y-1">
+                        <span class="inline-block text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+                            🏫 Partner School Onboarding
+                        </span>
+                        <h2 class="text-xl font-extrabold text-white">
+                            Register <span class="text-amber-400">Your School</span>
+                        </h2>
+                        <p class="text-xs text-slate-400">Create your school's isolated portal for notes, CBTs, tutors, and students.</p>
                     </div>
-                </form>
+
+                    <form onsubmit="handleSchoolSelfRegistration(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">School Name *</label>
+                            <input type="text" id="regSchoolName" placeholder="e.g. Victory International College" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Short School Code *</label>
+                            <input type="text" id="regSchoolCode" placeholder="e.g. VIC-01" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white uppercase focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">School Admin Full Name *</label>
+                            <input type="text" id="regAdminName" placeholder="Principal / Coordinator Name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">School Admin Email *</label>
+                            <input type="email" id="regAdminEmail" placeholder="admin@yourschool.com" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-300 mb-1 uppercase">Password (min 6 chars) *</label>
+                            <input type="password" id="regAdminPassword" placeholder="Create password" minlength="6" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div id="regSchoolError" class="text-red-400 text-xs hidden bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
+
+                        <button id="regSchoolSubmitBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs py-3 rounded-xl transition">
+                            Create School Portal 🚀
+                        </button>
+                    </form>
+                </div>
 
                 <div class="pt-2 border-t border-slate-800 text-center">
                     <button type="button" onclick="openPublicHome()" class="text-xs text-amber-400 hover:text-amber-300 font-bold">
@@ -669,7 +669,7 @@
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg space-y-3">
-                <h3 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">📢 Latest Announcements &amp; Admissions</h3>
+                <h3 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">📢 Latest Announcements &amp; School Updates</h3>
                 <div id="dashboardAnnouncementsFeed" class="space-y-3 max-h-64 overflow-y-auto">
                     <p class="text-slate-400 text-xs">Loading announcements...</p>
                 </div>
@@ -841,6 +841,27 @@
             const scoped = getScopedSchoolId();
             if (!scoped) return true;
             return String(docSchoolId || 'great_stand_hq') === scoped;
+        }
+
+        function isAnnouncementVisibleToViewer(a, viewerSchoolId, viewerIsSuperAdmin) {
+            const aud = a.audience || (a.publicVisible === false ? 'school_only' : 'public');
+            const docSchool = String(a.schoolId || 'great_stand_hq');
+
+            if (viewerIsSuperAdmin) {
+                if (selectedSuperAdminSchool === 'ALL') return true;
+                if (selectedSuperAdminSchool === 'great_stand_hq') {
+                    return docSchool === 'great_stand_hq' || aud === 'public' || aud === 'great_stand_only';
+                }
+                return docSchool === selectedSuperAdminSchool;
+            }
+
+            const activeSchool = viewerSchoolId || 'great_stand_hq';
+            if (activeSchool === 'great_stand_hq') {
+                return docSchool === 'great_stand_hq' || aud === 'public' || aud === 'great_stand_only';
+            }
+
+            if (aud === 'public' || aud === 'great_stand_only') return false;
+            return docSchool === activeSchool;
         }
 
         async function refreshSchoolsCache() {
@@ -1042,13 +1063,14 @@
 
         function loadPublicUpdatesFeed() {
             renderPublicUpdatesBoard();
-            db.collection('announcements').orderBy('createdAt', 'desc').limit(10).get()
+            db.collection('announcements').orderBy('createdAt', 'desc').limit(15).get()
                 .then(snap => {
                     if (snap.empty) return;
                     const loaded = [];
                     snap.forEach(doc => {
                         const d = doc.data() || {};
-                        if (d.publicVisible === false) return;
+                        const aud = d.audience || (d.publicVisible === false ? 'school_only' : 'public');
+                        if (d.publicVisible === false || aud === 'school_only' || aud === 'great_stand_only') return;
                         loaded.push({
                             id: doc.id,
                             category: d.category || 'General Announcement',
@@ -1091,6 +1113,26 @@
             if (nav) nav.classList.add('hidden');
         }
 
+        function switchAuthTab(tab) {
+            const loginPanel = document.getElementById('loginPanel');
+            const regPanel = document.getElementById('registerSchoolPanel');
+            const tabLogin = document.getElementById('authTabLogin');
+            const tabReg = document.getElementById('authTabRegisterSchool');
+            if (!loginPanel || !regPanel || !tabLogin || !tabReg) return;
+
+            if (tab === 'register') {
+                loginPanel.classList.add('hidden');
+                regPanel.classList.remove('hidden');
+                tabReg.className = 'py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950 transition';
+                tabLogin.className = 'py-2 rounded-lg font-extrabold text-slate-300 hover:text-white transition';
+            } else {
+                regPanel.classList.add('hidden');
+                loginPanel.classList.remove('hidden');
+                tabLogin.className = 'py-2 rounded-lg font-extrabold bg-amber-500 text-slate-950 transition';
+                tabReg.className = 'py-2 rounded-lg font-extrabold text-slate-300 hover:text-white transition';
+            }
+        }
+
         function setLoginRoleHint(mode) {
             const heading = document.getElementById('loginHeadingText');
             const badge = document.getElementById('loginModeBadge');
@@ -1106,7 +1148,12 @@
 
         function openLoginPage(mode = 'student') {
             closePublicNav();
-            setLoginRoleHint(mode);
+            if (mode === 'register_school') {
+                switchAuthTab('register');
+            } else {
+                switchAuthTab('login');
+                setLoginRoleHint(mode);
+            }
             switchView('loginView');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1120,6 +1167,73 @@
             switchView('homeView');
             loadPublicUpdatesFeed();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function handleSchoolSelfRegistration(e) {
+            e.preventDefault();
+            const schoolName = (document.getElementById('regSchoolName')?.value || '').trim();
+            const schoolCode = (document.getElementById('regSchoolCode')?.value || '').trim().toUpperCase();
+            const adminName = (document.getElementById('regAdminName')?.value || '').trim();
+            const adminEmail = (document.getElementById('regAdminEmail')?.value || '').trim();
+            const adminPass = document.getElementById('regAdminPassword')?.value || '';
+            const errBox = document.getElementById('regSchoolError');
+            const btn = document.getElementById('regSchoolSubmitBtn');
+
+            if (errBox) errBox.classList.add('hidden');
+            if (!schoolName || !schoolCode || !adminName || !adminEmail || adminPass.length < 6) {
+                if (errBox) {
+                    errBox.innerText = 'Please fill all fields (password must be at least 6 characters).';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = 'Creating School Portal...';
+            }
+
+            try {
+                const cred = await auth.createUserWithEmailAndPassword(adminEmail, adminPass);
+                const slug = (schoolCode || schoolName)
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_|_$/g, '')
+                    .slice(0, 28) || ('school_' + Date.now());
+                const schoolId = `school_${slug}_${Math.floor(100 + Math.random() * 900)}`;
+
+                await db.collection('schools').doc(schoolId).set({
+                    name: schoolName,
+                    code: schoolCode,
+                    status: 'active',
+                    ownerUid: cred.user.uid,
+                    ownerEmail: adminEmail,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                await db.collection('users').doc(cred.user.uid).set({
+                    name: adminName,
+                    email: adminEmail,
+                    role: 'school_admin',
+                    schoolId,
+                    status: 'active',
+                    assignedSubjects: [],
+                    targetExams: [],
+                    completedNotes: []
+                });
+
+                await routeUser(cred.user.uid);
+            } catch (err) {
+                if (errBox) {
+                    errBox.innerText = err.message || 'Could not register school.';
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = 'Create School Portal 🚀';
+                }
+            }
         }
 
         function handleForgotPassword() {
@@ -1270,7 +1384,7 @@
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">2. Dashboard &amp; Stats</a>
                     <a href="#" onclick="loadModule('userManagement')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">3. Users &amp; Roles</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">4. Student Progress Tracker</a>
-                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Announcements &amp; Admissions</a>
+                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">5. Public &amp; School Updates</a>
 
                     <div class="text-[10px] text-amber-400 uppercase px-2 pt-2 font-black">Academics, Notes &amp; CBT</div>
                     <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">6. Subject Assignment</a>
@@ -1291,6 +1405,7 @@
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 School Dashboard</a>
                     <a href="#" onclick="loadModule('sharedContent')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🌐 Shared by Great Stand</a>
+                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📢 School Updates (For Students)</a>
                     <a href="#" onclick="loadModule('studentAccounts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">➕ Create School Accounts</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
                     <a href="#" onclick="loadModule('subjects')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📚 Subject Assignment</a>
@@ -1305,6 +1420,7 @@
                 linksContainer.innerHTML = `
                     <a href="#" onclick="loadModule('dashboard')" class="block p-2 rounded-xl bg-slate-800 text-amber-400 font-bold">🏠 Tutor Dashboard</a>
                     <a href="#" onclick="loadModule('sharedContent')" class="block p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">🌐 Shared by Great Stand</a>
+                    <a href="#" onclick="loadModule('announcements')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📢 School Updates (For Students)</a>
                     <a href="#" onclick="loadModule('studentAccounts')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">➕ Create Student Accounts</a>
                     <a href="#" onclick="loadModule('studentProgress')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📊 Student Progress Tracker</a>
                     <a href="#" onclick="loadModule('notes')" class="block p-2 rounded-xl hover:bg-slate-800 text-slate-300">📖 Rich Notes &amp; PDFs</a>
@@ -1603,12 +1719,13 @@
                     const n = doc.data() || {};
                     const sub = n.subject ? ` • ${escapeHtml(n.subject)}` : '';
                     const ex = n.examFocus && n.examFocus !== 'All Exams' ? ` • ${escapeHtml(n.examFocus)}` : '';
+                    const srcSchool = n.schoolId && n.schoolId !== 'great_stand_hq' ? ` [${escapeHtml(getSchoolNameById(n.schoolId))}]` : '';
                     notesHtml += `
                         <label class="flex items-start gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer hover:border-amber-400/50">
                             <input type="checkbox" name="shareExistingNoteCheck" value="${doc.id}" class="mt-0.5 accent-amber-400">
                             <div class="min-w-0">
                                 <span class="font-bold text-white block truncate">${escapeHtml(n.title || 'Untitled Note')}</span>
-                                <span class="text-[10px] text-amber-300 block truncate">📖 Note${sub}${ex}</span>
+                                <span class="text-[10px] text-amber-300 block truncate">📖 Note${sub}${ex}${srcSchool}</span>
                             </div>
                         </label>
                     `;
@@ -1620,12 +1737,13 @@
                     const c = doc.data() || {};
                     const qCount = Array.isArray(c.questions) ? c.questions.length : 0;
                     const sub = c.subject ? ` • ${escapeHtml(c.subject)}` : '';
+                    const srcSchool = c.schoolId && c.schoolId !== 'great_stand_hq' ? ` [${escapeHtml(getSchoolNameById(c.schoolId))}]` : '';
                     cbtsHtml += `
                         <label class="flex items-start gap-2 bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer hover:border-emerald-400/50">
                             <input type="checkbox" name="shareExistingCbtCheck" value="${doc.id}" class="mt-0.5 accent-emerald-400">
                             <div class="min-w-0">
                                 <span class="font-bold text-white block truncate">${escapeHtml(c.title || 'Untitled CBT')}</span>
-                                <span class="text-[10px] text-emerald-300 block truncate">🧪 CBT (${qCount} Qs • ${c.duration || 15} mins)${sub}</span>
+                                <span class="text-[10px] text-emerald-300 block truncate">🧪 CBT (${qCount} Qs • ${c.duration || 15} mins)${sub}${srcSchool}</span>
                             </div>
                         </label>
                     `;
@@ -2271,7 +2389,7 @@
                         </div>
 
                         <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
-                            <h4 class="text-xs font-bold text-amber-400">📢 Announcements &amp; Campus Updates</h4>
+                            <h4 class="text-xs font-bold text-amber-400">📢 Announcements &amp; School Updates</h4>
                             <div id="studentDashAnnounce" class="space-y-2 text-xs text-slate-200">Loading announcements...</div>
                         </div>
                     </div>
@@ -2575,7 +2693,7 @@
                 userManagement: "3. Users & Roles Management",
                 studentAccounts: "➕ Create School Accounts",
                 studentProgress: "4. Student Progress & Study Tracker",
-                announcements: "5. Announcements & Admissions",
+                announcements: isSuperAdmin ? "5. Public & School Updates" : "📢 School Updates (For Students)",
                 subjects: "6. Subject Assignment",
                 notes: "7. Rich Notes & PDFs (Create & Edit)",
                 cbts: "8. CBT Exam Creator",
@@ -2603,7 +2721,7 @@
                         <button type="button" onclick="createNewSchool()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl">Create School 🏫</button>
                     </div>
                     <div class="space-y-2 text-xs">
-                        <p class="text-slate-300 font-bold">Registered Schools (Isolated Portals):</p>
+                        <p class="text-slate-300 font-bold">Registered Schools (Delete keeps or wipes content):</p>
                         <div id="schoolsDirectoryList" class="space-y-2 max-h-64 overflow-y-auto">Loading schools...</div>
                     </div>
                 `;
@@ -2981,10 +3099,29 @@
                 fetchAdminTimetable();
             }
             else if (key === 'announcements') {
+                const defaultAudience = isSuperAdmin
+                    ? (scopedSchool && scopedSchool !== 'great_stand_hq' ? 'school_only' : 'great_stand_only')
+                    : 'school_only';
+
+                const audienceSelectorHtml = isSuperAdmin
+                    ? `<select id="annAudience" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-amber-300 font-bold">
+                        <option value="great_stand_only" ${defaultAudience === 'great_stand_only' ? 'selected' : ''}>🏛️ Great Stand HQ Only (Hidden From Partner Schools)</option>
+                        <option value="public" ${defaultAudience === 'public' ? 'selected' : ''}>🌐 Public Homepage + Great Stand HQ</option>
+                        <option value="school_only" ${defaultAudience === 'school_only' ? 'selected' : ''}>🏫 Scoped School Only (${escapeHtml(getSchoolNameById(getTargetSchoolIdForWrite()))})</option>
+                       </select>`
+                    : `<div class="bg-blue-500/10 border border-blue-500/30 text-blue-200 text-[10px] px-3 py-2 rounded-xl">
+                        🏫 <b>School-Only Update:</b> Visible exclusively to students and staff of <b>${escapeHtml(getSchoolNameById(loggedInUserData.schoolId))}</b>.
+                       </div>`;
+
                 contentEl.innerHTML = `
                     <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
-                        <p class="text-amber-400 font-bold">📢 Post Public Announcement / Admission Update</p>
-                        <select id="annCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="General Announcement">General Announcement</option><option value="Admission Update">Admission Update 🏛️</option></select>
+                        <p class="text-amber-400 font-bold">📢 ${isSuperAdmin ? 'Post Great Stand, Public, or School Update' : 'Post Update for Your Students'}</p>
+                        ${audienceSelectorHtml}
+                        <select id="annCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+                            <option value="General Announcement">General Announcement</option>
+                            <option value="Admission Update">Admission Update 🏛️</option>
+                            <option value="Exam / CBT Notice">Exam / CBT Notice 📝</option>
+                        </select>
                         <input type="text" id="annTitle" placeholder="Title" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
                             <label class="block text-[10px] font-bold text-slate-300 uppercase">Attach Image from Device (Optional)</label>
@@ -2993,9 +3130,9 @@
                             <img id="annImagePreview" alt="Selected update image preview" class="hidden w-full max-h-44 object-cover rounded-lg border border-slate-800">
                         </div>
                         <textarea id="annContent" placeholder="Content..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white h-20"></textarea>
-                        <button id="publishAnnBtn" onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Public Post 🚀</button>
+                        <button id="publishAnnBtn" onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Update 🚀</button>
                     </div>
-                    <div id="adminAnnList" class="space-y-2 max-h-40 overflow-y-auto text-xs">Loading...</div>
+                    <div id="adminAnnList" class="space-y-2 max-h-44 overflow-y-auto text-xs">Loading...</div>
                 `;
                 fetchAdminAnnouncements();
             }
@@ -3113,17 +3250,17 @@
             if (!isSuperAdminRole() || !schoolId || schoolId === 'great_stand_hq') return;
 
             const firstConfirm = confirm(
-                `Delete "${schoolName}"?\n\nClick OK to choose whether to also delete all users, notes, CBTs, results, timetables, and payments belonging to this school.`
+                `Delete school "${schoolName}"?\n\nNext you will choose whether to KEEP their notes, PDFs, and CBTs or wipe everything.`
             );
             if (!firstConfirm) return;
 
             const wipeData = confirm(
-                `Also permanently delete ALL records (students, tutors, notes, CBTs, results, payments) inside "${schoolName}"?\n\n• OK = Delete school AND all its records\n• Cancel = Delete only the school entry`
+                `Do you also want to WIPE all records inside "${schoolName}"?\n\n• Click CANCEL = Delete school ONLY and RETAIN all their notes, PDFs, CBTs, and records\n• Click OK = Permanently delete school AND all its users, notes, CBTs, results, and payments`
             );
 
             try {
                 if (wipeData) {
-                    const collectionsToClean = ['users', 'notes', 'cbts', 'cbtResults', 'timetable', 'payments', 'sessionReminders'];
+                    const collectionsToClean = ['users', 'notes', 'cbts', 'cbtResults', 'timetable', 'payments', 'sessionReminders', 'announcements'];
                     for (const colName of collectionsToClean) {
                         const snap = await db.collection(colName).where('schoolId', '==', schoolId).get();
                         const deletes = snap.docs.map(d => d.ref.delete());
@@ -3137,7 +3274,10 @@
                     selectedSuperAdminSchool = 'ALL';
                 }
                 await refreshSchoolsCache();
-                alert(`School "${schoolName}" has been deleted.`);
+                alert(wipeData
+                    ? `School "${schoolName}" and all its records have been deleted.`
+                    : `School "${schoolName}" has been removed. All its notes, PDFs, CBTs, and records have been RETAINED.`
+                );
                 loadModule('schools', true);
             } catch (err) {
                 alert('Could not delete school: ' + (err.message || err));
@@ -3787,13 +3927,14 @@
                     body,
                     resourceUrl,
                     fileName,
-                    schoolId: targetSchoolId,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }).then(() => {
+                })
+                .then(() => {
+                    alert('Note updated successfully!');
                     editingNoteId = null;
-                    alert('Note updated!');
                     loadModule('notes', true);
-                });
+                })
+                .catch(err => alert('Error updating note: ' + err.message));
             } else {
                 db.collection('notes').add({
                     title,
@@ -3805,293 +3946,135 @@
                     fileName,
                     schoolId: targetSchoolId,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                }).then(() => {
-                    alert('Note published!');
-                    loadModule('notes', true);
-                });
+                })
+                .then(() => { alert('Rich Note published!'); loadModule('notes', true); })
+                .catch(err => alert('Error publishing note: ' + err.message));
             }
         }
 
         function fetchAdminNotes() {
-            adminNotesCache = {};
             db.collection('notes').orderBy('createdAt', 'desc').get().then(snap => {
+                adminNotesCache = {};
                 let html = '';
                 snap.forEach(doc => {
                     let n = doc.data();
                     if (!belongsToActiveScope(n.schoolId)) return;
                     adminNotesCache[doc.id] = n;
-                    let metaParts = [n.subject];
-                    if(n.examFocus && n.examFocus !== 'All Exams') metaParts.push(n.examFocus);
-                    if(n.priority) metaParts.push(n.priority);
-                    if(isSuperAdminRole() && selectedSuperAdminSchool === 'ALL') metaParts.push(getSchoolNameById(n.schoolId));
+                    let examTag = n.examFocus && n.examFocus !== 'All Exams' ? ` • ${escapeHtml(n.examFocus)}` : '';
+                    let prioTag = n.priority ? ` • ${escapeHtml(n.priority)}` : '';
+                    let schoolTag = isSuperAdminRole() ? ` • 🏫 ${escapeHtml(getSchoolNameById(n.schoolId))}` : '';
                     html += `
-                        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
                             <div class="min-w-0">
                                 <span class="font-bold text-white block truncate">${escapeHtml(n.title)}</span>
-                                <span class="text-[10px] text-amber-400">${escapeHtml(metaParts.join(' • '))}</span>
+                                <span class="text-[10px] text-slate-400 block truncate">${escapeHtml(n.subject)}${examTag}${prioTag}${schoolTag}</span>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button onclick="startEditNote('${doc.id}')" class="text-amber-400 text-[10px] bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">Edit</button>
-                                <button onclick="db.collection('notes').doc('${doc.id}').delete().then(() => loadModule('notes', true));" class="text-red-400 text-[10px]">Delete</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="startEditNote('${doc.id}')" class="text-amber-400 text-[10px] bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">Edit</button>
+                                <button type="button" onclick="db.collection('notes').doc('${doc.id}').delete().then(() => loadModule('notes', true));" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">Delete</button>
                             </div>
                         </div>
                     `;
                 });
-                let el1 = document.getElementById('adminNotesList');
-                if(el1) el1.innerHTML = html || '<p class="text-slate-500 text-xs">No notes.</p>';
+                let el = document.getElementById('adminNotesList');
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No notes published yet.</p>';
             });
         }
 
-        function saveTimetableEntry() {
-            let subject = document.getElementById('ttSubject').value.trim();
-            let schedule = document.getElementById('ttSchedule').value.trim();
-            let tutor = document.getElementById('ttTutor').value.trim();
-            let link = document.getElementById('ttLink').value.trim();
-            if(!subject || !schedule) { alert('Enter subject and day/time.'); return; }
-            db.collection('timetable').add({ subject, schedule, tutor, link, schoolId: getTargetSchoolIdForWrite(), createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert('Schedule saved!'); loadModule('timetable', true); });
-        }
+        function extractQuestionsFromText(raw) {
+            let lines = String(raw || '')
+                .replace(/\r/g, '')
+                .replace(/([a-dA-D][\)\.]\s*[^\n]+?)(?=\s+[a-dA-D][\)\.]\s+)/g, '$1\n')
+                .split('\n');
 
-        function fetchAdminTimetable() {
-            db.collection('timetable').orderBy('createdAt', 'desc').get().then(snap => {
-                let html = '';
-                snap.forEach(doc => {
-                    let t = doc.data();
-                    if (!belongsToActiveScope(t.schoolId)) return;
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(t.subject)}</span><span class="text-[10px] text-amber-400">${escapeHtml(t.schedule)}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span></div><button onclick="db.collection('timetable').doc('${doc.id}').delete().then(() => loadModule('timetable', true));" class="text-red-400 text-[10px]">Delete</button></div>`;
-                });
-                let el = document.getElementById('adminTimetableList');
-                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No schedules added yet.</p>';
-            });
-        }
+            let questions = [];
+            let currentQ = null;
 
-        function recordPayment() {
-            let studentEmail = document.getElementById('payStudentEmail').value.trim();
-            let amount = document.getElementById('payAmount').value;
-            let purpose = document.getElementById('payPurpose').value.trim();
-            let term = document.getElementById('payTerm').value.trim();
-            if(!studentEmail || !amount || !purpose) { alert('Fill all fields.'); return; }
-            db.collection('payments').add({ studentEmail, amount, purpose, term, schoolId: getTargetSchoolIdForWrite(), createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-                .then(() => { alert('Payment recorded!'); loadModule('payments', true); });
-        }
+            for (let rawLine of lines) {
+                let line = rawLine.trim();
+                if (!line) continue;
 
-        function renderFilteredPayments() {
-            let q = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
-            let filtered = adminPaymentsCache.filter(item => {
-                let p = item.data;
-                if(!q) return true;
-                return String(p.studentEmail || '').toLowerCase().includes(q) ||
-                       String(p.purpose || '').toLowerCase().includes(q) ||
-                       String(p.term || '').toLowerCase().includes(q);
-            });
-            let html = '';
-            filtered.forEach(item => {
-                let p = item.data;
-                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(p.studentEmail)}</span><span class="text-[10px] text-slate-400">${escapeHtml(p.purpose)} (${escapeHtml(p.term || 'General')}) • ${escapeHtml(getSchoolNameById(p.schoolId))}</span></div><div class="text-right"><span class="font-bold text-emerald-400 block">₦${Number(p.amount).toLocaleString()}</span><button onclick="db.collection('payments').doc('${item.id}').delete().then(() => loadModule('payments', true));" class="text-red-400 text-[9px] underline">Delete</button></div></div>`;
-            });
-            let el = document.getElementById('adminPaymentsList');
-            if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No matching payment records.</p>';
-        }
-
-        function fetchAdminPayments() {
-            adminPaymentsCache = [];
-            db.collection('payments').orderBy('createdAt', 'desc').get().then(snap => {
-                snap.forEach(doc => {
-                    const d = doc.data();
-                    if (!belongsToActiveScope(d.schoolId)) return;
-                    adminPaymentsCache.push({ id: doc.id, data: d });
-                });
-                renderFilteredPayments();
-            });
-        }
-
-        async function postAnnouncement() {
-            let category = document.getElementById('annCategory').value;
-            let title = document.getElementById('annTitle').value.trim();
-            let fileInput = document.getElementById('annImageFile');
-            let content = document.getElementById('annContent').value.trim();
-            let publishBtn = document.getElementById('publishAnnBtn');
-            let statusEl = document.getElementById('annImageStatus');
-
-            if(!title || !content) { alert('Fill title and content.'); return; }
-
-            let imageUrl = '';
-            try {
-                if (fileInput && fileInput.files && fileInput.files[0]) {
-                    if (publishBtn) {
-                        publishBtn.disabled = true;
-                        publishBtn.innerText = 'Uploading Image...';
+                let qMatch = line.match(/^(?:Q(?:uestion)?\s*)?\d+[\)\.\:]\s*(.+)$/i);
+                if (qMatch) {
+                    if (currentQ && currentQ.q) {
+                        questions.push(currentQ);
                     }
-                    if (statusEl) {
-                        statusEl.textContent = 'Compressing and uploading image...';
-                        statusEl.classList.remove('hidden');
+                    currentQ = { q: qMatch[1].trim(), a: '', b: '', c: '', d: '', correct: 'A' };
+                    continue;
+                }
+
+                let optMatch = line.match(/^([a-dA-D])[\)\.\:]\s*(.+)$/);
+                if (optMatch && currentQ) {
+                    let letter = optMatch[1].toLowerCase();
+                    currentQ[letter] = optMatch[2].trim();
+                    continue;
+                }
+
+                let ansMatch = line.match(/^(?:Ans(?:wer)?|Correct)\s*[:\-]?\s*([a-dA-D])/i);
+                if (ansMatch && currentQ) {
+                    currentQ.correct = ansMatch[1].toUpperCase();
+                    continue;
+                }
+
+                if (currentQ) {
+                    if (!currentQ.a && !currentQ.b && !currentQ.c && !currentQ.d) {
+                        currentQ.q += ' ' + line;
+                    } else if (currentQ.d) {
+                        currentQ.d += ' ' + line;
+                    } else if (currentQ.c) {
+                        currentQ.c += ' ' + line;
+                    } else if (currentQ.b) {
+                        currentQ.b += ' ' + line;
+                    } else if (currentQ.a) {
+                        currentQ.a += ' ' + line;
                     }
-                    imageUrl = await uploadAnnouncementImageFile(fileInput.files[0]);
-                }
-
-                await db.collection('announcements').add({
-                    category,
-                    title,
-                    imageUrl,
-                    content,
-                    publicVisible: true,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                alert('Public post published!');
-                loadPublicUpdatesFeed();
-                loadModule('announcements', true);
-            } catch (err) {
-                alert('Could not publish post: ' + (err.message || err));
-            } finally {
-                if (publishBtn) {
-                    publishBtn.disabled = false;
-                    publishBtn.innerText = 'Publish Public Post 🚀';
-                }
-            }
-        }
-
-        function fetchAdminAnnouncements() {
-            db.collection('announcements').orderBy('createdAt', 'desc').get().then(snap => {
-                let html = '';
-                snap.forEach(doc => {
-                    let a = doc.data();
-                    let imgTag = a.imageUrl ? ` • 🖼️ Image Attached` : '';
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400 block truncate">${escapeHtml(a.category)}${imgTag}</span></div><button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadModule('announcements', true); });" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
-                });
-                document.getElementById('adminAnnList').innerHTML = html || '<p class="text-slate-500 text-xs">No announcements.</p>';
-            });
-        }
-
-        function loadDashboardFeed(containerId) {
-            db.collection('announcements').orderBy('createdAt', 'desc').limit(5).get().then(snap => {
-                let html = '';
-                snap.forEach(doc => {
-                    let a = doc.data();
-                    let imgHtml = a.imageUrl
-                        ? `<img src="${escapeHtml(a.imageUrl)}" alt="${escapeHtml(a.title || 'Update image')}" onerror="this.style.display='none'" class="w-full max-h-44 object-cover rounded-lg border border-slate-800 my-1">`
-                        : '';
-                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><span class="text-[9px] text-amber-400 font-bold uppercase tracking-wider block">${escapeHtml(a.category)}</span><span class="font-bold text-white text-xs block">${escapeHtml(a.title)}</span>${imgHtml}<p class="text-[11px] text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.content)}</p></div>`;
-                });
-                let el = document.getElementById(containerId);
-                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No active updates yet.</p>';
-            });
-        }
-
-        function parseQuestionsFromRawText(rawText) {
-            const normalized = String(rawText || '').replace(/\r/g, '\n');
-            const lines = normalized.split('\n').map(l => l.trim()).filter(Boolean);
-            const questions = [];
-            let current = null;
-
-            const pushCurrentIfValid = () => {
-                if (!current) return;
-                const hasQuestion = current.q.trim().length > 0;
-                const hasAtLeastTwoOptions = ['a', 'b', 'c', 'd'].filter(k => current[k].trim()).length >= 2;
-                const hasValidAnswer = ['A', 'B', 'C', 'D'].includes(current.correct);
-                if (hasQuestion && hasAtLeastTwoOptions && hasValidAnswer) {
-                    questions.push({
-                        q: current.q.trim(),
-                        a: current.a.trim(),
-                        b: current.b.trim(),
-                        c: current.c.trim(),
-                        d: current.d.trim(),
-                        correct: current.correct
-                    });
-                }
-            };
-
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-
-                const ansMatch = line.match(/^(?:ans(?:wer)?|correct(?:\s*answer)?|key)\s*[:=\-]\s*\(?([A-Da-d])\)?/i);
-                if (ansMatch) {
-                    if (current) current.correct = ansMatch[1].toUpperCase();
-                    continue;
-                }
-
-                const optMatch = line.match(/^\(?([A-Da-d])[\)\.\:\-]\s*(.+)$/);
-                if (optMatch && current) {
-                    const letter = optMatch[1].toLowerCase();
-                    current[letter] = optMatch[2].trim();
-                    current._lastField = letter;
-                    continue;
-                }
-
-                const qNumMatch = line.match(/^(?:Q(?:uestion)?\s*\d+|\d+)[\)\.\:\-]\s*(.+)$/i);
-                if (qNumMatch) {
-                    pushCurrentIfValid();
-                    current = { q: qNumMatch[1].trim(), a: '', b: '', c: '', d: '', correct: '', _lastField: 'q' };
-                    continue;
-                }
-
-                if (!current) {
-                    current = { q: line, a: '', b: '', c: '', d: '', correct: '', _lastField: 'q' };
-                } else if (current.correct && !current.a) {
-                    pushCurrentIfValid();
-                    current = { q: line, a: '', b: '', c: '', d: '', correct: '', _lastField: 'q' };
-                } else if (current.a && current.b && current.correct) {
-                    pushCurrentIfValid();
-                    current = { q: line, a: '', b: '', c: '', d: '', correct: '', _lastField: 'q' };
-                } else {
-                    const field = current._lastField || 'q';
-                    current[field] = `${current[field]} ${line}`.trim();
                 }
             }
 
-            pushCurrentIfValid();
+            if (currentQ && currentQ.q) {
+                questions.push(currentQ);
+            }
             return questions;
         }
 
         function previewParsedCBT() {
-            const rawText = document.getElementById('bulkQuestionsText').value.trim();
-            const previewBox = document.getElementById('cbtParsePreview');
-            if (!previewBox) return;
+            let rawText = document.getElementById('bulkQuestionsText').value;
+            let previewEl = document.getElementById('cbtParsePreview');
+            if(!previewEl) return;
+            let parsed = extractQuestionsFromText(rawText);
+            previewEl.classList.remove('hidden');
 
-            if (!rawText) {
-                alert('Paste your questions into the box first.');
+            if(parsed.length === 0) {
+                previewEl.innerHTML = `<p class="text-red-400 font-bold">No questions detected. Format like: 1. Question? A) Option A ... Answer: A</p>`;
                 return;
             }
 
-            const questions = parseQuestionsFromRawText(rawText);
-            previewBox.classList.remove('hidden');
+            let itemsHtml = parsed.slice(0, 5).map((q, i) => `
+                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800 space-y-1">
+                    <p class="font-bold text-white">Q${i+1}: ${escapeHtml(q.q)}</p>
+                    <p class="text-[10px] text-slate-400">A) ${escapeHtml(q.a)} | B) ${escapeHtml(q.b)} | C) ${escapeHtml(q.c)} | D) ${escapeHtml(q.d)}</p>
+                    <p class="text-[10px] text-emerald-400 font-bold">Answer: ${escapeHtml(q.correct)}</p>
+                </div>
+            `).join('');
 
-            if (questions.length === 0) {
-                previewBox.innerHTML = `<p class="text-red-400 font-bold">⚠️ 0 valid questions found. Make sure each question has options A) to D) and an "Answer: X" line.</p>`;
-                return;
-            }
-
-            let html = `<p class="text-emerald-400 font-bold">✅ Successfully parsed ${questions.length} question(s)!</p>`;
-            questions.slice(0, 5).forEach((q, idx) => {
-                html += `
-                    <div class="bg-slate-900 p-2 rounded-lg border border-slate-800 space-y-0.5">
-                        <span class="font-bold text-white block">Q${idx + 1}: ${escapeHtml(q.q)}</span>
-                        <span class="text-[10px] text-slate-400 block">A) ${escapeHtml(q.a)} | B) ${escapeHtml(q.b)} | C) ${escapeHtml(q.c)} | D) ${escapeHtml(q.d)}</span>
-                        <span class="text-[10px] text-amber-400 font-bold">Correct: ${escapeHtml(formatOptionChoice(q, q.correct))}</span>
-                    </div>
-                `;
-            });
-            if (questions.length > 5) {
-                html += `<p class="text-[10px] text-slate-400">...and ${questions.length - 5} more question(s) ready to publish.</p>`;
-            }
-            previewBox.innerHTML = html;
+            let moreNote = parsed.length > 5 ? `<p class="text-[10px] text-slate-400">+ ${parsed.length - 5} more parsed question(s)</p>` : '';
+            previewEl.innerHTML = `<p class="text-amber-400 font-bold">✅ Parsed ${parsed.length} Question(s):</p>${itemsHtml}${moreNote}`;
         }
 
         function parseAndSaveBulkCBT() {
             let title = document.getElementById('cbtTitle').value.trim();
-            let subject = document.getElementById('cbtSubject')?.value.trim() || '';
+            let subject = document.getElementById('cbtSubject').value.trim();
             let examFocus = document.getElementById('cbtExamFocus')?.value || 'All Exams';
             let priority = document.getElementById('cbtPriority')?.value || 'Core';
-            let duration = parseInt(document.getElementById('cbtDuration').value) || 15;
-            let rawText = document.getElementById('bulkQuestionsText').value.trim();
-            if(!title || !rawText) { alert('Enter Title and Questions.'); return; }
+            let duration = parseInt(document.getElementById('cbtDuration').value);
+            let rawText = document.getElementById('bulkQuestionsText').value;
+            let questions = extractQuestionsFromText(rawText);
 
-            let questions = parseQuestionsFromRawText(rawText);
-
-            if(questions.length === 0) {
-                alert('No valid questions parsed. Make sure each question has options A) to D) and an "Answer: X" line.');
+            if(!title || !duration || questions.length === 0) {
+                alert('Enter exam title, duration, and at least 1 valid question.');
                 return;
             }
+
             db.collection('cbts').add({
                 title,
                 subject,
@@ -4101,10 +4084,9 @@
                 questions,
                 schoolId: getTargetSchoolIdForWrite(),
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            }).then(() => {
-                alert(`Published ${questions.length} questions!`);
-                loadModule('cbts', true);
-            });
+            })
+            .then(() => { alert(`Published "${title}" with ${questions.length} questions!`); loadModule('cbts', true); })
+            .catch(err => alert('Error: ' + err.message));
         }
 
         function fetchAdminCBTs() {
@@ -4115,263 +4097,27 @@
                     if (!belongsToActiveScope(c.schoolId)) return;
                     let subTag = c.subject ? ` • ${escapeHtml(c.subject)}` : '';
                     let examTag = c.examFocus && c.examFocus !== 'All Exams' ? ` • ${escapeHtml(c.examFocus)}` : '';
-                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400">${c.questions ? c.questions.length : 0} Qs • ${c.duration}m${subTag}${examTag}</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete().then(() => loadModule('cbts', true));" class="text-red-400 text-[10px]">Delete</button></div>`;
+                    let schoolTag = isSuperAdminRole() ? ` • 🏫 ${escapeHtml(getSchoolNameById(c.schoolId))}` : '';
+                    html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(c.title)}</span><span class="text-[10px] text-slate-400">${c.duration} mins • ${c.questions ? c.questions.length : 0} Qs${subTag}${examTag}${schoolTag}</span></div><button onclick="db.collection('cbts').doc('${doc.id}').delete().then(() => loadModule('cbts', true));" class="text-red-400 text-[10px]">Delete</button></div>`;
                 });
                 let el = document.getElementById('adminCbtList');
-                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No CBTs.</p>';
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No active CBTs.</p>';
             });
-        }
-
-        function selectCbtAnswer(questionIndex, letter) {
-            if (!activeExamSession || isSubmittingExam) return;
-            activeExamSession.answers[questionIndex] = String(letter || '').toUpperCase();
-            renderCbtExamScreen();
-        }
-
-        function setCbtPage(pageIndex) {
-            if (!activeExamSession || isSubmittingExam) return;
-            const totalPages = Math.max(1, Math.ceil(activeExamSession.questions.length / CBT_QUESTIONS_PER_PAGE));
-            const clamped = Math.max(0, Math.min(totalPages - 1, pageIndex));
-            activeExamSession.currentPage = clamped;
-            activeExamSession.pageMode = 'questions';
-            renderCbtExamScreen();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openCbtPreviewScreen() {
-            if (!activeExamSession || isSubmittingExam) return;
-            activeExamSession.pageMode = 'preview';
-            renderCbtExamScreen();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function backToCbtQuestionsFromPreview() {
-            if (!activeExamSession || isSubmittingExam) return;
-            activeExamSession.pageMode = 'questions';
-            renderCbtExamScreen();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function jumpToCbtQuestion(questionIndex) {
-            if (!activeExamSession || isSubmittingExam) return;
-            const targetPage = Math.floor(questionIndex / CBT_QUESTIONS_PER_PAGE);
-            activeExamSession.currentPage = targetPage;
-            activeExamSession.pageMode = 'questions';
-            activeExamSession.mapOpen = false;
-            renderCbtExamScreen();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function toggleCbtQuestionMap() {
-            if (!activeExamSession || isSubmittingExam) return;
-            activeExamSession.mapOpen = !activeExamSession.mapOpen;
-            renderCbtExamScreen();
-        }
-
-        function renderCbtExamScreen() {
-            if (!activeExamSession) return;
-            const contentEl = document.getElementById('studentModuleContent');
-            if (!contentEl) return;
-
-            const questions = activeExamSession.questions;
-            const totalQ = questions.length;
-            const totalPages = Math.max(1, Math.ceil(totalQ / CBT_QUESTIONS_PER_PAGE));
-            const currentPage = Math.max(0, Math.min(totalPages - 1, activeExamSession.currentPage || 0));
-            activeExamSession.currentPage = currentPage;
-
-            const m = Math.floor(Math.max(0, activeExamSession.timeLeft) / 60);
-            const s = Math.max(0, activeExamSession.timeLeft) % 60;
-            const timeText = `${m}:${s < 10 ? '0' + s : s}`;
-
-            const answeredList = [];
-            const unansweredList = [];
-            questions.forEach((_, idx) => {
-                if (activeExamSession.answers[idx]) {
-                    answeredList.push(idx);
-                } else {
-                    unansweredList.push(idx);
-                }
-            });
-
-            if (activeExamSession.pageMode === 'preview') {
-                const answeredPills = answeredList.length > 0
-                    ? answeredList.map(idx => {
-                        const chosen = activeExamSession.answers[idx];
-                        return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Q${idx + 1} (${escapeHtml(chosen)})</button>`;
-                    }).join('')
-                    : `<p class="text-[11px] text-slate-500">No questions answered yet.</p>`;
-
-                const unansweredPills = unansweredList.length > 0
-                    ? unansweredList.map(idx => {
-                        return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/40 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Q${idx + 1}</button>`;
-                    }).join('')
-                    : `<p class="text-[11px] text-emerald-400 font-bold">🎉 Every question has been answered!</p>`;
-
-                contentEl.innerHTML = `
-                    <div class="space-y-4">
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/40 flex justify-between items-center gap-2">
-                            <div>
-                                <span class="text-[10px] font-black uppercase text-amber-400 block">📋 Final Exam Preview</span>
-                                <span class="text-xs text-slate-300">Review answered &amp; unanswered questions before final submission</span>
-                            </div>
-                            <span id="liveExamTimer" class="text-sm font-black text-red-400 bg-red-500/10 px-2.5 py-1 rounded-lg border border-red-500/30 shrink-0">${timeText}</span>
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2 text-center">
-                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-                                <span class="text-[9px] text-slate-400 uppercase font-bold block">Total</span>
-                                <span class="text-base font-black text-white">${totalQ}</span>
-                            </div>
-                            <div class="bg-slate-950 p-2.5 rounded-xl border border-emerald-500/30">
-                                <span class="text-[9px] text-emerald-400 uppercase font-bold block">Answered</span>
-                                <span class="text-base font-black text-emerald-400">${answeredList.length}</span>
-                            </div>
-                            <div class="bg-slate-950 p-2.5 rounded-xl border border-red-500/30">
-                                <span class="text-[9px] text-red-400 uppercase font-bold block">Unanswered</span>
-                                <span class="text-base font-black text-red-400">${unansweredList.length}</span>
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-red-500/30 space-y-2">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs font-extrabold text-red-400">⚠️ Unanswered Questions (${unansweredList.length})</span>
-                                <span class="text-[10px] text-slate-400">Tap any number to answer it</span>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5">${unansweredPills}</div>
-                        </div>
-
-                        <div class="bg-slate-950 p-3.5 rounded-xl border border-emerald-500/30 space-y-2">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs font-extrabold text-emerald-400">✅ Answered Questions (${answeredList.length})</span>
-                                <span class="text-[10px] text-slate-400">Tap any number to review</span>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5">${answeredPills}</div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" onclick="backToCbtQuestionsFromPreview()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-extrabold py-3 rounded-xl border border-slate-700 text-xs">
-                                ← Back to Questions
-                            </button>
-                            <button type="button" onclick="submitExam(false)" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3 rounded-xl text-xs">
-                                Final Submit Exam ✅
-                            </button>
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            const startIdx = currentPage * CBT_QUESTIONS_PER_PAGE;
-            const endIdx = Math.min(totalQ, startIdx + CBT_QUESTIONS_PER_PAGE);
-
-            let mapGridHtml = '';
-            if (activeExamSession.mapOpen) {
-                const buttons = questions.map((_, idx) => {
-                    const isAnswered = Boolean(activeExamSession.answers[idx]);
-                    const isOnCurrentPage = idx >= startIdx && idx < endIdx;
-                    let cls = isAnswered
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        : 'bg-slate-900 text-slate-300 border-slate-700';
-                    if (isOnCurrentPage) {
-                        cls += ' ring-2 ring-amber-400';
-                    }
-                    return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="text-[10px] font-bold py-1.5 rounded-lg border ${cls}">${idx + 1}</button>`;
-                }).join('');
-                mapGridHtml = `
-                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                        <div class="flex justify-between text-[10px] text-slate-400">
-                            <span>🟢 Answered: <b class="text-emerald-400">${answeredList.length}</b></span>
-                            <span>⚪ Unanswered: <b class="text-red-400">${unansweredList.length}</b></span>
-                        </div>
-                        <div class="grid grid-cols-6 gap-1.5">${buttons}</div>
-                    </div>
-                `;
-            }
-
-            let pageQuestionsHtml = '';
-            for (let idx = startIdx; idx < endIdx; idx++) {
-                const q = questions[idx];
-                const selectedLetter = activeExamSession.answers[idx] || '';
-                const optionsHtml = ['A', 'B', 'C', 'D'].map(letter => {
-                    const optText = q[letter.toLowerCase()];
-                    if (!optText) return '';
-                    const isSelected = selectedLetter === letter;
-                    return `
-                        <label onclick="selectCbtAnswer(${idx}, '${letter}')" class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition text-xs ${isSelected ? 'bg-amber-500/15 border-amber-400 text-white font-semibold' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'}">
-                            <input type="radio" name="q_${idx}" value="${letter}" ${isSelected ? 'checked' : ''} class="mt-0.5 accent-amber-400">
-                            <span><b class="text-amber-400">${letter})</b> ${escapeHtml(optText)}</span>
-                        </label>
-                    `;
-                }).join('');
-
-                pageQuestionsHtml += `
-                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
-                        <div class="flex justify-between items-center gap-2">
-                            <span class="text-[10px] font-black uppercase text-amber-400">Question ${idx + 1} of ${totalQ}</span>
-                            <span class="text-[10px] font-bold ${selectedLetter ? 'text-emerald-400' : 'text-slate-500'}">${selectedLetter ? `Selected: ${selectedLetter}` : 'Not answered'}</span>
-                        </div>
-                        <p class="font-bold text-white text-xs leading-relaxed">${escapeHtml(q.q)}</p>
-                        <div class="space-y-1.5">${optionsHtml}</div>
-                    </div>
-                `;
-            }
-
-            const isFirstPage = currentPage === 0;
-            const isLastPage = currentPage >= totalPages - 1;
-
-            contentEl.innerHTML = `
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 gap-2">
-                        <div>
-                            <span class="text-xs font-bold text-slate-200 block">Page ${currentPage + 1} of ${totalPages} • ${answeredList.length}/${totalQ} Answered</span>
-                            <button type="button" onclick="toggleCbtQuestionMap()" class="text-[10px] text-amber-400 underline font-bold mt-0.5">${activeExamSession.mapOpen ? 'Hide Question Grid ▲' : 'Show Question Grid ▼'}</button>
-                        </div>
-                        <span id="liveExamTimer" class="text-sm font-black text-red-400 bg-red-500/10 px-2.5 py-1 rounded-lg border border-red-500/30 shrink-0">${timeText}</span>
-                    </div>
-
-                    ${mapGridHtml}
-
-                    <div class="space-y-3">${pageQuestionsHtml}</div>
-
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                        <button type="button" onclick="setCbtPage(${currentPage - 1})" ${isFirstPage ? 'disabled' : ''} class="w-1/2 py-2.5 rounded-xl font-extrabold text-xs border ${isFirstPage ? 'bg-slate-950 text-slate-600 border-slate-900 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-700'}">
-                            ← Previous
-                        </button>
-                        ${isLastPage ? `
-                            <button type="button" onclick="openCbtPreviewScreen()" class="w-1/2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">
-                                Preview &amp; Submit 📋
-                            </button>
-                        ` : `
-                            <button type="button" onclick="setCbtPage(${currentPage + 1})" class="w-1/2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">
-                                Next →
-                            </button>
-                        `}
-                    </div>
-
-                    ${!isLastPage ? `
-                        <button type="button" onclick="openCbtPreviewScreen()" class="w-full bg-slate-950 hover:bg-slate-800 text-emerald-400 font-bold py-2 rounded-xl border border-emerald-500/30 text-[11px]">
-                            Review &amp; Submit Exam Early 📋
-                        </button>
-                    ` : ''}
-                </div>
-            `;
         }
 
         function startLiveExam(cbtId) {
             if(activeTimer) clearInterval(activeTimer);
             isSubmittingExam = false;
             db.collection('cbts').doc(cbtId).get().then(doc => {
-                let data = doc.data();
-                let questions = data.questions || [];
-                let durationMins = data.duration || 15;
-                let totalSeconds = durationMins * 60;
+                if(!doc.exists) return;
+                let c = doc.data();
+                let questions = c.questions || [];
+                let totalSeconds = c.duration * 60;
 
                 activeExamSession = {
                     cbtId,
-                    sharedResourceId: '',
-                    isSharedCbt: false,
-                    title: data.title,
-                    schoolId: data.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
+                    title: c.title,
+                    schoolId: c.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
                     questions,
                     answers: {},
                     currentPage: 0,
@@ -4381,16 +4127,13 @@
                 };
 
                 switchView('standardView');
-                document.getElementById('studentModuleTitle').innerText = `⏱️ Live CBT: ${data.title}`;
+                document.getElementById('studentModuleTitle').innerText = `⏱️ Live CBT: ${escapeHtml(c.title)}`;
                 renderCbtExamScreen();
 
                 activeTimer = setInterval(() => {
-                    if (!activeExamSession) {
-                        clearInterval(activeTimer);
-                        return;
-                    }
+                    if(!activeExamSession) { clearInterval(activeTimer); return; }
                     activeExamSession.timeLeft -= 1;
-                    if (activeExamSession.timeLeft < 0) {
+                    if(activeExamSession.timeLeft < 0) {
                         clearInterval(activeTimer);
                         submitExam(true);
                         return;
@@ -4398,9 +4141,167 @@
                     let m = Math.floor(activeExamSession.timeLeft / 60);
                     let s = activeExamSession.timeLeft % 60;
                     let tEl = document.getElementById('liveExamTimer');
-                    if (tEl) tEl.innerText = `${m}:${s < 10 ? '0' + s : s}`;
+                    if(tEl) tEl.innerText = `${m}:${s < 10 ? '0'+s : s}`;
                 }, 1000);
             });
+        }
+
+        function setCbtQuestionAnswer(qIndex, letter) {
+            if(!activeExamSession) return;
+            activeExamSession.answers[qIndex] = letter;
+        }
+
+        function goToCbtPage(pageIndex) {
+            if(!activeExamSession) return;
+            let totalPages = Math.max(1, Math.ceil(activeExamSession.questions.length / CBT_QUESTIONS_PER_PAGE));
+            activeExamSession.pageMode = 'questions';
+            activeExamSession.currentPage = Math.max(0, Math.min(pageIndex, totalPages - 1));
+            renderCbtExamScreen();
+        }
+
+        function openCbtSummaryPreview() {
+            if(!activeExamSession) return;
+            activeExamSession.pageMode = 'summary';
+            renderCbtExamScreen();
+        }
+
+        function jumpToQuestionFromSummary(qIndex) {
+            if(!activeExamSession) return;
+            activeExamSession.pageMode = 'questions';
+            activeExamSession.currentPage = Math.floor(qIndex / CBT_QUESTIONS_PER_PAGE);
+            renderCbtExamScreen();
+        }
+
+        function toggleCbtQuestionMap() {
+            if(!activeExamSession) return;
+            activeExamSession.mapOpen = !activeExamSession.mapOpen;
+            renderCbtExamScreen();
+        }
+
+        function renderCbtExamScreen() {
+            let contentEl = document.getElementById('studentModuleContent');
+            if(!activeExamSession || !contentEl) return;
+
+            let session = activeExamSession;
+            let totalQ = session.questions.length;
+            let perPage = CBT_QUESTIONS_PER_PAGE;
+            let totalPages = Math.max(1, Math.ceil(totalQ / perPage));
+            let currentPage = Math.max(0, Math.min(session.currentPage || 0, totalPages - 1));
+            session.currentPage = currentPage;
+
+            let m = Math.floor(session.timeLeft / 60);
+            let s = session.timeLeft % 60;
+            let timeStr = `${m}:${s < 10 ? '0'+s : s}`;
+
+            let answeredCount = 0;
+            for(let i = 0; i < totalQ; i++) {
+                if(session.answers[i]) answeredCount++;
+            }
+            let unansweredCount = totalQ - answeredCount;
+
+            let mapButtonsHtml = '';
+            for(let i = 0; i < totalQ; i++) {
+                let isAns = Boolean(session.answers[i]);
+                let cls = isAns
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    : 'bg-slate-900 text-amber-300 border-amber-500/30';
+                mapButtonsHtml += `<button type="button" onclick="jumpToQuestionFromSummary(${i})" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border ${cls}">Q${i+1}</button>`;
+            }
+
+            let bodyHtml = '';
+
+            if(session.pageMode === 'summary') {
+                let rowsHtml = '';
+                for(let i = 0; i < totalQ; i++) {
+                    let chosen = session.answers[i];
+                    let statusBadge = chosen
+                        ? `<span class="text-[10px] font-bold text-emerald-400">Answered (${escapeHtml(chosen)})</span>`
+                        : `<span class="text-[10px] font-bold text-amber-400">Unanswered</span>`;
+                    rowsHtml += `
+                        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2 text-xs">
+                            <span class="font-bold text-white">Question ${i+1}</span>
+                            <div class="flex items-center gap-2">
+                                ${statusBadge}
+                                <button type="button" onclick="jumpToQuestionFromSummary(${i})" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded font-bold">Go</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                bodyHtml = `
+                    <div class="space-y-3">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-1">
+                            <p class="text-xs font-extrabold text-amber-400">📋 Exam Summary Before Submission</p>
+                            <p class="text-[11px] text-slate-300">Answered: <b class="text-emerald-400">${answeredCount}</b> • Unanswered: <b class="text-amber-400">${unansweredCount}</b> • Total: <b>${totalQ}</b></p>
+                        </div>
+                        <div class="space-y-1.5 max-h-64 overflow-y-auto">${rowsHtml}</div>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="goToCbtPage(${currentPage})" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl text-xs border border-slate-700">← Back to Questions</button>
+                            <button type="button" onclick="submitExam(false)" class="w-1/2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 rounded-xl text-xs">Submit Exam ✅</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                let startIdx = currentPage * perPage;
+                let endIdx = Math.min(startIdx + perPage, totalQ);
+                let qCardsHtml = '';
+
+                for(let i = startIdx; i < endIdx; i++) {
+                    let q = session.questions[i];
+                    let picked = session.answers[i] || '';
+                    qCardsHtml += `
+                        <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                            <p class="font-bold text-white text-xs">Q${i+1}: ${escapeHtml(q.q)}</p>
+                            <div class="space-y-1.5 text-xs">
+                                <label class="flex items-center gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800 cursor-pointer"><input type="radio" name="q_ans_${i}" value="A" ${picked === 'A' ? 'checked' : ''} onchange="setCbtQuestionAnswer(${i}, 'A')"> A) ${escapeHtml(q.a)}</label>
+                                <label class="flex items-center gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800 cursor-pointer"><input type="radio" name="q_ans_${i}" value="B" ${picked === 'B' ? 'checked' : ''} onchange="setCbtQuestionAnswer(${i}, 'B')"> B) ${escapeHtml(q.b)}</label>
+                                <label class="flex items-center gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800 cursor-pointer"><input type="radio" name="q_ans_${i}" value="C" ${picked === 'C' ? 'checked' : ''} onchange="setCbtQuestionAnswer(${i}, 'C')"> C) ${escapeHtml(q.c)}</label>
+                                <label class="flex items-center gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800 cursor-pointer"><input type="radio" name="q_ans_${i}" value="D" ${picked === 'D' ? 'checked' : ''} onchange="setCbtQuestionAnswer(${i}, 'D')"> D) ${escapeHtml(q.d)}</label>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                let prevBtnHtml = currentPage > 0
+                    ? `<button type="button" onclick="goToCbtPage(${currentPage - 1})" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl text-xs border border-slate-700">← Previous</button>`
+                    : '';
+
+                let nextOrSummaryBtnHtml = (currentPage + 1 < totalPages)
+                    ? `<button type="button" onclick="goToCbtPage(${currentPage + 1})" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">Next →</button>`
+                    : `<button type="button" onclick="openCbtSummaryPreview()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 rounded-xl text-xs">Preview &amp; Submit 📋</button>`;
+
+                bodyHtml = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-[11px] text-slate-400">
+                            <span>Page <b class="text-white">${currentPage + 1}</b> of <b class="text-white">${totalPages}</b> (Q${startIdx + 1}–Q${endIdx})</span>
+                            <span>Answered: <b class="text-emerald-400">${answeredCount}/${totalQ}</b></span>
+                        </div>
+                        <div class="space-y-3">${qCardsHtml}</div>
+                        <div class="flex gap-2 pt-1">
+                            ${prevBtnHtml}
+                            ${nextOrSummaryBtnHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            contentEl.innerHTML = `
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-3 gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400 font-bold">Time Left:</span>
+                            <span id="liveExamTimer" class="text-sm font-black text-amber-400">${timeStr}</span>
+                        </div>
+                        <button type="button" onclick="toggleCbtQuestionMap()" class="text-[10px] bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg font-bold">
+                            ${session.mapOpen ? 'Hide Map' : 'Question Map'}
+                        </button>
+                    </div>
+                    <div class="${session.mapOpen ? 'flex' : 'hidden'} flex-wrap gap-1.5 bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">
+                        ${mapButtonsHtml}
+                    </div>
+                    ${bodyHtml}
+                </div>
+            `;
         }
 
         function submitExam(auto = false) {
@@ -4408,37 +4309,244 @@
             isSubmittingExam = true;
             if(activeTimer) clearInterval(activeTimer);
 
-            let { cbtId, sharedResourceId, isSharedCbt, schoolId, questions, answers } = activeExamSession;
+            let session = activeExamSession;
             let score = 0;
+            let total = session.questions.length;
 
-            questions.forEach((q, idx) => {
-                let chosen = answers[idx] || '';
-                if(chosen && chosen === String(q.correct || '').toUpperCase()) score++;
+            session.questions.forEach((q, i) => {
+                let ans = session.answers[i];
+                if(ans === q.correct) score++;
             });
-            let total = questions.length;
+
             let percentage = total > 0 ? Math.round((score / total) * 100) : 0;
 
-            activeExamSession = null;
-
             db.collection('cbtResults').add({
-                cbtId,
-                sharedResourceId: sharedResourceId || '',
-                isSharedCbt: Boolean(isSharedCbt),
-                schoolId: schoolId || loggedInUserData.schoolId || 'great_stand_hq',
-                studentEmail: auth.currentUser ? auth.currentUser.email : 'Student',
+                cbtId: session.cbtId,
+                sharedResourceId: session.sharedResourceId || '',
+                schoolId: session.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
+                studentEmail: auth.currentUser.email,
                 score,
                 total,
                 percentage,
-                answers,
+                answers: session.answers,
                 autoSubmitted: Boolean(auto),
                 submittedAt: firebase.firestore.FieldValue.serverTimestamp()
             }).then(() => {
+                activeExamSession = null;
                 isSubmittingExam = false;
-                alert(`${auto ? '⏰ Time expired or exam closed — your answers were automatically submitted!\n\n' : ''}Exam Submitted! You scored ${score}/${total} (${percentage}%).`);
+                alert(`${auto ? "Time expired! Exam auto-submitted." : "Exam submitted!"} Score: ${score}/${total} (${percentage}%)`);
                 loadStudentModule('results', true);
             }).catch(err => {
                 isSubmittingExam = false;
-                alert('Error saving result: ' + err.message);
+                alert('Error submitting exam: ' + err.message);
+            });
+        }
+
+        function saveTimetableEntry() {
+            let subject = document.getElementById('ttSubject').value.trim();
+            let schedule = document.getElementById('ttSchedule').value.trim();
+            let tutor = document.getElementById('ttTutor').value.trim();
+            let link = document.getElementById('ttLink').value.trim();
+            if(!subject || !schedule) { alert('Enter subject and schedule.'); return; }
+
+            db.collection('timetable').add({
+                subject,
+                schedule,
+                tutor,
+                link,
+                schoolId: getTargetSchoolIdForWrite(),
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => { alert('Schedule saved!'); loadModule('timetable', true); });
+        }
+
+        function fetchAdminTimetable() {
+            db.collection('timetable').orderBy('createdAt', 'desc').get().then(snap => {
+                let html = '';
+                snap.forEach(doc => {
+                    let t = doc.data();
+                    if (!belongsToActiveScope(t.schoolId)) return;
+                    let schoolTag = isSuperAdminRole() ? ` • 🏫 ${escapeHtml(getSchoolNameById(t.schoolId))}` : '';
+                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2"><div><span class="font-bold text-white block">${escapeHtml(t.subject)}</span><span class="text-[10px] text-slate-400">${escapeHtml(t.schedule)}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}${schoolTag}</span></div><button onclick="db.collection('timetable').doc('${doc.id}').delete().then(() => loadModule('timetable', true));" class="text-red-400 text-[10px] shrink-0">Delete</button></div>`;
+                });
+                let el = document.getElementById('adminTimetableList');
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No class timetable entries yet.</p>';
+            });
+        }
+
+        function recordPayment() {
+            let studentEmail = document.getElementById('payStudentEmail').value;
+            let amount = document.getElementById('payAmount').value;
+            let purpose = document.getElementById('payPurpose').value;
+            let term = document.getElementById('payTerm').value;
+            if(!studentEmail || !amount || !purpose) { alert('Fill student email, amount, and purpose.'); return; }
+
+            db.collection('payments').add({
+                studentEmail,
+                amount: Number(amount),
+                purpose,
+                term,
+                schoolId: getTargetSchoolIdForWrite(),
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => { alert('Payment recorded!'); loadModule('payments', true); });
+        }
+
+        function renderFilteredPayments() {
+            let listEl = document.getElementById('adminPaymentsList');
+            if(!listEl) return;
+            let q = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
+            let filtered = adminPaymentsCache.filter(item => {
+                if(!q) return true;
+                let em = String(item.data.studentEmail || '').toLowerCase();
+                let pu = String(item.data.purpose || '').toLowerCase();
+                return em.includes(q) || pu.includes(q);
+            });
+
+            let html = '';
+            filtered.forEach(item => {
+                let p = item.data;
+                let schoolTag = isSuperAdminRole() ? ` • 🏫 ${escapeHtml(getSchoolNameById(p.schoolId))}` : '';
+                html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(p.studentEmail)}</span><span class="text-[10px] text-slate-400">${escapeHtml(p.purpose)} (${escapeHtml(p.term || 'General')})${schoolTag}</span></div><div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">₦${Number(p.amount).toLocaleString()}</span><button onclick="db.collection('payments').doc('${item.id}').delete().then(() => loadModule('payments', true));" class="text-red-400 text-[10px]">Delete</button></div></div>`;
+            });
+            listEl.innerHTML = html || '<p class="text-slate-500 text-xs">No matching payments found.</p>';
+        }
+
+        function fetchAdminPayments() {
+            db.collection('payments').orderBy('timestamp', 'desc').get().then(snap => {
+                adminPaymentsCache = [];
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    if (!belongsToActiveScope(d.schoolId)) return;
+                    adminPaymentsCache.push({ id: doc.id, data: d });
+                });
+                renderFilteredPayments();
+            });
+        }
+
+        async function postAnnouncement() {
+            let category = document.getElementById('annCategory')?.value || 'General Announcement';
+            let title = document.getElementById('annTitle').value.trim();
+            let content = document.getElementById('annContent').value.trim();
+            let fileInput = document.getElementById('annImageFile');
+            let btn = document.getElementById('publishAnnBtn');
+            if(!title || !content) { alert('Fill title and content.'); return; }
+
+            let audience = 'school_only';
+            let targetSchoolId = getTargetSchoolIdForWrite();
+            if (isSuperAdminRole()) {
+                audience = document.getElementById('annAudience')?.value || 'great_stand_only';
+                if (audience === 'great_stand_only' || audience === 'public') {
+                    targetSchoolId = 'great_stand_hq';
+                }
+            } else {
+                audience = 'school_only';
+                targetSchoolId = loggedInUserData.schoolId || 'great_stand_hq';
+            }
+
+            const publicVisible = isSuperAdminRole() && audience === 'public';
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = 'Publishing...';
+            }
+
+            try {
+                let imageUrl = '';
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    imageUrl = await uploadAnnouncementImageFile(fileInput.files[0]);
+                }
+
+                await db.collection('announcements').add({
+                    category,
+                    title,
+                    content,
+                    imageUrl,
+                    audience,
+                    publicVisible,
+                    schoolId: targetSchoolId,
+                    authorRole: currentUserRole,
+                    authorEmail: auth.currentUser ? auth.currentUser.email : '',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                alert('Announcement published!');
+                loadPublicUpdatesFeed();
+                loadDashboardFeed('dashboardAnnouncementsFeed');
+                loadModule('announcements', true);
+            } catch (err) {
+                alert('Could not publish announcement: ' + (err.message || err));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = 'Publish Update 🚀';
+                }
+            }
+        }
+
+        function fetchAdminAnnouncements() {
+            const isSuperAdmin = isSuperAdminRole();
+            const mySchool = loggedInUserData.schoolId || 'great_stand_hq';
+
+            db.collection('announcements').orderBy('createdAt', 'desc').get().then(snap => {
+                let html = '';
+                snap.forEach(doc => {
+                    let a = doc.data();
+                    const aud = a.audience || (a.publicVisible === false ? 'school_only' : 'public');
+                    const docSchool = String(a.schoolId || 'great_stand_hq');
+
+                    if (!isSuperAdmin) {
+                        if (docSchool !== mySchool) return;
+                    } else if (selectedSuperAdminSchool !== 'ALL') {
+                        if (selectedSuperAdminSchool === 'great_stand_hq') {
+                            if (docSchool !== 'great_stand_hq' && aud !== 'public' && aud !== 'great_stand_only') return;
+                        } else if (docSchool !== selectedSuperAdminSchool) {
+                            return;
+                        }
+                    }
+
+                    let audLabel = aud === 'public'
+                        ? '🌐 Public Homepage + Great Stand'
+                        : (aud === 'great_stand_only'
+                            ? '🏛️ Great Stand HQ Only (Isolated)'
+                            : `🏫 ${escapeHtml(getSchoolNameById(docSchool))} Only`);
+
+                    html += `
+                        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
+                            <div class="min-w-0">
+                                <span class="font-bold text-white block truncate">${escapeHtml(a.title)}</span>
+                                <span class="text-[10px] text-amber-300 block truncate">${audLabel}${a.category ? ` • ${escapeHtml(a.category)}` : ''}${a.imageUrl ? ' • 🖼️ Image' : ''}</span>
+                            </div>
+                            <button onclick="db.collection('announcements').doc('${doc.id}').delete().then(() => { loadPublicUpdatesFeed(); loadDashboardFeed('dashboardAnnouncementsFeed'); loadModule('announcements', true); });" class="text-red-400 text-[10px] shrink-0">Delete</button>
+                        </div>
+                    `;
+                });
+                let el = document.getElementById('adminAnnList');
+                if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No announcements found for this view.</p>';
+            });
+        }
+
+        function loadDashboardFeed(targetId) {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            const viewerSchool = loggedInUserData.schoolId || 'great_stand_hq';
+            const superAdminView = isSuperAdminRole();
+
+            db.collection('announcements').orderBy('createdAt', 'desc').limit(20).get().then(snap => {
+                let html = '';
+                snap.forEach(doc => {
+                    let a = doc.data();
+                    if (!isAnnouncementVisibleToViewer(a, viewerSchool, superAdminView)) return;
+
+                    let aud = a.audience || (a.publicVisible === false ? 'school_only' : 'public');
+                    let badge = aud === 'public'
+                        ? `<span class="text-[9px] bg-blue-500/15 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded font-bold">Public + Great Stand</span>`
+                        : (aud === 'great_stand_only'
+                            ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold">Great Stand HQ Only</span>`
+                            : `<span class="text-[9px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold">${escapeHtml(getSchoolNameById(a.schoolId))}</span>`);
+
+                    let imgTag = a.imageUrl ? `<img src="${escapeHtml(a.imageUrl)}" onerror="this.style.display='none'" class="w-full max-h-40 object-cover rounded-lg my-2 border border-slate-800">` : '';
+                    html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><div class="flex justify-between items-center gap-2"><span class="font-bold text-amber-400 text-xs truncate">${escapeHtml(a.title)}</span>${badge}</div>${imgTag}<p class="text-slate-200 text-xs leading-relaxed">${escapeHtml(a.content)}</p></div>`;
+                });
+                el.innerHTML = html || '<p class="text-slate-500 text-xs">No updates available.</p>';
             });
         }
 
@@ -4447,110 +4555,126 @@
             let email = document.getElementById('loginEmail').value;
             let password = document.getElementById('loginPassword').value;
             let errBox = document.getElementById('loginError');
-            errBox.classList.add('hidden');
+            let infoBox = document.getElementById('loginInfo');
+            if (errBox) errBox.classList.add('hidden');
+            if (infoBox) infoBox.classList.add('hidden');
+
             auth.signInWithEmailAndPassword(email, password)
                 .then(cred => routeUser(cred.user.uid))
-                .catch(err => { errBox.innerText = err.message; errBox.classList.remove('hidden'); });
-        }
-
-        function handleLogout() {
-            if (activeExamSession && !isSubmittingExam) {
-                submitExam(true);
-            }
-            if(activeTimer) clearInterval(activeTimer);
-            auth.signOut().then(() => {
-                switchView('homeView');
-                loadPublicUpdatesFeed();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
+                .catch(err => {
+                    if (errBox) {
+                        errBox.innerText = err.message;
+                        errBox.classList.remove('hidden');
+                    }
+                });
         }
 
         async function routeUser(uid) {
             await refreshSchoolsCache();
             db.collection('users').doc(uid).get().then(doc => {
-                let data = doc.exists ? doc.data() : { role: 'student', name: 'Student' };
-                loggedInUserData = data;
-                let role = data.role || 'student';
-                let lowerRole = String(role).toLowerCase();
-                currentUserRole = lowerRole;
-                let name = data.name || (auth.currentUser ? auth.currentUser.email.split('@')[0] : 'User');
-                let userSchoolId = data.schoolId || 'great_stand_hq';
-
-                if (lowerRole !== 'super_admin' && userSchoolId !== 'great_stand_hq') {
-                    const sc = schoolsCache[userSchoolId];
-                    if (sc && sc.status === 'suspended') {
-                        alert('Your school portal is currently suspended. Please contact Great Stand Educational Consult.');
-                        handleLogout();
-                        return;
-                    }
+                if(!doc.exists) {
+                    const userEmail = auth.currentUser ? auth.currentUser.email : '';
+                    db.collection('users').doc(uid).set({
+                        name: 'Student',
+                        email: userEmail,
+                        role: 'student',
+                        schoolId: 'great_stand_hq',
+                        status: 'active',
+                        assignedSubjects: [],
+                        targetExams: [],
+                        completedNotes: []
+                    }).then(() => routeUser(uid));
+                    return;
                 }
-
-                if(data.status === 'suspended') {
-                    alert('Your account has been suspended. Please contact the administrator.');
-                    handleLogout();
+                let u = doc.data();
+                if(u.status === 'suspended') {
+                    alert('Access Denied: Your account has been suspended.');
+                    auth.signOut();
+                    return;
+                }
+                const userSchoolId = u.schoolId || 'great_stand_hq';
+                if (userSchoolId !== 'great_stand_hq' && schoolsCache[userSchoolId] && schoolsCache[userSchoolId].status === 'suspended' && String(u.role || '').toLowerCase() !== 'super_admin') {
+                    alert('Access Denied: Your school workspace is currently suspended.');
+                    auth.signOut();
                     return;
                 }
 
-                populateMenu(lowerRole, name);
+                currentUserRole = u.role || 'student';
+                loggedInUserData = { ...u, schoolId: userSchoolId };
+                let lowerRole = String(currentUserRole).toLowerCase();
+
+                populateMenu(currentUserRole, u.name || 'User');
                 updateHeaderSchoolLabels();
 
-                if (lowerRole === 'super_admin' || lowerRole === 'school_admin' || lowerRole === 'tutor' || lowerRole === 'bursar') {
+                if (hasSchoolManagementAccess()) {
                     switchView('superAdminView');
-                    document.getElementById('superAdminName').innerText = name;
-                    applyPortalImages();
-                    populateSuperAdminSchoolSwitcher();
-                    loadDashboardFeed('dashboardAnnouncementsFeed');
-
-                    let badge = document.getElementById('roleBadge');
-                    let subBadge = document.getElementById('roleSubBadge');
+                    document.getElementById('superAdminName').innerText = `Welcome, ${u.name || 'Staff'}`;
+                    const roleBadge = document.getElementById('roleBadge');
+                    const roleSubBadge = document.getElementById('roleSubBadge');
                     if (lowerRole === 'super_admin') {
-                        badge.innerText = "Super Admin";
-                        subBadge.innerText = "Master Control";
-                        loadModule('schools', true);
+                        roleBadge.innerText = 'Super Admin';
+                        roleBadge.className = 'bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        roleSubBadge.innerText = 'Master Control';
+                        populateSuperAdminSchoolSwitcher();
                     } else if (lowerRole === 'school_admin') {
-                        badge.innerText = "School Admin";
-                        subBadge.innerText = "School Management";
-                        loadModule('dashboard', true);
+                        roleBadge.innerText = 'School Admin';
+                        roleBadge.className = 'bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        roleSubBadge.innerText = getSchoolNameById(userSchoolId);
+                        const swBox = document.getElementById('superAdminSchoolSwitcherBox');
+                        if (swBox) swBox.classList.add('hidden');
                     } else if (lowerRole === 'tutor') {
-                        badge.innerText = "Academic Tutor";
-                        subBadge.innerText = "Academic Portal";
-                        loadModule('dashboard', true);
-                    } else if (lowerRole === 'bursar') {
-                        badge.innerText = "School Bursar";
-                        subBadge.innerText = "Bursary Access";
-                        loadModule('payments', true);
+                        roleBadge.innerText = 'Tutor';
+                        roleBadge.className = 'bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        roleSubBadge.innerText = getSchoolNameById(userSchoolId);
+                        const swBox = document.getElementById('superAdminSchoolSwitcherBox');
+                        if (swBox) swBox.classList.add('hidden');
+                    } else {
+                        roleBadge.innerText = 'Bursar';
+                        roleBadge.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+                        roleSubBadge.innerText = getSchoolNameById(userSchoolId);
+                        const swBox = document.getElementById('superAdminSchoolSwitcherBox');
+                        if (swBox) swBox.classList.add('hidden');
                     }
+
+                    applyPortalImages();
+                    loadDashboardFeed('dashboardAnnouncementsFeed');
+                    loadModule(lowerRole === 'bursar' ? 'payments' : 'dashboard', true);
                 } else {
                     switchView('standardView');
-                    document.getElementById('standardUserName').innerText = name;
+                    document.getElementById('standardUserName').innerText = `Welcome, ${u.name || 'Student'}`;
                     renderStudentExamBadges();
                     loadStudentModule('dashboard', true);
                 }
-            }).catch(() => switchView('homeView'));
+            });
         }
 
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && activeExamSession && !isSubmittingExam) {
-                submitExam(true);
-            }
-        });
+        function handleLogout() {
+            if(activeTimer) clearInterval(activeTimer);
+            activeExamSession = null;
+            isSubmittingExam = false;
+            currentUserRole = 'student';
+            loggedInUserData = {};
+            selectedSuperAdminSchool = 'ALL';
+            auth.signOut().then(() => {
+                switchView('homeView');
+                loadPublicUpdatesFeed();
+            });
+        }
 
-        window.addEventListener('pagehide', () => {
-            if (activeExamSession && !isSubmittingExam) {
-                submitExam(true);
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                routeUser(user.uid);
+            } else {
+                switchView('homeView');
+                loadPublicUpdatesFeed();
             }
         });
 
         applyHomepageMedia();
+        applyPortalImages();
         loadSavedPortalAiConfig();
         loadPublicUpdatesFeed();
-        auth.onAuthStateChanged(user => {
-            if(user) {
-                routeUser(user.uid);
-            } else {
-                switchView('homeView');
-            }
-        });
+        switchView('homeView');
     </script>
 </body>
 </html>
