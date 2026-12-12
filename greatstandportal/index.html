@@ -2271,8 +2271,10 @@
                             </div>
                         </div>
 
+                        <p id="noteImgUploadStatus" class="hidden text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded-lg"></p>
                         <div id="noteBody" contenteditable="true" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white h-44 overflow-y-auto leading-relaxed text-xs focus:outline-none focus:border-amber-400" style="outline: none;"></div>
                         
+                        <input type="file" id="noteImgFile" accept="image/*" onchange="handleNoteImageUpload(this)" class="hidden">
                         <input type="file" id="notePdfFile" accept=".pdf" class="w-full text-xs text-slate-400">
                         <button id="saveNoteBtn" type="button" onclick="publishRichNote()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Note 📖</button>
                     </div>
@@ -2633,6 +2635,47 @@
             }
         }
 
+        async function handleNoteImageUpload(inputEl) {
+            const editor = document.getElementById('noteBody');
+            const statusEl = document.getElementById('noteImgUploadStatus');
+            const file = inputEl && inputEl.files && inputEl.files[0];
+            if (!editor || !file) return;
+
+            if (statusEl) {
+                statusEl.textContent = 'Compressing and uploading image...';
+                statusEl.classList.remove('hidden');
+            }
+
+            try {
+                const { blob, dataUrl } = await compressImageFile(file, 850, 0.72);
+                let finalSrc = dataUrl;
+
+                const cleanName = String(file.name || 'note_image.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+                const path = `notes_images/${Date.now()}_${cleanName}`;
+                try {
+                    const ref = storage.ref().child(path);
+                    await ref.put(blob, { contentType: 'image/jpeg' });
+                    finalSrc = await ref.getDownloadURL();
+                } catch (storageErr) {
+                    if (!dataUrl || dataUrl.length >= 380000) {
+                        throw new Error(storageErr.message || 'Image upload failed.');
+                    }
+                }
+
+                insertHtmlAtSelection(
+                    editor,
+                    `<img src="${escapeHtml(finalSrc)}" alt="${escapeHtml(file.name || 'Note Image')}" style="max-width:100%; border-radius:8px; margin:8px 0;" /><p><br></p>`
+                );
+            } catch (err) {
+                alert('Could not insert image: ' + (err.message || err));
+            } finally {
+                if (statusEl) {
+                    statusEl.classList.add('hidden');
+                    statusEl.textContent = '';
+                }
+            }
+        }
+
         function formatNoteText(type) {
             let editor = document.getElementById('noteBody');
             if(!editor) return;
@@ -2678,9 +2721,12 @@
             }
 
             if(type === 'img') {
-                let url = prompt('Enter Image URL:', 'https://images.unsplash.com/...');
-                if(!url) return;
-                insertHtmlAtSelection(editor, `<img src="${escapeHtml(url.trim())}" alt="Note Image" style="max-width:100%; border-radius:8px; margin:8px 0;" />`);
+                const imgInput = document.getElementById('noteImgFile');
+                if (imgInput) {
+                    imgInput.value = '';
+                    imgInput.click();
+                }
+                return;
             }
             else if(type === 'video') {
                 let url = prompt('Enter YouTube Embed URL or Video Link:', 'https://www.youtube.com/embed/...');
@@ -2895,6 +2941,7 @@
             let examSel = document.getElementById('noteExamFocus');
             let prioSel = document.getElementById('notePriority');
             let bodyEl = document.getElementById('noteBody');
+            let imgEl = document.getElementById('noteImgFile');
             let fileEl = document.getElementById('notePdfFile');
             if(heading) heading.innerText = '📚 Publish Rich Note & PDF';
             if(titleEl) titleEl.value = '';
@@ -2902,6 +2949,7 @@
             if(examSel) examSel.value = 'All Exams';
             if(prioSel) prioSel.value = 'Core';
             if(bodyEl) bodyEl.innerHTML = '';
+            if(imgEl) imgEl.value = '';
             if(fileEl) fileEl.value = '';
             if(btn) btn.innerText = 'Publish Note 📖';
             if(cancelBtn) cancelBtn.classList.add('hidden');
