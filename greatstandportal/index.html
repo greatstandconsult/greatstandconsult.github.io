@@ -2267,6 +2267,7 @@
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('img')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-2.5 py-1 rounded border border-slate-800 text-xs">🖼️ Image</button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('video')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-2.5 py-1 rounded border border-slate-800 text-xs">🎬 Video</button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('table')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-2.5 py-1 rounded border border-slate-800 text-xs">📊 Table</button>
+                                <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteText('deleteTable')" class="bg-red-950/70 hover:bg-red-900/70 text-red-300 font-bold px-2.5 py-1 rounded border border-red-800/50 text-xs">🗑️ Del Table</button>
                             </div>
                         </div>
 
@@ -2640,6 +2641,41 @@
             if(type === 'b') { document.execCommand('bold', false, null); return; }
             if(type === 'i') { document.execCommand('italic', false, null); return; }
             if(type === 'u') { document.execCommand('underline', false, null); return; }
+
+            if(type === 'deleteTable') {
+                const sel = window.getSelection();
+                const anchorNode = sel && sel.rangeCount > 0 ? sel.getRangeAt(0).startContainer : null;
+                const element = anchorNode
+                    ? (anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement)
+                    : null;
+                const targetTable = element ? element.closest('table') : null;
+
+                if (targetTable) {
+                    const wrapper = targetTable.parentElement;
+                    if (wrapper && wrapper !== editor && wrapper.tagName === 'DIV' && wrapper.children.length === 1) {
+                        wrapper.remove();
+                    } else {
+                        targetTable.remove();
+                    }
+                    return;
+                }
+
+                const tables = editor.querySelectorAll('table');
+                if (tables.length === 1) {
+                    const onlyTable = tables[0];
+                    const wrapper = onlyTable.parentElement;
+                    if (wrapper && wrapper !== editor && wrapper.tagName === 'DIV' && wrapper.children.length === 1) {
+                        wrapper.remove();
+                    } else {
+                        onlyTable.remove();
+                    }
+                } else if (tables.length > 1) {
+                    alert('Tap inside the table you want to remove first, then tap "🗑️ Del Table".');
+                } else {
+                    alert('No table found in the note.');
+                }
+                return;
+            }
 
             if(type === 'img') {
                 let url = prompt('Enter Image URL:', 'https://images.unsplash.com/...');
