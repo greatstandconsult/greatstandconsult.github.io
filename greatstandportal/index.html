@@ -725,6 +725,7 @@
     let adminCbtsCache = {};
     let adminPaymentsCache = [];
     let adminResultsCache = [];
+    let studentResultsCache = [];
     let studentsLookupCache = {};
     let studentLoadedNotes = [];
     let activeNoteSubjectFilter = 'all';
@@ -804,6 +805,21 @@
       }
       if (aud === 'public' || aud === 'great_stand_only') return false;
       return docSchool === activeSchool;
+    }
+
+    function resolveResultTopicAndSubject(r) {
+      const cachedCbt = r && r.cbtId && adminCbtsCache[r.cbtId] ? adminCbtsCache[r.cbtId] : null;
+      const topic = String(
+        (r && (r.examTitle || r.title || r.cbtTitle || r.topic)) ||
+        (cachedCbt && cachedCbt.title) ||
+        'CBT Practice Exam'
+      ).trim();
+      const subject = String(
+        (r && (r.subject || r.subjectName)) ||
+        (cachedCbt && cachedCbt.subject) ||
+        'General'
+      ).trim();
+      return { topic, subject };
     }
 
     async function refreshSchoolsCache() {
@@ -2071,6 +2087,7 @@
           sharedResourceId: doc.id,
           isSharedCbt: true,
           title: data.title || 'CBT Exam',
+          subject: data.subject || 'General',
           schoolId: loggedInUserData.schoolId || 'great_stand_hq',
           attemptNumber,
           questions: reshuffledQs,
@@ -2550,6 +2567,7 @@
           const seenTitles = new Set();
           cbtSnap.forEach(doc => {
             let c = doc.data();
+            adminCbtsCache[doc.id] = c;
             if (String(c.schoolId || 'great_stand_hq') !== studentSchoolId) return;
             if (studentDept && c.department && String(c.department).toLowerCase() !== studentDept.toLowerCase()) return;
             if (assignedCbts.length > 0 && !assignedCbts.includes(doc.id)) return;
@@ -2561,6 +2579,7 @@
           });
           sharedSnap.forEach(doc => {
             let s = doc.data() || {};
+            if (s.sourceId) adminCbtsCache[s.sourceId] = { ...(adminCbtsCache[s.sourceId] || {}), title: s.title, subject: s.subject };
             const targets = Array.isArray(s.targetSchools) ? s.targetSchools : [];
             const isForAll = s.shareWithAll === true || targets.length === 0;
             if (!isForAll && !targets.includes(studentSchoolId)) return;
@@ -2578,39 +2597,13 @@
       } else if (key === 'results') {
         titleEl.innerText = "🏆 My CBT Performance & Corrections";
         contentEl.innerHTML = `
-          <div class="flex justify-between items-center mb-3">
+          <div class="flex justify-between items-center gap-2 mb-3">
             <span class="text-[10px] text-slate-400">Pass mark: <b class="text-emerald-400">50%</b></span>
             <button type="button" onclick="downloadMyResultsTxt()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-lg">⬇️ Download Report (.TXT)</button>
           </div>
           <div id="studentResultsList" class="space-y-3 text-xs">Loading performance history...</div>
         `;
-        db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).get().then(snap => {
-          let html = '';
-          snap.forEach(doc => {
-            let r = doc.data();
-            let reviewBtnId = `rev_${doc.id}`;
-            let passed = Number(r.percentage || 0) >= CBT_PASS_MARK;
-            let autoTag = r.autoSubmitted ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold ml-1">Auto-Submitted</span>` : '';
-            let statusTag = `<span class="text-[9px] ${passed ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-red-500/15 text-red-300 border-red-500/30'} border px-1.5 py-0.5 rounded font-bold ml-1">${passed ? 'PASSED' : 'RETAKE (<50%)'}</span>`;
-            const retakeAction = r.sharedResourceId
-              ? `startSharedLiveExam('${r.sharedResourceId}')`
-              : `startLiveExam('${r.cbtId}')`;
-            html += `
-              <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
-                <div class="flex justify-between items-center">
-                  <div><span class="font-bold text-white block">Attempt #${r.attemptNumber || 1}${statusTag}${autoTag}</span><span class="text-[10px] text-slate-400">Score: ${r.score}/${r.total}</span></div>
-                  <span class="text-xs font-black ${passed ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span>
-                </div>
-                <div class="flex gap-2">
-                  <button onclick="toggleCorrectionReview('${doc.id}')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-2 rounded-lg border border-slate-800 text-xs">📖 View Corrections</button>
-                  ${!passed && (r.cbtId || r.sharedResourceId) ? `<button onclick="${retakeAction}" class="bg-amber-500 text-slate-950 font-extrabold px-3 py-2 rounded-lg text-xs">Retake 🔄</button>` : ''}
-                </div>
-                <div id="${reviewBtnId}" class="hidden space-y-2 pt-2 border-t border-slate-800"></div>
-              </div>
-            `;
-          });
-          document.getElementById('studentResultsList').innerHTML = html || '<p class="text-slate-500 text-xs">No exam results recorded yet.</p>';
-        });
+        fetchStudentResultsList();
       } else if (key === 'timetable') {
         titleEl.innerText = "📅 Live Class Timetable";
         contentEl.innerHTML = `<div id="studentTimetableList" class="space-y-2.5 text-xs">Loading class schedule...</div>`;
@@ -2662,6 +2655,86 @@
       }
     }
 
+    function fetchStudentResultsList() {
+      const listEl = document.getElementById('studentResultsList');
+      if (!listEl || !auth.currentUser) return;
+      Promise.all([
+        db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).get(),
+        db.collection('cbts').get()
+      ]).then(([snap, cbtSnap]) => {
+        cbtSnap.forEach(cd => {
+          if (!adminCbtsCache[cd.id]) adminCbtsCache[cd.id] = cd.data() || {};
+        });
+        studentResultsCache = [];
+        snap.forEach(doc => {
+          studentResultsCache.push({ id: doc.id, data: doc.data() || {} });
+        });
+        studentResultsCache.sort((a, b) => {
+          const ta = a.data.submittedAt && a.data.submittedAt.toMillis ? a.data.submittedAt.toMillis() : 0;
+          const tb = b.data.submittedAt && b.data.submittedAt.toMillis ? b.data.submittedAt.toMillis() : 0;
+          return tb - ta;
+        });
+
+        if (studentResultsCache.length === 0) {
+          listEl.innerHTML = '<p class="text-slate-500 text-xs">No exam results recorded yet.</p>';
+          return;
+        }
+
+        let html = '';
+        studentResultsCache.forEach(item => {
+          const r = item.data;
+          const reviewBtnId = `rev_${item.id}`;
+          const passed = Number(r.percentage || 0) >= CBT_PASS_MARK;
+          const { topic, subject } = resolveResultTopicAndSubject(r);
+          const autoTag = r.autoSubmitted ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold ml-1">Auto-Submitted</span>` : '';
+          const statusTag = `<span class="text-[9px] ${passed ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-red-500/15 text-red-300 border-red-500/30'} border px-1.5 py-0.5 rounded font-bold ml-1">${passed ? 'PASSED' : 'RETAKE (<50%)'}</span>`;
+          const retakeAction = r.sharedResourceId
+            ? `startSharedLiveExam('${r.sharedResourceId}')`
+            : `startLiveExam('${r.cbtId}')`;
+
+          html += `
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+              <div class="flex justify-between items-start gap-2">
+                <div class="min-w-0">
+                  <span class="font-bold text-white block truncate">${escapeHtml(topic)}</span>
+                  <span class="text-[10px] text-amber-300 font-semibold block">Subject: ${escapeHtml(subject)}</span>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">Attempt #${r.attemptNumber || 1} • Score: ${r.score}/${r.total}${statusTag}${autoTag}</span>
+                </div>
+                <div class="text-right shrink-0 space-y-1">
+                  <span class="text-xs font-black block ${passed ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span>
+                  <button type="button" onclick="deleteCbtResult('${item.id}', 'student')" class="text-red-400 hover:text-red-300 text-[10px] bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded font-bold">Delete</button>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="toggleCorrectionReview('${item.id}')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-2 rounded-lg border border-slate-800 text-xs">📖 View Corrections</button>
+                ${!passed && (r.cbtId || r.sharedResourceId) ? `<button onclick="${retakeAction}" class="bg-amber-500 text-slate-950 font-extrabold px-3 py-2 rounded-lg text-xs">Retake 🔄</button>` : ''}
+              </div>
+              <div id="${reviewBtnId}" class="hidden space-y-2 pt-2 border-t border-slate-800"></div>
+            </div>
+          `;
+        });
+        listEl.innerHTML = html;
+      }).catch(err => {
+        listEl.innerHTML = `<p class="text-red-400 text-xs">Could not load results: ${escapeHtml(err.message)}</p>`;
+      });
+    }
+
+    function deleteCbtResult(resultId, viewerType = 'student') {
+      if (!resultId) return;
+      if (!confirm('Delete this CBT practice result?')) return;
+      db.collection('cbtResults').doc(resultId).delete()
+        .then(() => {
+          if (viewerType === 'admin') {
+            adminResultsCache = adminResultsCache.filter(item => item.id !== resultId);
+            renderFilteredAdminResults();
+          } else {
+            studentResultsCache = studentResultsCache.filter(item => item.id !== resultId);
+            fetchStudentResultsList();
+          }
+        })
+        .catch(err => alert('Could not delete result: ' + err.message));
+    }
+
     function saveStudentTargetExams() {
       if(!auth.currentUser) return;
       let checked = Array.from(document.querySelectorAll('input[name="studentExamCheck"]:checked')).map(cb => cb.value);
@@ -2677,28 +2750,62 @@
         .catch(err => alert('Could not save exams: ' + err.message));
     }
 
-    function downloadMyResultsTxt() {
-      if (!auth.currentUser) return;
-      db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).get().then(snap => {
-        const lines = [`GREAT STAND EDUCATIONAL CONSULT — STUDENT CBT REPORT`, `Student: ${loggedInUserData.name || auth.currentUser.email}`, `Department: ${loggedInUserData.department || 'General'}`, `----------------------------------------`];
-        snap.forEach(doc => {
-          const r = doc.data() || {};
-          lines.push(`Attempt #${r.attemptNumber || 1}: ${r.score}/${r.total} (${r.percentage}%) - ${Number(r.percentage || 0) >= CBT_PASS_MARK ? 'PASSED' : 'RETAKE (<50%)'}`);
-        });
-        triggerTextDownload('Great_Stand_My_CBT_Report.txt', lines.join('\n'));
-      });
+    function triggerFileSaveToPhone(filename, content, mimeType = 'text/plain;charset=utf-8') {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1500);
+      } catch (_) {
+        const fallbackUrl = 'data:' + mimeType + ',' + encodeURIComponent(content);
+        const win = window.open(fallbackUrl, '_blank');
+        if (!win) {
+          alert('Please allow downloads in your browser settings to save the report to your phone.');
+        }
+      }
     }
 
-    function triggerTextDownload(filename, content) {
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+    function downloadMyResultsTxt() {
+      if (!auth.currentUser) return;
+      Promise.all([
+        db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).get(),
+        db.collection('cbts').get()
+      ]).then(([snap, cbtSnap]) => {
+        cbtSnap.forEach(cd => {
+          if (!adminCbtsCache[cd.id]) adminCbtsCache[cd.id] = cd.data() || {};
+        });
+        const email = auth.currentUser.email || 'Not provided';
+        const lines = [
+          `GREAT STAND EDUCATIONAL CONSULT — CBT RESULT REPORT`,
+          `Student Name: ${loggedInUserData.name || 'Student'}`,
+          `Student Email: ${email}`,
+          `Department: ${loggedInUserData.department || 'General'}`,
+          `Generated: ${new Date().toLocaleString()}`,
+          `========================================`
+        ];
+        if (snap.empty) {
+          lines.push(`No CBT results recorded yet.`);
+        } else {
+          snap.forEach(doc => {
+            const r = doc.data() || {};
+            const { topic, subject } = resolveResultTopicAndSubject(r);
+            const pct = Number(r.percentage || 0);
+            const status = pct >= CBT_PASS_MARK ? 'PASSED' : 'RETAKE (<50%)';
+            lines.push(
+              `Attempt #${r.attemptNumber || 1} | Student Email: ${r.studentEmail || email} | Topic: ${topic} | Subject: ${subject} | Score: ${r.score || 0}/${r.total || 0} (${pct}%) | Status: ${status}`
+            );
+          });
+        }
+        triggerFileSaveToPhone('Great_Stand_My_CBT_Report.txt', lines.join('\n'), 'text/plain;charset=utf-8');
+      }).catch(err => alert('Could not prepare report download: ' + err.message));
     }
 
     function toggleCorrectionReview(resultId) {
@@ -3140,14 +3247,20 @@
           <div class="space-y-3 text-xs">
             <div id="cbtResultsSummary" class="grid grid-cols-2 gap-2"></div>
             <div class="flex gap-2">
-              <input type="text" id="cbtResultSearch" oninput="renderFilteredAdminResults()" placeholder="Filter by student email..." class="flex-grow bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+              <input type="text" id="cbtResultSearch" oninput="renderFilteredAdminResults()" placeholder="Filter by email, topic, or subject..." class="flex-grow bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
               <button type="button" onclick="downloadGroupResultsCsv()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-2 rounded-xl text-[11px]">Group CSV</button>
             </div>
             <div id="adminCbtResultsList" class="space-y-2 max-h-60 overflow-y-auto text-xs">Loading student CBT results...</div>
           </div>
         `;
         adminResultsCache = [];
-        db.collection('cbtResults').orderBy('submittedAt', 'desc').get().then(snap => {
+        Promise.all([
+          db.collection('cbtResults').orderBy('submittedAt', 'desc').get(),
+          db.collection('cbts').get()
+        ]).then(([snap, cbtSnap]) => {
+          cbtSnap.forEach(cd => {
+            if (!adminCbtsCache[cd.id]) adminCbtsCache[cd.id] = cd.data() || {};
+          });
           snap.forEach(doc => {
             const d = doc.data();
             if (!belongsToActiveScope(d.schoolId)) return;
@@ -3190,251 +3303,305 @@
               <img id="annImagePreview" alt="Selected update image preview" class="hidden w-full max-h-44 object-cover rounded-lg border border-slate-800">
             </div>
             <textarea id="annContent" placeholder="Content..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white h-20"></textarea>
-            <button id="publishAnnBtn" onclick="postAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Update 🚀</button>
+            <button id="publishAnnBtn" type="button" onclick="publishAnnouncement()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Publish Update 🚀</button>
           </div>
-          <div id="adminAnnList" class="space-y-2 max-h-44 overflow-y-auto text-xs">Loading...</div>
+          <div id="adminAnnouncementsList" class="space-y-2 max-h-48 overflow-y-auto text-xs">Loading posts...</div>
         `;
         fetchAdminAnnouncements();
-      } else if (key === 'analytics') {
-        contentEl.innerHTML = `<div class="space-y-2 text-xs"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center"><span class="text-[10px] text-slate-400 block font-bold">Scoped Revenue</span><span id="analyticsRev" class="text-lg font-black text-emerald-400">Calculating...</span></div></div>`;
-        db.collection('payments').get().then(snap => {
-          let total = 0;
-          snap.forEach(d => { if (belongsToActiveScope(d.data().schoolId)) total += Number(d.data().amount || 0); });
-          let el = document.getElementById('analyticsRev'); if(el) el.innerText = `₦${total.toLocaleString()}`;
-        });
       } else if (key === 'payments') {
         contentEl.innerHTML = `
           <div class="space-y-3 border-b border-slate-800 pb-4 text-xs">
-            <p class="text-amber-400 font-bold">💳 Record Student Payment</p>
-            <input type="email" id="payStudentEmail" placeholder="Student Email" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <input type="number" id="payAmount" placeholder="Amount (e.g. 45000)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <input type="text" id="payPurpose" placeholder="Purpose (e.g. Tutorial / School Fee)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <input type="text" id="payTerm" placeholder="Term / Cohort" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <button onclick="recordPayment()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save &amp; Generate Receipt 🧾</button>
+            <p class="text-amber-400 font-bold">💳 Record Student Payment (${escapeHtml(getSchoolNameById(getTargetSchoolIdForWrite()))})</p>
+            <select id="payStudentSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"><option value="">Loading students...</option></select>
+            <input type="text" id="payPurpose" placeholder="Purpose (e.g. JAMB Tutorial Fee)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+            <input type="number" id="payAmount" placeholder="Amount in Naira (e.g. 5000)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+            <input type="text" id="payTerm" placeholder="Term / Batch (e.g. 2026 UTME Batch)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
+            <button type="button" onclick="recordStudentPayment()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Record Payment 💳</button>
           </div>
-          <div class="space-y-2 text-xs">
-            <input type="text" id="paySearchInput" oninput="renderFilteredPayments()" placeholder="Search receipts by email or purpose..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <div id="adminPaymentsList" class="space-y-2 max-h-44 overflow-y-auto text-xs">Loading payments...</div>
-          </div>
+          <div id="adminPaymentsList" class="space-y-2 max-h-48 overflow-y-auto text-xs">Loading payments...</div>
         `;
+        db.collection('users').where('role', '==', 'student').get().then(snap => {
+          let opts = '<option value="">-- Select Student --</option>';
+          snap.forEach(d => {
+            let u = d.data();
+            if (!belongsToActiveScope(u.schoolId)) return;
+            opts += `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name || 'Student')} (${escapeHtml(u.email)})</option>`;
+          });
+          let sel = document.getElementById('payStudentSelect');
+          if (sel) sel.innerHTML = opts;
+        });
         fetchAdminPayments();
+      } else if (key === 'analytics') {
+        contentEl.innerHTML = `<div id="analyticsSummary" class="grid grid-cols-2 gap-2.5 text-xs mb-3"></div><div id="analyticsBreakdown" class="space-y-2 text-xs">Loading revenue &amp; academic analytics...</div>`;
+        Promise.all([db.collection('payments').get(), db.collection('cbtResults').get()]).then(([paySnap, resSnap]) => {
+          let totalRev = 0, payCount = 0;
+          paySnap.forEach(d => {
+            let p = d.data();
+            if (!belongsToActiveScope(p.schoolId)) return;
+            totalRev += Number(p.amount || 0);
+            payCount += 1;
+          });
+          let totalScorePct = 0, resCount = 0, passCount = 0;
+          resSnap.forEach(d => {
+            let r = d.data();
+            if (!belongsToActiveScope(r.schoolId)) return;
+            let pct = Number(r.percentage || 0);
+            totalScorePct += pct;
+            resCount += 1;
+            if (pct >= CBT_PASS_MARK) passCount += 1;
+          });
+          let avgPct = resCount > 0 ? Math.round(totalScorePct / resCount) : 0;
+          let passRate = resCount > 0 ? Math.round((passCount / resCount) * 100) : 0;
+          let sumEl = document.getElementById('analyticsSummary');
+          if (sumEl) {
+            sumEl.innerHTML = `
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="text-[10px] text-slate-400 uppercase block">Total Revenue</span><span class="text-base font-black text-emerald-400">₦${totalRev.toLocaleString()}</span></div>
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><span class="text-[10px] text-slate-400 uppercase block">CBT Pass Rate</span><span class="text-base font-black text-amber-400">${passRate}% (${passCount}/${resCount})</span></div>
+            `;
+          }
+          let brEl = document.getElementById('analyticsBreakdown');
+          if (brEl) brEl.innerHTML = `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1 text-slate-300"><div>• Logged Receipts: <b>${payCount}</b></div><div>• Recorded CBT Attempts: <b>${resCount}</b></div><div>• Average CBT Score: <b>${avgPct}%</b></div></div>`;
+        });
       } else if (key === 'settings') {
         if (!isSuperAdmin) {
-          contentEl.innerHTML = `<p class="text-xs text-slate-400 bg-slate-950 p-3 rounded-xl border border-slate-800">Portal-wide AI and branding settings are managed by Super Admin.</p>`;
+          contentEl.innerHTML = `<p class="text-xs text-red-400 bg-red-500/10 p-3 rounded-xl border border-red-500/20">Only Super Admin can change global portal &amp; AI settings.</p>`;
           return;
         }
         contentEl.innerHTML = `
           <div class="space-y-3 text-xs">
-            <label class="block text-[10px] font-bold text-slate-400 uppercase">Portal Name</label>
-            <input type="text" id="settingBrandName" value="${escapeHtml(document.getElementById('brandTitleText').innerText)}" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-              <span class="text-[10px] font-black text-emerald-400 uppercase block">🤖 Great Stand AI (Direct Gemini Setup)</span>
-              <input type="password" id="settingGeminiKey" value="${escapeHtml(GREAT_STAND_AI_CONFIG.geminiApiKey)}" placeholder="Gemini API Key (AIza...)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
-              <input type="text" id="settingGeminiModel" value="${escapeHtml(GREAT_STAND_AI_CONFIG.geminiModel || 'gemini-3.5-flash-lite')}" placeholder="Model (e.g. gemini-3.5-flash-lite)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
-              <input type="url" id="settingAiEndpoint" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl)}" placeholder="Optional custom backend URL" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
-              <label class="flex items-center gap-2 text-[11px] text-slate-200 pt-1"><input type="checkbox" id="settingEnableThinking" ${GREAT_STAND_AI_CONFIG.enableThinking !== false ? 'checked' : ''}><span>Enable thinking mode &amp; detailed responses</span></label>
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+              <p class="font-bold text-amber-400">🤖 Great Stand AI Connection Settings</p>
+              <p class="text-[10px] text-slate-400 leading-relaxed">Saved directly to Firestore so all students get detailed, thinking-enabled answers.</p>
+              <div>
+                <label class="block text-[10px] text-slate-300 font-bold mb-1">Gemini API Key</label>
+                <input type="password" id="cfgGeminiApiKey" value="${escapeHtml(GREAT_STAND_AI_CONFIG.geminiApiKey || '')}" placeholder="AIza..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-300 font-bold mb-1">Gemini Model</label>
+                <select id="cfgGeminiModel" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs">
+                  <option value="gemini-3.5-flash-lite" ${GREAT_STAND_AI_CONFIG.geminiModel === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite (Recommended Fast)</option>
+                  <option value="gemini-3.5-flash" ${GREAT_STAND_AI_CONFIG.geminiModel === 'gemini-3.5-flash' ? 'selected' : ''}>gemini-3.5-flash</option>
+                  <option value="gemini-3-flash-preview" ${GREAT_STAND_AI_CONFIG.geminiModel === 'gemini-3-flash-preview' ? 'selected' : ''}>gemini-3-flash-preview</option>
+                </select>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] text-slate-200 pt-1">
+                <input type="checkbox" id="cfgEnableThinking" ${GREAT_STAND_AI_CONFIG.enableThinking !== false ? 'checked' : ''} class="accent-amber-400">
+                <span>Enable Thinking Mode for Deeper, Multi-Part Answers</span>
+              </label>
+              <div>
+                <label class="block text-[10px] text-slate-300 font-bold mb-1">Custom Backend AI Endpoint URL (Optional)</label>
+                <input type="url" id="cfgAiEndpointUrl" value="${escapeHtml(GREAT_STAND_AI_CONFIG.endpointUrl || '')}" placeholder="https://your-ai-server.example.com/ask" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs">
+              </div>
             </div>
-            <label class="block text-[10px] font-bold text-slate-400 uppercase">Homepage Logo File / URL</label>
-            <input type="text" id="settingLogoUrl" value="${escapeHtml(HOMEPAGE_MEDIA.logoUrl)}" placeholder="logo.jpg or https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <label class="block text-[10px] font-bold text-slate-400 uppercase">Admin Avatar File / URL</label>
-            <input type="text" id="settingAdminAvatar" value="${escapeHtml(PORTAL_IMAGES.adminAvatarUrl)}" placeholder="https://..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-            <button onclick="saveSettings()" class="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl">Save Settings 💾</button>
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+              <p class="font-bold text-amber-400">🖼️ Portal Profile Image URL</p>
+              <div>
+                <label class="block text-[10px] text-slate-300 font-bold mb-1">Admin Profile Image URL (Optional)</label>
+                <input type="url" id="cfgAdminAvatarUrl" value="${escapeHtml(PORTAL_IMAGES.adminAvatarUrl || '')}" placeholder="https://example.com/admin-avatar.jpg" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-xs">
+              </div>
+            </div>
+            <button type="button" onclick="savePortalSettings()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl">Save Portal Settings 💾</button>
           </div>
         `;
       } else if (key === 'profile') {
-        contentEl.innerHTML = `
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs space-y-1.5">
-            <p class="font-bold text-white text-sm">${escapeHtml(loggedInUserData.name || 'Account')}</p>
-            <p class="text-slate-400">Role: ${escapeHtml(currentUserRole)}</p>
-            <p class="text-emerald-300">School: ${escapeHtml(getSchoolNameById(loggedInUserData.schoolId))}</p>
-            <p class="text-slate-400">Email: ${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}</p>
-          </div>
-        `;
+        contentEl.innerHTML = `<div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs"><span class="text-[10px] text-slate-400 uppercase font-bold block">Logged-In Account</span><span class="font-bold text-white text-sm block">${escapeHtml(loggedInUserData.name || 'User')}</span><span class="text-slate-400 block">${escapeHtml(auth.currentUser ? auth.currentUser.email : '')}</span><span class="text-amber-400 font-bold block uppercase">Role: ${escapeHtml(currentUserRole)}</span><span class="text-emerald-300 font-semibold block">School: ${escapeHtml(getSchoolNameById(loggedInUserData.schoolId))}</span></div>`;
       }
     }
 
+    // ==================== MULTI-SCHOOL DIRECTORY, APPROVALS & ACTIONS ====================
     async function createNewSchool() {
       if (!isSuperAdminRole()) { alert('Only Super Admin can create schools.'); return; }
       const name = (document.getElementById('newSchoolName')?.value || '').trim();
       const code = (document.getElementById('newSchoolCode')?.value || '').trim().toUpperCase();
-      if (!name || !code) { alert('Enter both School Name and School Code.'); return; }
-      const slug = code.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('school_' + Date.now());
+      if (!name) { alert('Enter a school name.'); return; }
+      const slug = (code || name)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '')
+        .slice(0, 28) || ('school_' + Date.now());
       const schoolId = `school_${slug}_${Math.floor(100 + Math.random() * 900)}`;
       try {
         await db.collection('schools').doc(schoolId).set({
-          name, code, status: 'active', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          name,
+          code,
+          status: 'active',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdBy: auth.currentUser ? auth.currentUser.email : 'super_admin'
         });
-        await refreshSchoolsCache();
-        selectedSuperAdminSchool = schoolId;
+        schoolsCache[schoolId] = { id: schoolId, name, code, status: 'active' };
         populateSuperAdminSchoolSwitcher();
-        updateHeaderSchoolLabels();
-        alert(`School "${name}" (${code}) created and activated!`);
+        alert(`School "${name}" created and approved!`);
+        document.getElementById('newSchoolName').value = '';
+        document.getElementById('newSchoolCode').value = '';
         renderSchoolsDirectory();
       } catch (err) {
         alert('Error creating school: ' + err.message);
       }
     }
 
-    async function setSchoolApprovalStatus(schoolId, newStatus) {
-      if (!isSuperAdminRole() || !schoolId) return;
+    async function setSchoolApprovalStatus(schoolId, nextStatus) {
+      if (!isSuperAdminRole()) return;
+      const sc = schoolsCache[schoolId] || {};
+      const labelMap = { active: 'Accept & Activate', rejected: 'Reject', suspended: 'Suspend' };
+      const label = labelMap[nextStatus] || nextStatus;
+      if (!confirm(`${label} school "${sc.name || schoolId}"?`)) return;
       try {
-        await db.collection('schools').doc(schoolId).set({ status: newStatus }, { merge: true });
+        await db.collection('schools').doc(schoolId).set({
+          status: nextStatus,
+          reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          reviewedBy: auth.currentUser ? auth.currentUser.email : 'super_admin'
+        }, { merge: true });
         const usersSnap = await db.collection('users').where('schoolId', '==', schoolId).get();
         const updates = [];
         usersSnap.forEach(uDoc => {
-          const uData = uDoc.data() || {};
-          if (newStatus === 'active' && (!uData.status || uData.status === 'pending' || uData.status === 'rejected')) {
-            updates.push(db.collection('users').doc(uDoc.id).set({ status: 'active' }, { merge: true }));
-          } else if (newStatus === 'rejected') {
-            updates.push(db.collection('users').doc(uDoc.id).set({ status: 'suspended' }, { merge: true }));
+          const uRole = String(uDoc.data().role || '').toLowerCase();
+          if (uRole === 'school_admin') {
+            updates.push(uDoc.ref.set({ status: nextStatus }, { merge: true }));
           }
         });
         await Promise.all(updates);
         await refreshSchoolsCache();
         renderSchoolsDirectory();
-        alert(`School status updated to: ${newStatus.toUpperCase()}`);
       } catch (err) {
-        alert('Could not update school approval status: ' + err.message);
+        alert('Error updating school status: ' + err.message);
+      }
+    }
+
+    async function deleteSchoolRecord(schoolId) {
+      if (!isSuperAdminRole() || !schoolId || schoolId === 'great_stand_hq') return;
+      const sc = schoolsCache[schoolId] || {};
+      if (!confirm(`Delete school "${sc.name || schoolId}" from directory?`)) return;
+      try {
+        await db.collection('schools').doc(schoolId).delete();
+        if (selectedSuperAdminSchool === schoolId) selectedSuperAdminSchool = 'ALL';
+        await refreshSchoolsCache();
+        renderSchoolsDirectory();
+      } catch (err) {
+        alert('Error deleting school: ' + err.message);
       }
     }
 
     async function renderSchoolsDirectory() {
-      const listEl = document.getElementById('schoolsDirectoryList');
-      if (!listEl) return;
+      const el = document.getElementById('schoolsDirectoryList');
+      if (!el) return;
       await refreshSchoolsCache();
-      const entries = Object.values(schoolsCache);
-      if (entries.length === 0) {
-        listEl.innerHTML = '<p class="text-slate-500 text-xs">No schools created yet.</p>';
+      const list = Object.values(schoolsCache);
+      if (list.length === 0) {
+        el.innerHTML = '<p class="text-slate-500 text-xs">No schools registered yet. Create one above or wait for school portal requests.</p>';
         return;
       }
-      listEl.innerHTML = entries.map(sc => {
-        const isSelected = selectedSuperAdminSchool === sc.id;
-        const status = sc.status || 'active';
-        const statusBadge = status === 'active'
-          ? '<span class="text-[9px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold ml-1">APPROVED</span>'
-          : status === 'pending'
-            ? '<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold ml-1">PENDING</span>'
-            : '<span class="text-[9px] bg-red-500/15 text-red-300 border border-red-500/30 px-1.5 py-0.5 rounded font-bold ml-1">REJECTED</span>';
-        const actionButtons = sc.id === 'great_stand_hq'
-          ? `<button type="button" onclick="handleSuperAdminSchoolSwitch('${escapeHtml(sc.id)}')" class="bg-slate-800 text-amber-300 px-2.5 py-1 rounded-lg text-[10px] font-bold">${isSelected ? 'Viewing ✓' : 'Switch To'}</button>`
+      el.innerHTML = list.map(sc => {
+        const st = String(sc.status || 'active').toLowerCase();
+        const badgeStyle = st === 'pending'
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+          : (st === 'rejected' || st === 'suspended'
+              ? 'bg-red-500/20 text-red-300 border-red-500/30'
+              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30');
+        const ownerLine = (sc.ownerName || sc.ownerPhone || sc.ownerEmail)
+          ? `<span class="text-[10px] text-slate-300 block">Admin: ${escapeHtml(sc.ownerName || '')}${sc.ownerPhone ? ` • 📞 ${escapeHtml(sc.ownerPhone)}` : ''}${sc.ownerEmail ? ` • ${escapeHtml(sc.ownerEmail)}` : ''}</span>`
+          : '';
+        const actionBtns = st === 'pending'
+          ? `
+            <button type="button" onclick="setSchoolApprovalStatus('${escapeHtml(sc.id)}', 'active')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Accept ✅</button>
+            <button type="button" onclick="setSchoolApprovalStatus('${escapeHtml(sc.id)}', 'rejected')" class="bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-[10px] font-bold px-2.5 py-1 rounded-lg">Reject ✕</button>
+          `
           : `
-            <button type="button" onclick="setSchoolApprovalStatus('${escapeHtml(sc.id)}', 'active')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">Accept ✓</button>
-            <button type="button" onclick="setSchoolApprovalStatus('${escapeHtml(sc.id)}', 'rejected')" class="bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-600/30 px-2.5 py-1 rounded-lg text-[10px] font-bold">Reject ✕</button>
-            <button type="button" onclick="handleSuperAdminSchoolSwitch('${escapeHtml(sc.id)}')" class="bg-slate-800 text-amber-300 px-2.5 py-1 rounded-lg text-[10px] font-bold">${isSelected ? 'Viewing ✓' : 'Switch To'}</button>
+            ${st !== 'active' ? `<button type="button" onclick="setSchoolApprovalStatus('${escapeHtml(sc.id)}', 'active')" class="bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2 py-1 rounded">Approve</button>` : ''}
+            ${st === 'active' ? `<button type="button" onclick="setSchoolApprovalStatus('${escapeHtml(sc.id)}', 'suspended')" class="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold px-2 py-1 rounded">Suspend</button>` : ''}
+            <button type="button" onclick="deleteSchoolRecord('${escapeHtml(sc.id)}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">Del</button>
           `;
         return `
-          <div class="bg-slate-950 p-3 rounded-xl border ${status === 'pending' ? 'border-amber-500/40' : isSelected ? 'border-amber-400' : 'border-slate-800'} space-y-2">
-            <div class="flex justify-between items-center gap-2">
+          <div class="bg-slate-950 p-3 rounded-xl border ${st === 'pending' ? 'border-amber-500/50' : 'border-slate-800'} space-y-2 text-xs">
+            <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
-                <span class="font-bold text-white block truncate">${escapeHtml(sc.name)}${statusBadge}</span>
-                <span class="text-[10px] text-slate-400">Code: ${escapeHtml(sc.code || 'N/A')}</span>
-                ${sc.ownerName ? `<span class="text-[10px] text-amber-200 block">Admin: ${escapeHtml(sc.ownerName)}${sc.ownerPhone ? ` • 📞 ${escapeHtml(sc.ownerPhone)}` : ''} (${escapeHtml(sc.ownerEmail || '')})</span>` : ''}
+                <span class="font-bold text-white block truncate">🏫 ${escapeHtml(sc.name)} ${sc.code ? `<span class="text-amber-400">(${escapeHtml(sc.code)})</span>` : ''}</span>
+                ${ownerLine}
               </div>
-              <div class="flex flex-wrap gap-1 shrink-0">${actionButtons}</div>
+              <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded border shrink-0 ${badgeStyle}">${escapeHtml(st)}</span>
             </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">${actionBtns}</div>
           </div>
         `;
       }).join('');
     }
 
-    function applyStudentSubjectsToCheckboxes(studentUid) {
-      const u = studentsLookupCache[studentUid] || {};
-      const assigned = Array.isArray(u.assignedSubjects) ? u.assignedSubjects : [];
-      const assignedCbts = Array.isArray(u.assignedCbts) ? u.assignedCbts : [];
-      const deptSel = document.getElementById('targetStudentDept');
-      if (deptSel) deptSel.value = u.department || '';
-      document.querySelectorAll('input[name="subjectCheck"]').forEach(cb => {
-        cb.checked = assigned.some(s => normalizeSubject(s) === normalizeSubject(cb.value));
-      });
-      document.querySelectorAll('input[name="cbtAssignCheck"]').forEach(cb => {
-        cb.checked = assignedCbts.includes(cb.value);
-      });
-    }
-
-    function saveStudentSubjects() {
-      let uid = document.getElementById('targetStudentSelect').value;
-      if(!uid) return alert('Select a student first.');
-      let dept = document.getElementById('targetStudentDept')?.value || '';
-      let checkedSubjects = Array.from(document.querySelectorAll('input[name="subjectCheck"]:checked')).map(cb => cb.value);
-      let checkedCbts = Array.from(document.querySelectorAll('input[name="cbtAssignCheck"]:checked')).map(cb => cb.value);
-      db.collection('users').doc(uid).set({ department: dept, assignedSubjects: checkedSubjects, assignedCbts: checkedCbts }, { merge: true })
-        .then(() => {
-          if (studentsLookupCache[uid]) {
-            studentsLookupCache[uid].department = dept;
-            studentsLookupCache[uid].assignedSubjects = checkedSubjects;
-            studentsLookupCache[uid].assignedCbts = checkedCbts;
-          }
-          alert('Department, subjects, and CBT exams assigned to student!');
-        })
-        .catch(err => alert('Error assigning subjects: ' + err.message));
+    function savePortalSettings() {
+      if (!isSuperAdminRole()) { alert('Only Super Admin can change portal settings.'); return; }
+      let apiKeyInput = document.getElementById('cfgGeminiApiKey');
+      let modelInput = document.getElementById('cfgGeminiModel');
+      let thinkingInput = document.getElementById('cfgEnableThinking');
+      let endpointInput = document.getElementById('cfgAiEndpointUrl');
+      let adminImgInput = document.getElementById('cfgAdminAvatarUrl');
+      let geminiApiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
+      let geminiModel = modelInput ? modelInput.value.trim() : 'gemini-3.5-flash-lite';
+      let enableThinking = thinkingInput ? Boolean(thinkingInput.checked) : true;
+      let endpointUrl = endpointInput ? endpointInput.value.trim() : '';
+      let adminAvatarUrl = adminImgInput ? adminImgInput.value.trim() : '';
+      GREAT_STAND_AI_CONFIG.geminiApiKey = geminiApiKey;
+      GREAT_STAND_AI_CONFIG.geminiModel = geminiModel;
+      GREAT_STAND_AI_CONFIG.enableThinking = enableThinking;
+      GREAT_STAND_AI_CONFIG.endpointUrl = endpointUrl;
+      PORTAL_IMAGES.adminAvatarUrl = adminAvatarUrl;
+      applyPortalImages();
+      db.collection('portalConfig').doc('ai').set({
+        geminiApiKey, geminiModel, enableThinking, endpointUrl, adminAvatarUrl,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: auth.currentUser ? auth.currentUser.email : 'super_admin'
+      }, { merge: true })
+      .then(() => alert('Portal settings saved to Firestore!'))
+      .catch(err => alert('Could not save settings to Firestore: ' + err.message));
     }
 
     async function createStudentAccountByTutor() {
-      if (!hasSchoolManagementAccess()) { alert('Only authorized staff can create student accounts.'); return; }
-      const name = (document.getElementById('tStudentName')?.value || '').trim();
-      const email = (document.getElementById('tStudentEmail')?.value || '').trim();
-      const pass = document.getElementById('tStudentPass')?.value || '';
-      const dept = document.getElementById('tStudentDept')?.value || '';
-      const selectedRole = isSchoolAdminRole() ? (document.getElementById('tAccountRole')?.value || 'student') : 'student';
+      let name = document.getElementById('tStudentName').value.trim();
+      let email = document.getElementById('tStudentEmail').value.trim();
+      let pass = document.getElementById('tStudentPass').value;
+      let dept = document.getElementById('tStudentDept')?.value || '';
+      let role = isSchoolAdminRole() ? (document.getElementById('tAccountRole')?.value || 'student') : 'student';
       const targetSchoolId = getTargetSchoolIdForWrite();
-      if (!name || !email || pass.length < 6) {
-        alert('Enter full name, valid email, and password (at least 6 characters).');
-        return;
-      }
+      if(!name || !email || pass.length < 6) { alert('Enter name, valid email, and password (min 6 chars).'); return; }
       let secondaryApp = null;
       try {
         secondaryApp = firebase.initializeApp(firebaseConfig, 'secondaryStudentCreate_' + Date.now());
-        const cred = await secondaryApp.auth().createUserWithEmailAndPassword(email, pass);
+        let cred = await secondaryApp.auth().createUserWithEmailAndPassword(email, pass);
         await db.collection('users').doc(cred.user.uid).set({
-          name, email, role: selectedRole, department: dept, schoolId: targetSchoolId,
-          status: 'active', assignedSubjects: [], assignedCbts: [], targetExams: [], completedNotes: [],
-          loginCount: 0, onlineMinutes: 0, noteReadMinutes: 0
+          name, email, role, department: dept, schoolId: targetSchoolId, status: 'active',
+          assignedSubjects: [], assignedCbts: [], targetExams: [], completedNotes: []
         });
-        await secondaryApp.auth().signOut();
-        alert(`Account created for ${name} (${email}) as ${selectedRole}.`);
+        alert(`${role} account created for ${name} (${getSchoolNameById(targetSchoolId)})!`);
         document.getElementById('tStudentName').value = '';
         document.getElementById('tStudentEmail').value = '';
         document.getElementById('tStudentPass').value = '';
+        if (document.getElementById('tStudentDept')) document.getElementById('tStudentDept').value = '';
         fetchTutorStudentList();
-      } catch (err) {
-        alert('Error creating account: ' + err.message);
-      } finally {
-        if (secondaryApp) { try { await secondaryApp.delete(); } catch (_) {} }
-      }
+      } catch (err) { alert('Error creating account: ' + err.message); }
+      finally { if (secondaryApp) { secondaryApp.delete().catch(() => {}); } }
     }
 
     function fetchTutorStudentList() {
-      const listEl = document.getElementById('tutorStudentList');
-      if (!listEl) return;
       db.collection('users').where('role', '==', 'student').get().then(snap => {
         let html = '';
         snap.forEach(doc => {
-          const u = doc.data();
+          let u = doc.data();
           if (!belongsToActiveScope(u.schoolId)) return;
-          const subs = Array.isArray(u.assignedSubjects) ? u.assignedSubjects : [];
-          html += `
-            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1">
-              <div class="flex justify-between items-center">
-                <span class="font-bold text-white">${escapeHtml(u.name || 'Student')} ${u.department ? `<span class="text-[9px] text-purple-300">[${escapeHtml(u.department)}]</span>` : ''}</span>
-                <span class="text-[9px] text-emerald-400 font-bold">${subs.length} subj</span>
-              </div>
-              <span class="text-[10px] text-slate-400 block">${escapeHtml(u.email)}</span>
-            </div>
-          `;
+          let deptBadge = u.department ? `<span class="text-[9px] bg-purple-500/15 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-bold">${escapeHtml(u.department)}</span>` : '';
+          let subs = (u.assignedSubjects && u.assignedSubjects.length > 0) ? escapeHtml(u.assignedSubjects.join(', ')) : 'No subjects yet';
+          html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1"><div class="flex justify-between items-center gap-2"><span class="font-bold text-white truncate">${escapeHtml(u.name || 'Student')} ${deptBadge}</span><span class="text-[9px] bg-emerald-500/15 text-emerald-300 px-1.5 py-0.5 rounded shrink-0">Active</span></div><span class="text-[10px] text-slate-400 block truncate">${escapeHtml(u.email)}</span><span class="text-[10px] text-amber-400 block truncate">Subjects: ${subs}</span></div>`;
         });
-        listEl.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts yet.</p>';
+        let el = document.getElementById('tutorStudentList');
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No student accounts yet.</p>';
       });
     }
 
     function saveSessionReminder() {
-      const title = (document.getElementById('remTitle')?.value || '').trim();
-      const text = (document.getElementById('remText')?.value || '').trim();
-      if (!title || !text) { alert('Enter both topic/session and note/reminder.'); return; }
-      db.collection('reminders').add({
-        title, text, schoolId: getTargetSchoolIdForWrite(),
-        authorEmail: auth.currentUser ? auth.currentUser.email : '',
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      let title = document.getElementById('remTitle').value.trim();
+      let text = document.getElementById('remText').value.trim();
+      if(!title || !text) { alert('Enter a reminder topic and note.'); return; }
+      db.collection('sessionReminders').add({
+        title, text, authorEmail: auth.currentUser ? auth.currentUser.email : '',
+        schoolId: getTargetSchoolIdForWrite(), createdAt: firebase.firestore.FieldValue.serverTimestamp()
       }).then(() => {
+        alert('Session reminder saved!');
         document.getElementById('remTitle').value = '';
         document.getElementById('remText').value = '';
         fetchSessionReminders();
@@ -3442,210 +3609,285 @@
     }
 
     function fetchSessionReminders() {
-      const listEl = document.getElementById('remindersList');
-      if (!listEl) return;
-      db.collection('reminders').orderBy('createdAt', 'desc').get().then(snap => {
+      db.collection('sessionReminders').orderBy('createdAt', 'desc').get().then(snap => {
         let html = '';
         snap.forEach(doc => {
-          const r = doc.data();
+          let r = doc.data();
           if (!belongsToActiveScope(r.schoolId)) return;
-          html += `
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-start gap-2">
-              <div><span class="font-bold text-white block">${escapeHtml(r.title)}</span><p class="text-[11px] text-slate-300 mt-0.5 whitespace-pre-line">${escapeHtml(r.text)}</p></div>
-              <button type="button" onclick="deleteReminder('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded">Del</button>
-            </div>
-          `;
+          html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1"><div class="flex justify-between items-start gap-2"><span class="font-bold text-amber-400">${escapeHtml(r.title)}</span><button onclick="deleteSessionReminder('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20">Del</button></div><p class="text-[11px] text-slate-300 whitespace-pre-line">${escapeHtml(r.text)}</p></div>`;
         });
-        listEl.innerHTML = html || '<p class="text-slate-500 text-xs">No reminders saved yet.</p>';
-      }).catch(() => { listEl.innerHTML = '<p class="text-slate-500 text-xs">No reminders saved yet.</p>'; });
+        let el = document.getElementById('remindersList');
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No session reminders saved yet.</p>';
+      }).catch(() => { let el = document.getElementById('remindersList'); if(el) el.innerHTML = '<p class="text-slate-500 text-xs">No session reminders saved yet.</p>'; });
     }
 
-    function deleteReminder(docId) {
-      if (confirm('Delete this reminder?')) db.collection('reminders').doc(docId).delete().then(fetchSessionReminders);
+    function deleteSessionReminder(id) {
+      if(confirm('Delete this session reminder?')) db.collection('sessionReminders').doc(id).delete().then(fetchSessionReminders);
     }
 
     async function createNewAccountCustom() {
-      if (!isSuperAdminRole()) { alert('Only Super Admin can create accounts across all roles.'); return; }
-      const name = document.getElementById('mUserName').value.trim();
-      const phone = (document.getElementById('mUserPhone')?.value || '').trim();
-      const email = document.getElementById('mUserEmail').value.trim();
-      const pass = document.getElementById('mUserPass').value;
-      const dept = document.getElementById('mUserDept')?.value || '';
-      const role = document.getElementById('mUserRole').value;
-      const schoolId = document.getElementById('mUserSchoolId')?.value || getTargetSchoolIdForWrite();
-      if(!name || !email || pass.length < 6) return alert('Enter name, email, and password (min 6 chars).');
+      if (!isSuperAdminRole()) { alert('Only Super Admin can create accounts here.'); return; }
+      let name = document.getElementById('mUserName').value.trim();
+      let phone = document.getElementById('mUserPhone')?.value.trim() || '';
+      let email = document.getElementById('mUserEmail').value.trim();
+      let pass = document.getElementById('mUserPass').value;
+      let dept = document.getElementById('mUserDept')?.value || '';
+      let role = document.getElementById('mUserRole').value;
+      let schoolId = document.getElementById('mUserSchoolId')?.value || getTargetSchoolIdForWrite();
+      if(!name || !email || pass.length < 6) { alert('Enter name, valid email, and password (min 6 chars).'); return; }
       let secondaryApp = null;
       try {
         secondaryApp = firebase.initializeApp(firebaseConfig, 'secondaryAdminCreate_' + Date.now());
-        const cred = await secondaryApp.auth().createUserWithEmailAndPassword(email, pass);
+        let cred = await secondaryApp.auth().createUserWithEmailAndPassword(email, pass);
         await db.collection('users').doc(cred.user.uid).set({
           name, phone, email, role, department: dept, schoolId, status: 'active',
-          assignedSubjects: [], assignedCbts: [], targetExams: [], completedNotes: [],
-          loginCount: 0, onlineMinutes: 0, noteReadMinutes: 0
+          assignedSubjects: [], assignedCbts: [], targetExams: [], completedNotes: []
         });
-        await secondaryApp.auth().signOut();
-        alert(`Account created for ${name} (${role}) in ${getSchoolNameById(schoolId)}.`);
+        alert(`Created ${role} account for ${name} (${getSchoolNameById(schoolId)})!`);
+        document.getElementById('mUserName').value = '';
+        if (document.getElementById('mUserPhone')) document.getElementById('mUserPhone').value = '';
+        document.getElementById('mUserEmail').value = '';
+        document.getElementById('mUserPass').value = '';
+        if (document.getElementById('mUserDept')) document.getElementById('mUserDept').value = '';
         fetchMasterUserList(document.getElementById('userRoleFilter')?.value || 'all');
-      } catch(e) {
-        alert('Error: ' + e.message);
-      } finally {
-        if (secondaryApp) { try { await secondaryApp.delete(); } catch (_) {} }
-      }
+      } catch (err) { alert('Error creating account: ' + err.message); }
+      finally { if (secondaryApp) { secondaryApp.delete().catch(() => {}); } }
     }
 
-    function fetchMasterUserList(roleFilter = 'all') {
-      const listEl = document.getElementById('masterUserList');
-      if (!listEl) return;
+    function fetchMasterUserList(filterRole = 'all') {
       db.collection('users').get().then(snap => {
         let html = '';
         snap.forEach(doc => {
-          const u = doc.data();
+          let u = doc.data();
+          let uRole = String(u.role || 'student').toLowerCase();
           if (!belongsToActiveScope(u.schoolId)) return;
-          const r = String(u.role || 'student').toLowerCase();
-          if (roleFilter !== 'all' && r !== roleFilter) return;
-          const isSuspended = u.status === 'suspended';
-          const isCurrent = auth.currentUser && doc.id === auth.currentUser.uid;
+          if(filterRole !== 'all' && uRole !== filterRole) return;
+          let st = u.status || 'active';
+          let badgeColor = uRole === 'super_admin'
+            ? 'text-red-400 bg-red-500/10 border-red-500/20'
+            : (uRole === 'school_admin' || uRole === 'tutor' || uRole === 'bursar'
+                ? 'text-amber-300 bg-amber-500/10 border-amber-500/20'
+                : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20');
           html += `
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-2">
               <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0">
-                  <span class="font-bold text-white block truncate">${escapeHtml(u.name || 'User')} ${u.department ? `<span class="text-[9px] text-purple-300">[${escapeHtml(u.department)}]</span>` : ''}</span>
+                  <span class="font-bold text-white block truncate">${escapeHtml(u.name || 'Unnamed User')} ${u.department ? `<span class="text-[9px] text-purple-300">[${escapeHtml(u.department)}]</span>` : ''}</span>
                   <span class="text-[10px] text-slate-400 block truncate">${escapeHtml(u.email)}</span>
-                  <span class="text-[9px] text-amber-300 block">School: ${escapeHtml(getSchoolNameById(u.schoolId))}</span>
+                  <span class="text-[9px] text-blue-300 block truncate">School: ${escapeHtml(getSchoolNameById(u.schoolId))}${u.phone ? ` • 📞 ${escapeHtml(u.phone)}` : ''}</span>
                 </div>
-                <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase ${isSuspended ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/15 text-emerald-300'}">${isSuspended ? 'Suspended' : escapeHtml(r)}</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded border uppercase shrink-0 ${badgeColor}">${escapeHtml(uRole)} • ${escapeHtml(st)}</span>
               </div>
-              ${isCurrent ? `<span class="text-[9px] text-slate-500 block">Current signed-in account</span>` : `
-                <div class="flex flex-wrap gap-1.5 pt-1">
-                  <select onchange="changeUserRole('${doc.id}', this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[10px] text-white">
-                    <option value="student" ${r === 'student' ? 'selected' : ''}>Student</option>
-                    <option value="school_admin" ${r === 'school_admin' ? 'selected' : ''}>School Admin</option>
-                    <option value="tutor" ${r === 'tutor' ? 'selected' : ''}>Tutor</option>
-                    <option value="bursar" ${r === 'bursar' ? 'selected' : ''}>Bursar</option>
-                    <option value="super_admin" ${r === 'super_admin' ? 'selected' : ''}>Super Admin</option>
-                  </select>
-                  <button type="button" onclick="toggleSuspendUser('${doc.id}', ${!isSuspended})" class="text-[10px] px-2 py-1 rounded font-bold ${isSuspended ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${isSuspended ? 'Activate' : 'Suspend'}</button>
-                  <button type="button" onclick="deleteUserProfile('${doc.id}')" class="text-[10px] px-2 py-1 rounded font-bold bg-red-500/20 text-red-400">Delete</button>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-900">
+                <select onchange="changeUserRole('${doc.id}', this.value)" class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[10px] text-white">
+                  <option value="student" ${uRole === 'student' ? 'selected' : ''}>Student</option>
+                  <option value="school_admin" ${uRole === 'school_admin' ? 'selected' : ''}>School Admin</option>
+                  <option value="tutor" ${uRole === 'tutor' ? 'selected' : ''}>Tutor</option>
+                  <option value="bursar" ${uRole === 'bursar' ? 'selected' : ''}>Bursar</option>
+                  <option value="super_admin" ${uRole === 'super_admin' ? 'selected' : ''}>Super Admin</option>
+                </select>
+                <div class="flex gap-1.5">
+                  <button onclick="toggleUserSuspended('${doc.id}', '${st}')" class="text-[10px] px-2 py-1 rounded border ${st === 'suspended' ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' : 'bg-amber-500/10 text-amber-300 border-amber-500/20'}">${st === 'suspended' ? 'Activate' : 'Suspend'}</button>
+                  <button onclick="deleteUserRecord('${doc.id}', '${escapeHtml(u.email || '')}')" class="text-[10px] px-2 py-1 rounded bg-red-500/10 text-red-400 border border-red-500/20">Delete</button>
                 </div>
-              `}
+              </div>
             </div>
           `;
         });
-        listEl.innerHTML = html || '<p class="text-slate-500 text-xs">No users found for this filter.</p>';
+        let el = document.getElementById('masterUserList');
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No users match this filter.</p>';
       });
     }
 
     function changeUserRole(uid, newRole) {
       if (!isSuperAdminRole()) return;
-      db.collection('users').doc(uid).set({ role: newRole }, { merge: true }).then(() => alert('Role updated to ' + newRole));
-    }
-    function toggleSuspendUser(uid, suspend) {
-      if (!isSuperAdminRole()) return;
-      db.collection('users').doc(uid).set({ status: suspend ? 'suspended' : 'active' }, { merge: true }).then(() => fetchMasterUserList(document.getElementById('userRoleFilter')?.value || 'all'));
-    }
-    function deleteUserProfile(uid) {
-      if (!isSuperAdminRole()) return;
-      if (confirm('Remove this user record from Firestore?')) db.collection('users').doc(uid).delete().then(() => fetchMasterUserList(document.getElementById('userRoleFilter')?.value || 'all'));
+      db.collection('users').doc(uid).set({ role: newRole }, { merge: true }).then(() => {
+        alert(`Role updated to ${newRole}.`);
+        fetchMasterUserList(document.getElementById('userRoleFilter')?.value || 'all');
+      });
     }
 
-    function formatNoteText(cmd) {
+    function toggleUserSuspended(uid, currentStatus) {
+      if (!isSuperAdminRole()) return;
+      let nextStatus = currentStatus === 'suspended' ? 'active' : 'suspended';
+      db.collection('users').doc(uid).set({ status: nextStatus }, { merge: true }).then(() => {
+        fetchMasterUserList(document.getElementById('userRoleFilter')?.value || 'all');
+      });
+    }
+
+    function deleteUserRecord(uid, email) {
+      if (!isSuperAdminRole()) return;
+      if(confirm(`Remove profile record for ${email || uid}?`)) {
+        db.collection('users').doc(uid).delete().then(() => {
+          fetchMasterUserList(document.getElementById('userRoleFilter')?.value || 'all');
+        });
+      }
+    }
+
+    function applyStudentSubjectsToCheckboxes(uid) {
+      let u = studentsLookupCache[uid] || {};
+      let assigned = Array.isArray(u.assignedSubjects) ? u.assignedSubjects : [];
+      let assignedSet = new Set(assigned.map(s => normalizeSubject(s)));
+      document.querySelectorAll('input[name="subjectCheck"]').forEach(cb => {
+        cb.checked = assignedSet.has(normalizeSubject(cb.value));
+      });
+      let assignedCbts = Array.isArray(u.assignedCbts) ? u.assignedCbts : [];
+      document.querySelectorAll('input[name="cbtAssignCheck"]').forEach(cb => {
+        cb.checked = assignedCbts.includes(cb.value);
+      });
+      let deptSel = document.getElementById('targetStudentDept');
+      if (deptSel) deptSel.value = u.department || '';
+    }
+
+    function saveStudentSubjects() {
+      let uid = document.getElementById('targetStudentSelect').value;
+      if(!uid) { alert('Select a student first!'); return; }
+      let checked = Array.from(document.querySelectorAll('input[name="subjectCheck"]:checked')).map(cb => cb.value);
+      let checkedCbts = Array.from(document.querySelectorAll('input[name="cbtAssignCheck"]:checked')).map(cb => cb.value);
+      let deptVal = document.getElementById('targetStudentDept')?.value || '';
+      db.collection('users').doc(uid).set({
+        assignedSubjects: checked,
+        assignedCbts: checkedCbts,
+        department: deptVal
+      }, { merge: true }).then(() => {
+        if (studentsLookupCache[uid]) {
+          studentsLookupCache[uid].assignedSubjects = checked;
+          studentsLookupCache[uid].assignedCbts = checkedCbts;
+          studentsLookupCache[uid].department = deptVal;
+        }
+        alert('Department, subjects & CBT assignments saved for student!');
+      });
+    }
+
+    function insertAtCursor(editor, htmlToInsert) {
+      if (!editor) return;
+      editor.focus();
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0);
+        if (editor.contains(range.commonAncestorContainer)) {
+          range.deleteContents();
+          const frag = range.createContextualFragment(htmlToInsert);
+          const lastNode = frag.lastChild;
+          range.insertNode(frag);
+          if (lastNode) {
+            const newRange = document.createRange();
+            newRange.setStartAfter(lastNode);
+            newRange.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(newRange);
+          }
+          prepareShapesInsideContainer(editor);
+          return;
+        }
+      }
+      editor.innerHTML += htmlToInsert;
+      prepareShapesInsideContainer(editor);
+    }
+
+    function applyWhiteNoteColor(fgColor, bgColor) {
+      const editor = document.getElementById('noteBody');
+      if (!editor) return;
+      editor.focus();
+      try {
+        document.execCommand('styleWithCSS', false, true);
+        if (fgColor) document.execCommand('foreColor', false, fgColor);
+        if (bgColor && bgColor !== 'transparent') document.execCommand('hiliteColor', false, bgColor);
+        else document.execCommand('hiliteColor', false, 'transparent');
+      } catch (_) {}
+    }
+
+    function insertWhiteNoteShape(shapeType) {
+      const editor = document.getElementById('noteBody');
+      if (!editor) return;
+      let shapeHtml = '';
+      if (shapeType === 'eqStep') {
+        shapeHtml = `<div class="gs-expandable-shape gs-eq-step"><div class="gs-shape-content" contenteditable="true"><b>Step:</b> Type equation or step here...</div></div><p><br></p>`;
+      } else if (shapeType === 'rect') {
+        shapeHtml = `<div class="gs-expandable-shape gs-shape-rect"><div class="gs-shape-content" contenteditable="true"><b>Rectangle Note:</b> Key formula or rule...</div></div><p><br></p>`;
+      } else if (shapeType === 'square') {
+        shapeHtml = `<div class="gs-expandable-shape gs-shape-square"><div class="gs-shape-content" contenteditable="true"><b>Box</b><br>Value</div></div><p><br></p>`;
+      } else if (shapeType === 'triangle') {
+        shapeHtml = `<div class="gs-expandable-shape gs-shape-triangle"><div class="gs-shape-content" contenteditable="true">Peak / Formula</div></div><p><br></p>`;
+      } else if (shapeType === 'circle') {
+        shapeHtml = `<div class="gs-expandable-shape gs-shape-circle"><div class="gs-shape-content" contenteditable="true"><b>Concept</b></div></div><p><br></p>`;
+      }
+      if (shapeHtml) insertAtCursor(editor, shapeHtml);
+    }
+
+    function formatNoteText(tag) {
       let editor = document.getElementById('noteBody');
       if (!editor) return;
       editor.focus();
-      if (cmd === 'b') document.execCommand('bold', false, null);
-      else if (cmd === 'i') document.execCommand('italic', false, null);
-      else if (cmd === 'u') document.execCommand('underline', false, null);
-      else if (cmd === 'img') {
+      if (tag === 'b') { document.execCommand('bold', false, null); return; }
+      if (tag === 'i') { document.execCommand('italic', false, null); return; }
+      if (tag === 'u') { document.execCommand('underline', false, null); return; }
+      if (tag === 'img') {
         let fileInput = document.getElementById('noteImgFile');
         if (fileInput) { fileInput.value = ''; fileInput.click(); }
-      } else if (cmd === 'video') {
-        let url = prompt('Paste YouTube or Video URL:');
-        if (url) {
-          let embedUrl = url.trim();
-          let ytWatch = embedUrl.match(/youtu\.be\/([a-zA-Z0-9_-]+)/) || embedUrl.match(/[?&]v=([a-zA-Z0-9_-]+)/);
-          if (ytWatch && ytWatch[1]) embedUrl = `https://www.youtube.com/embed/${ytWatch[1]}`;
-          let safeSrc = escapeHtml(embedUrl);
-          document.execCommand('insertHTML', false, `<div class="my-2"><iframe src="${safeSrc}" class="w-full h-44 rounded-lg border border-slate-300" allowfullscreen></iframe></div><p><br></p>`);
+        return;
+      }
+      if (tag === 'video') {
+        let vidUrl = prompt('Paste YouTube or video URL:');
+        if (vidUrl && vidUrl.trim()) {
+          let cleanUrl = vidUrl.trim();
+          let ytMatch = cleanUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+          if (ytMatch && ytMatch[1]) {
+            insertAtCursor(editor, `<div class="my-2"><iframe class="w-full h-44 rounded-lg border border-slate-300" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe></div><p><br></p>`);
+          } else if (/^https?:\/\//i.test(cleanUrl)) {
+            insertAtCursor(editor, `<div class="my-2"><video controls class="w-full max-h-48 rounded-lg border border-slate-300" src="${escapeHtml(cleanUrl)}"></video></div><p><br></p>`);
+          } else {
+            alert('Please enter a valid video or YouTube link starting with http:// or https://');
+          }
         }
-      } else if (cmd === 'deleteVideo') {
-        let iframes = editor.querySelectorAll('iframe');
-        if (iframes.length === 0) return alert('No embedded video found in this note.');
-        let lastFrame = iframes[iframes.length - 1];
-        let wrapper = lastFrame.closest('div');
-        if (wrapper && editor.contains(wrapper) && wrapper.querySelectorAll('iframe').length === 1 && (wrapper.innerText || '').trim() === '') wrapper.remove();
-        else lastFrame.remove();
-      } else if (cmd === 'table') {
-        document.execCommand('insertHTML', false, `<table style="width:100%; border-collapse:collapse; margin:8px 0; color:#000000; background:#ffffff;"><tr><th style="border:1px solid #475569; padding:6px; background:#e2e8f0; color:#000000;">Column 1</th><th style="border:1px solid #475569; padding:6px; background:#e2e8f0; color:#000000;">Column 2</th></tr><tr><td style="border:1px solid #475569; padding:6px; color:#000000;">Data 1</td><td style="border:1px solid #475569; padding:6px; color:#000000;">Data 2</td></tr></table><p><br></p>`);
-      } else if (cmd === 'deleteTable') {
+        return;
+      }
+      if (tag === 'deleteVideo') {
+        let targets = editor.querySelectorAll('video, iframe');
+        if (targets.length === 0) { alert('No video found in this note.'); return; }
+        targets.forEach(mediaEl => {
+          let wrapper = mediaEl.parentElement;
+          if (wrapper && wrapper !== editor && wrapper.children.length === 1 && wrapper.textContent.trim() === '') wrapper.remove();
+          else mediaEl.remove();
+        });
+        return;
+      }
+      if (tag === 'table') {
+        let tableHtml = `<table class="w-full border-collapse my-2 text-xs text-black"><thead><tr class="bg-slate-100"><th class="border border-slate-400 px-2 py-1 text-left">Column 1</th><th class="border border-slate-400 px-2 py-1 text-left">Column 2</th></tr></thead><tbody><tr><td class="border border-slate-400 px-2 py-1">Row 1 A</td><td class="border border-slate-400 px-2 py-1">Row 1 B</td></tr><tr><td class="border border-slate-400 px-2 py-1">Row 2 A</td><td class="border border-slate-400 px-2 py-1">Row 2 B</td></tr></tbody></table><p><br></p>`;
+        insertAtCursor(editor, tableHtml);
+        return;
+      }
+      if (tag === 'deleteTable') {
         let tables = editor.querySelectorAll('table');
-        if (tables.length === 0) return alert('No table found in this note.');
-        tables[tables.length - 1].remove();
-      }
-      prepareShapesInsideContainer(editor);
-    }
-
-    function applyWhiteNoteColor(fg, bg) {
-      let editor = document.getElementById('noteBody');
-      if (!editor) return;
-      editor.focus();
-      document.execCommand('styleWithCSS', false, true);
-      document.execCommand('foreColor', false, fg);
-      if (bg && bg !== 'transparent') document.execCommand('hiliteColor', false, bg);
-    }
-
-    function insertWhiteNoteShape(kind) {
-      let editor = document.getElementById('noteBody');
-      if (!editor) return;
-      editor.focus();
-      const templates = {
-        eqStep: `<div class="gs-expandable-shape gs-eq-step" contenteditable="false"><div class="gs-shape-content" contenteditable="true"><b>Step 1:</b> Write equation step here...</div></div><p><br></p>`,
-        rect: `<div class="gs-expandable-shape gs-shape-rect" contenteditable="false"><div class="gs-shape-content" contenteditable="true"><b>Box Title:</b> Key rule or formula here...</div></div><p><br></p>`,
-        square: `<div class="gs-expandable-shape gs-shape-square" contenteditable="false"><div class="gs-shape-content" contenteditable="true"><b>Square</b><br>Note</div></div>`,
-        triangle: `<div class="gs-expandable-shape gs-shape-triangle" contenteditable="false"><div class="gs-shape-content" contenteditable="true">Triangle Note</div></div><p><br></p>`,
-        circle: `<div class="gs-expandable-shape gs-shape-circle" contenteditable="false"><div class="gs-shape-content" contenteditable="true">Circle Note</div></div>`
-      };
-      const htmlToInsert = templates[kind] || templates.rect;
-      document.execCommand('insertHTML', false, htmlToInsert);
-      prepareShapesInsideContainer(editor);
-      const addedShapes = editor.querySelectorAll('.gs-expandable-shape');
-      if (addedShapes.length > 0) {
-        const newestShape = addedShapes[addedShapes.length - 1];
-        editor.querySelectorAll('.gs-expandable-shape.gs-shape-active').forEach(s => s.classList.remove('gs-shape-active'));
-        newestShape.classList.add('gs-shape-active');
-        const built = normalizeShapeStructure(newestShape, { showDelete: true });
-        if (built && built.contentEl) built.contentEl.focus();
+        if (tables.length === 0) { alert('No table found in this note.'); return; }
+        tables.forEach(tbl => tbl.remove());
       }
     }
 
-    function setNoteImageStatus(msg, isError = false) {
-      let el = document.getElementById('noteImgUploadStatus');
-      if (!el) return;
-      if (!msg) { el.classList.add('hidden'); el.innerText = ''; return; }
-      el.classList.remove('hidden');
-      el.className = `text-[10px] px-2.5 py-1.5 rounded-lg border ${isError ? 'text-red-300 bg-red-500/10 border-red-500/20' : 'text-amber-300 bg-amber-500/10 border-amber-500/20'}`;
-      el.innerText = msg;
-    }
-
-    function readFileAsDataUrl(file) {
+    function readImageFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Could not read file.'));
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
         reader.readAsDataURL(file);
       });
     }
 
-    function compressImageDataUrl(dataUrl, maxWidth = 960, quality = 0.8) {
+    function compressDataUrlImage(dataUrl, maxWidth = 900, quality = 0.78) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          let w = img.width || maxWidth, h = img.height || maxWidth;
-          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', quality));
+          try {
+            let w = img.width || maxWidth;
+            let h = img.height || Math.round(maxWidth * 0.75);
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(dataUrl); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (_) { resolve(dataUrl); }
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -3653,98 +3895,99 @@
     }
 
     async function handleNoteImageUpload(inputEl) {
-      let file = inputEl && inputEl.files && inputEl.files[0];
+      const file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
-      let editor = document.getElementById('noteBody');
-      if (!editor) return;
+      const editor = document.getElementById('noteBody');
+      const statusEl = document.getElementById('noteImgUploadStatus');
+      if (statusEl) { statusEl.classList.remove('hidden'); statusEl.innerText = 'Attaching image to note...'; }
       try {
-        setNoteImageStatus(`Preparing "${file.name}" for note...`);
-        let rawDataUrl = await readFileAsDataUrl(file);
-        let finalSrc = await compressImageDataUrl(rawDataUrl, 960, 0.8);
-        editor.focus();
-        document.execCommand('insertHTML', false, `<div class="my-2"><img src="${finalSrc}" alt="${escapeHtml(file.name)}" class="w-full max-h-64 object-contain rounded-lg border border-slate-300 bg-slate-50"></div><p><br></p>`);
-        setNoteImageStatus(`Inserted "${file.name}" into note.`);
+        const rawDataUrl = await readImageFileAsDataUrl(file);
+        const compressedUrl = await compressDataUrlImage(rawDataUrl, 900, 0.78);
+        let finalUrl = compressedUrl;
+        try {
+          const storageRef = storage.ref(`note_images/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`);
+          const snap = await storageRef.put(file);
+          finalUrl = await snap.ref.getDownloadURL();
+        } catch (_) { finalUrl = compressedUrl; }
+        insertAtCursor(editor, `<div class="my-2"><img src="${finalUrl}" alt="${escapeHtml(file.name)}" class="max-w-full h-auto rounded-lg border border-slate-300"></div><p><br></p>`);
+        if (statusEl) { statusEl.innerText = `Image added: ${file.name}`; setTimeout(() => statusEl.classList.add('hidden'), 2500); }
       } catch (err) {
-        setNoteImageStatus('Could not insert image: ' + err.message, true);
-      } finally {
-        inputEl.value = '';
-      }
+        if (statusEl) statusEl.innerText = 'Could not insert image: ' + err.message;
+      } finally { inputEl.value = ''; }
     }
 
-    function publishRichNote() {
-      let title = document.getElementById('noteTitle').value.trim();
-      let subject = document.getElementById('noteSubject').value.trim();
-      let department = document.getElementById('noteDepartment')?.value || '';
-      let examFocus = document.getElementById('noteExamFocus')?.value || 'All Exams';
-      let priority = document.getElementById('notePriority')?.value || 'Core';
-      let editorEl = document.getElementById('noteBody');
-      let body = editorEl ? editorEl.innerHTML.trim() : '';
-      let pdfFile = document.getElementById('notePdfFile').files[0];
-      if(!title || !subject) return alert('Enter Title and Subject.');
-      let saveBtn = document.getElementById('saveNoteBtn');
-      saveBtn.disabled = true;
-      saveBtn.innerText = editingNoteId ? 'Updating Note...' : 'Publishing Note...';
-
-      const finishNoteSave = (resourceUrl, fileName) => {
-        const notePayload = { title, subject, department, examFocus, priority, body, resourceUrl, fileName };
-        if (editingNoteId) {
-          return db.collection('notes').doc(editingNoteId).set(notePayload, { merge: true }).then(() => {
-            alert('Note updated successfully!');
-            cancelNoteEdit();
-            fetchAdminNotes();
-          });
-        }
-        notePayload.schoolId = getTargetSchoolIdForWrite();
-        notePayload.authorEmail = auth.currentUser ? auth.currentUser.email : '';
-        notePayload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-        return db.collection('notes').add(notePayload).then(() => {
-          alert('Rich note published!');
-          document.getElementById('noteTitle').value = '';
-          if (editorEl) editorEl.innerHTML = '';
-          document.getElementById('notePdfFile').value = '';
-          setNoteImageStatus('');
-          fetchAdminNotes();
-        });
-      };
-
-      if (pdfFile) {
-        let storageRef = storage.ref('notes_pdfs/' + Date.now() + '_' + pdfFile.name);
-        storageRef.put(pdfFile).then(snap => snap.ref.getDownloadURL()).then(url => finishNoteSave(url, pdfFile.name))
-          .catch(err => { alert('Error uploading PDF: ' + err.message); saveBtn.disabled = false; saveBtn.innerText = editingNoteId ? 'Update Note 📖' : 'Publish Note 📖'; });
-      } else {
-        const existing = editingNoteId && adminNotesCache[editingNoteId] ? adminNotesCache[editingNoteId] : {};
-        finishNoteSave(existing.resourceUrl || '', existing.fileName || '')
-          .catch(err => alert('Error saving note: ' + err.message))
-          .finally(() => { saveBtn.disabled = false; saveBtn.innerText = editingNoteId ? 'Update Note 📖' : 'Publish Note 📖'; });
-      }
-    }
-
-    function startEditNote(docId) {
-      const n = adminNotesCache[docId];
-      if (!n) return;
-      editingNoteId = docId;
-      document.getElementById('noteTitle').value = n.title || '';
-      document.getElementById('noteSubject').value = n.subject || '';
-      if (document.getElementById('noteDepartment')) document.getElementById('noteDepartment').value = n.department || '';
-      if (document.getElementById('noteExamFocus')) document.getElementById('noteExamFocus').value = n.examFocus || 'All Exams';
-      if (document.getElementById('notePriority')) document.getElementById('notePriority').value = n.priority || 'Core';
-      const editorEl = document.getElementById('noteBody');
-      if (editorEl) {
-        editorEl.innerHTML = n.body || '';
-        prepareShapesInsideContainer(editorEl);
-      }
-      document.getElementById('noteFormHeading').innerText = `✏️ Editing Note: ${n.title || ''}`;
-      document.getElementById('cancelNoteEditBtn')?.classList.remove('hidden');
-      document.getElementById('saveNoteBtn').innerText = 'Update Note 📖';
+    function startEditNote(noteId) {
+      const note = adminNotesCache[noteId];
+      if (!note) { alert('Note data not found.'); return; }
+      editingNoteId = noteId;
+      document.getElementById('noteTitle').value = note.title || '';
+      document.getElementById('noteSubject').value = note.subject || '';
+      if (document.getElementById('noteDepartment')) document.getElementById('noteDepartment').value = note.department || '';
+      document.getElementById('noteExamFocus').value = note.examFocus || 'All Exams';
+      document.getElementById('notePriority').value = note.priority || 'Core';
+      const editor = document.getElementById('noteBody');
+      editor.innerHTML = note.body || '';
+      prepareShapesInsideContainer(editor);
+      document.getElementById('noteFormHeading').innerText = '✏️ Editing Rich Note';
+      document.getElementById('saveNoteBtn').innerText = 'Update Note 💾';
+      document.getElementById('cancelNoteEditBtn').classList.remove('hidden');
+      editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function cancelNoteEdit() {
       editingNoteId = null;
-      if (document.getElementById('noteTitle')) document.getElementById('noteTitle').value = '';
-      if (document.getElementById('noteBody')) document.getElementById('noteBody').innerHTML = '';
-      if (document.getElementById('noteFormHeading')) document.getElementById('noteFormHeading').innerText = '📚 Publish White Rich Note & PDF';
-      document.getElementById('cancelNoteEditBtn')?.classList.add('hidden');
-      if (document.getElementById('saveNoteBtn')) document.getElementById('saveNoteBtn').innerText = 'Publish Note 📖';
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteSubject').value = '';
+      if (document.getElementById('noteDepartment')) document.getElementById('noteDepartment').value = '';
+      document.getElementById('noteExamFocus').value = 'All Exams';
+      document.getElementById('notePriority').value = 'Core';
+      document.getElementById('noteBody').innerHTML = '';
+      document.getElementById('notePdfFile').value = '';
+      document.getElementById('noteFormHeading').innerText = '📚 Publish White Rich Note & PDF';
+      document.getElementById('saveNoteBtn').innerText = 'Publish Note 📖';
+      document.getElementById('cancelNoteEditBtn').classList.add('hidden');
+    }
+
+    async function publishRichNote() {
+      let title = document.getElementById('noteTitle').value.trim();
+      let subject = document.getElementById('noteSubject').value.trim();
+      let department = document.getElementById('noteDepartment')?.value || '';
+      let examFocus = document.getElementById('noteExamFocus').value;
+      let priority = document.getElementById('notePriority').value;
+      let body = document.getElementById('noteBody').innerHTML;
+      let pdfFile = document.getElementById('notePdfFile').files[0];
+      let saveBtn = document.getElementById('saveNoteBtn');
+      const existingNote = editingNoteId ? (adminNotesCache[editingNoteId] || {}) : {};
+      const targetSchoolId = editingNoteId ? (existingNote.schoolId || getTargetSchoolIdForWrite()) : getTargetSchoolIdForWrite();
+      if(!title || !subject) { alert('Enter a note title and subject.'); return; }
+      if(saveBtn) { saveBtn.disabled = true; saveBtn.innerText = editingNoteId ? 'Updating...' : 'Publishing...'; }
+      try {
+        let resourceUrl = existingNote.resourceUrl || '';
+        let fileName = existingNote.fileName || '';
+        if(pdfFile) {
+          let storageRef = storage.ref(`notes/${Date.now()}_${pdfFile.name}`);
+          let snap = await storageRef.put(pdfFile);
+          resourceUrl = await snap.ref.getDownloadURL();
+          fileName = pdfFile.name;
+        }
+        if (editingNoteId) {
+          await db.collection('notes').doc(editingNoteId).set({
+            title, subject, department, examFocus, priority, body, resourceUrl, fileName,
+            schoolId: targetSchoolId, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          alert('Rich note updated successfully!');
+          cancelNoteEdit();
+        } else {
+          await db.collection('notes').add({
+            title, subject, department, examFocus, priority, body, resourceUrl, fileName,
+            schoolId: targetSchoolId, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          alert('Rich note published successfully!');
+          cancelNoteEdit();
+        }
+        fetchAdminNotes();
+      } catch (err) { alert('Error saving note: ' + err.message); }
+      finally { if(saveBtn) { saveBtn.disabled = false; saveBtn.innerText = editingNoteId ? 'Update Note 💾' : 'Publish Note 📖'; } }
     }
 
     function fetchAdminNotes() {
@@ -3755,46 +3998,46 @@
           let n = doc.data();
           if (!belongsToActiveScope(n.schoolId)) return;
           adminNotesCache[doc.id] = n;
-          html += `
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
-              <div class="min-w-0">
-                <span class="font-bold text-white block truncate">${escapeHtml(n.title)}</span>
-                <span class="text-[10px] text-amber-400">${escapeHtml(n.subject)} ${n.department ? `• ${escapeHtml(n.department)}` : ''} ${n.examFocus && n.examFocus !== 'All Exams' ? `• ${escapeHtml(n.examFocus)}` : ''}</span>
-              </div>
-              <div class="flex gap-1.5 shrink-0">
-                <button onclick="startEditNote('${doc.id}')" class="text-amber-300 text-[10px] bg-amber-500/10 px-2 py-1 rounded">Edit</button>
-                <button onclick="deleteNote('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded">Del</button>
-              </div>
-            </div>
-          `;
+          html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(n.title)}</span><span class="text-[10px] text-amber-400 truncate block">${escapeHtml(n.subject)}${n.department ? ` • ${escapeHtml(n.department)}` : ''} • ${escapeHtml(n.examFocus || 'All Exams')}</span></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="startEditNote('${doc.id}')" class="text-amber-300 text-[10px] bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 font-bold">Edit</button><button onclick="deleteNote('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20">Del</button></div></div>`;
         });
         let el = document.getElementById('adminNotesList');
-        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No notes published in this scope yet.</p>';
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No notes published yet.</p>';
       });
     }
 
-    function deleteNote(docId) { if(confirm('Delete this note?')) db.collection('notes').doc(docId).delete().then(() => { if (editingNoteId === docId) cancelNoteEdit(); fetchAdminNotes(); }); }
+    function deleteNote(id) {
+      if(confirm('Delete this note permanently?')) {
+        if (editingNoteId === id) cancelNoteEdit();
+        db.collection('notes').doc(id).delete().then(fetchAdminNotes);
+      }
+    }
 
-    function parseBulkQuestionsText(raw) {
-      let lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-      let questions = [], current = null;
-      const optionLineRegex = /^([A-Da-d])[\)\.\:\-]\s*(.+)$/;
-      const answerLineRegex = /^(?:answer|ans|correct(?:\s*answer)?|key)\s*[:\-]\s*([A-Da-d])\b/i;
-      const questionStartRegex = /^(?:Q(?:uestion)?\s*)?\d+[\)\.\:\-]\s*(.+)$/i;
-
+    function parseBulkQuestionsText(rawText) {
+      let lines = String(rawText || '').split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      let questions = [];
+      let current = null;
+      const optionRegex = /^([A-Da-d])\s*[\)\].:-]\s*(.+)$/;
+      const answerRegex = /^(?:answer|correct|ans|key)\s*[:=-]\s*([A-Da-d])\b/i;
+      const questionStartRegex = /^(?:q(?:uestion)?\s*\d+\s*[:.)-]?|\d+\s*[\).:-])\s*(.+)$/i;
       for (let line of lines) {
-        let ansMatch = line.match(answerLineRegex);
+        let ansMatch = line.match(answerRegex);
         if (ansMatch) { if (current) current.correct = ansMatch[1].toUpperCase(); continue; }
-        let optMatch = line.match(optionLineRegex);
-        if (optMatch && current) { current[optMatch[1].toLowerCase()] = optMatch[2].trim(); continue; }
-        let qMatch = line.match(questionStartRegex);
-        if (qMatch) {
+        let optMatch = line.match(optionRegex);
+        if (optMatch && current) {
+          let letter = optMatch[1].toUpperCase();
+          let optText = optMatch[2].trim();
+          let inlineAns = optText.match(/\s*(?:\(|\[)?(?:ans|answer|correct)\s*[:=-]\s*([A-Da-d])(?:\)|\])?\s*$/i);
+          if (inlineAns) { current.correct = inlineAns[1].toUpperCase(); optText = optText.replace(inlineAns[0], '').trim(); }
+          current[letter.toLowerCase()] = optText;
+          continue;
+        }
+        let qStartMatch = line.match(questionStartRegex);
+        if (qStartMatch) {
           if (current && current.q) questions.push(current);
-          current = { q: qMatch[1].trim(), a: '', b: '', c: '', d: '', correct: 'A' };
-        } else if (current) {
-          if (!current.a && !current.b && !current.c && !current.d) current.q += ' ' + line;
+          current = { q: qStartMatch[1].trim(), a: '', b: '', c: '', d: '', correct: 'A' };
         } else {
-          current = { q: line, a: '', b: '', c: '', d: '', correct: 'A' };
+          if (!current) current = { q: line, a: '', b: '', c: '', d: '', correct: 'A' };
+          else if (!current.a && !current.b && !current.c && !current.d) current.q += ' ' + line;
         }
       }
       if (current && current.q) questions.push(current);
@@ -3802,77 +4045,91 @@
     }
 
     function previewParsedCBT() {
-      let raw = document.getElementById('bulkQuestionsText').value;
-      let previewEl = document.getElementById('cbtParsePreview');
-      if (!raw.trim()) { alert('Paste at least one question first.'); return; }
-      let questions = parseBulkQuestionsText(raw);
-      previewEl.classList.remove('hidden');
-      if (questions.length === 0) {
-        previewEl.innerHTML = `<p class="text-red-400 font-bold">No valid questions detected.</p>`;
+      let rawText = document.getElementById('bulkQuestionsText').value;
+      let parsed = parseBulkQuestionsText(rawText);
+      let previewBox = document.getElementById('cbtParsePreview');
+      if (!previewBox) return;
+      previewBox.classList.remove('hidden');
+      if (parsed.length === 0) {
+        previewBox.innerHTML = `<p class="text-red-400 font-bold">No questions detected. Format each question with A, B, C, D options and Answer: B.</p>`;
         return;
       }
-      previewEl.innerHTML = `<p class="text-emerald-400 font-bold">✅ Detected ${questions.length} question(s):</p>` + questions.slice(0, 5).map((q, i) => `
-        <div class="border-t border-slate-800 pt-1.5">
-          <p class="font-bold text-white">Q${i + 1}: ${escapeHtml(q.q)}</p>
-          <p class="text-[10px] text-slate-400">A) ${escapeHtml(q.a || '-')} | B) ${escapeHtml(q.b || '-')} | C) ${escapeHtml(q.c || '-')} | D) ${escapeHtml(q.d || '-')}</p>
-          <p class="text-[10px] text-amber-400 font-bold">Correct: ${escapeHtml(q.correct)}</p>
-        </div>
-      `).join('');
+      let issues = [];
+      parsed.forEach((item, i) => {
+        let missing = ['a', 'b', 'c', 'd'].filter(k => !item[k]);
+        if (missing.length > 0) issues.push(`Q${i + 1} missing option(s): ${missing.map(m => m.toUpperCase()).join(', ')}`);
+      });
+      let sampleHtml = parsed.slice(0, 3).map((item, idx) => `<div class="border-t border-slate-800 pt-1.5"><p class="font-bold text-white">Q${idx + 1}: ${escapeHtml(item.q)}</p><p class="text-[10px] text-slate-400">A) ${escapeHtml(item.a || '—')} | B) ${escapeHtml(item.b || '—')} | C) ${escapeHtml(item.c || '—')} | D) ${escapeHtml(item.d || '—')}</p><p class="text-[10px] text-emerald-400 font-bold">Correct: ${escapeHtml(item.correct)}</p></div>`).join('');
+      previewBox.innerHTML = `<p class="font-bold text-amber-400">Parsed ${parsed.length} question(s)</p>${issues.length ? `<p class="text-red-400 text-[10px]">${escapeHtml(issues.join(' • '))}</p>` : '<p class="text-emerald-400 text-[10px]">All questions have A–D options and answer keys.</p>'}${sampleHtml}`;
     }
 
-    function serializeQuestionsToText(questions) {
-      if (!Array.isArray(questions)) return '';
+    function formatQuestionsToBulkText(questions) {
+      if (!Array.isArray(questions) || questions.length === 0) return '';
       return questions.map((q, idx) => `${idx + 1}. ${q.q || ''}\nA) ${q.a || ''}\nB) ${q.b || ''}\nC) ${q.c || ''}\nD) ${q.d || ''}\nAnswer: ${q.correct || 'A'}`).join('\n\n');
     }
 
-    function startEditCbt(docId) {
-      const c = adminCbtsCache[docId];
-      if (!c) return;
-      editingCbtId = docId;
-      document.getElementById('cbtTitle').value = c.title || '';
-      document.getElementById('cbtSubject').value = c.subject || '';
-      if (document.getElementById('cbtDepartment')) document.getElementById('cbtDepartment').value = c.department || '';
-      if (document.getElementById('cbtExamFocus')) document.getElementById('cbtExamFocus').value = c.examFocus || 'All Exams';
-      if (document.getElementById('cbtPriority')) document.getElementById('cbtPriority').value = c.priority || 'Core';
-      document.getElementById('cbtDuration').value = c.duration || 15;
-      document.getElementById('bulkQuestionsText').value = serializeQuestionsToText(c.questions);
-      document.getElementById('cbtFormHeading').innerText = `✏️ Editing CBT Exam: ${c.title || ''}`;
-      document.getElementById('cancelCbtEditBtn')?.classList.remove('hidden');
-      document.getElementById('saveCbtBtn').innerText = 'Update Live Exam 🚀';
+    function startEditCbt(cbtId) {
+      const cbt = adminCbtsCache[cbtId];
+      if (!cbt) { alert('CBT exam not found.'); return; }
+      editingCbtId = cbtId;
+      document.getElementById('cbtTitle').value = cbt.title || '';
+      document.getElementById('cbtSubject').value = cbt.subject || '';
+      if (document.getElementById('cbtDepartment')) document.getElementById('cbtDepartment').value = cbt.department || '';
+      document.getElementById('cbtExamFocus').value = cbt.examFocus || 'All Exams';
+      document.getElementById('cbtPriority').value = cbt.priority || 'Core';
+      document.getElementById('cbtDuration').value = cbt.duration || 15;
+      document.getElementById('bulkQuestionsText').value = formatQuestionsToBulkText(cbt.questions || []);
+      document.getElementById('cbtFormHeading').innerText = '✏️ Editing CBT Exam (50% Pass Mark)';
+      document.getElementById('saveCbtBtn').innerText = 'Update Exam 💾';
+      document.getElementById('cancelCbtEditBtn').classList.remove('hidden');
+      previewParsedCBT();
+      document.getElementById('cbtTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function cancelCbtEdit() {
       editingCbtId = null;
-      if (document.getElementById('cbtTitle')) document.getElementById('cbtTitle').value = '';
-      if (document.getElementById('bulkQuestionsText')) document.getElementById('bulkQuestionsText').value = '';
-      if (document.getElementById('cbtFormHeading')) document.getElementById('cbtFormHeading').innerText = '🚀 Create CBT Live Exam (50% Pass Mark)';
-      document.getElementById('cancelCbtEditBtn')?.classList.add('hidden');
-      if (document.getElementById('saveCbtBtn')) document.getElementById('saveCbtBtn').innerText = 'Publish Live Exam 🚀';
+      document.getElementById('cbtTitle').value = '';
+      document.getElementById('cbtSubject').value = '';
+      if (document.getElementById('cbtDepartment')) document.getElementById('cbtDepartment').value = '';
+      document.getElementById('cbtExamFocus').value = 'All Exams';
+      document.getElementById('cbtPriority').value = 'Core';
+      document.getElementById('cbtDuration').value = '';
+      document.getElementById('bulkQuestionsText').value = '';
+      document.getElementById('cbtFormHeading').innerText = '🚀 Create CBT Live Exam (50% Pass Mark)';
+      document.getElementById('saveCbtBtn').innerText = 'Publish Live Exam 🚀';
+      document.getElementById('cancelCbtEditBtn').classList.add('hidden');
+      let previewBox = document.getElementById('cbtParsePreview');
+      if (previewBox) { previewBox.classList.add('hidden'); previewBox.innerHTML = ''; }
     }
 
     function parseAndSaveBulkCBT() {
       let title = document.getElementById('cbtTitle').value.trim();
       let subject = document.getElementById('cbtSubject').value.trim();
       let department = document.getElementById('cbtDepartment')?.value || '';
-      let examFocus = document.getElementById('cbtExamFocus')?.value || 'All Exams';
-      let priority = document.getElementById('cbtPriority')?.value || 'Core';
-      let duration = parseInt(document.getElementById('cbtDuration').value) || 15;
-      let raw = document.getElementById('bulkQuestionsText').value;
-      if(!title || !raw.trim()) return alert('Enter exam title and paste questions.');
-      let questions = parseBulkQuestionsText(raw);
-      if(questions.length === 0) return alert('No valid questions found.');
-      const payload = { title, subject, department, examFocus, priority, duration, passMark: CBT_PASS_MARK, questions };
+      let examFocus = document.getElementById('cbtExamFocus').value;
+      let priority = document.getElementById('cbtPriority').value;
+      let duration = parseInt(document.getElementById('cbtDuration').value);
+      let rawText = document.getElementById('bulkQuestionsText').value;
+      const existingCbt = editingCbtId ? (adminCbtsCache[editingCbtId] || {}) : {};
+      const targetSchoolId = editingCbtId ? (existingCbt.schoolId || getTargetSchoolIdForWrite()) : getTargetSchoolIdForWrite();
+      if(!title || !duration || duration < 1 || !rawText.trim()) { alert('Enter exam title, valid duration (minutes), and questions.'); return; }
+      let questions = parseBulkQuestionsText(rawText);
+      if(questions.length === 0) { alert('Could not parse any questions. Check your formatting.'); return; }
       if (editingCbtId) {
-        db.collection('cbts').doc(editingCbtId).set(payload, { merge: true }).then(() => {
-          alert(`CBT Exam updated with ${questions.length} question(s)!`);
+        db.collection('cbts').doc(editingCbtId).set({
+          title, subject, department, examFocus, priority, duration, questions, passMark: CBT_PASS_MARK,
+          schoolId: targetSchoolId, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).then(() => {
+          alert(`CBT Exam "${title}" updated with ${questions.length} questions!`);
           cancelCbtEdit();
           fetchAdminCBTs();
         });
       } else {
-        payload.schoolId = getTargetSchoolIdForWrite();
-        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-        db.collection('cbts').add(payload).then(() => {
-          alert(`Exam published with ${questions.length} question(s) (50% pass mark)!`);
+        db.collection('cbts').add({
+          title, subject, department, examFocus, priority, duration, questions, passMark: CBT_PASS_MARK,
+          schoolId: targetSchoolId, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(() => {
+          alert(`CBT Exam "${title}" published with ${questions.length} questions!`);
           cancelCbtEdit();
           fetchAdminCBTs();
         });
@@ -3887,368 +4144,236 @@
           let c = doc.data();
           if (!belongsToActiveScope(c.schoolId)) return;
           adminCbtsCache[doc.id] = c;
-          html += `
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs gap-2">
-              <div class="min-w-0">
-                <span class="font-bold text-white block truncate">${escapeHtml(c.title)}</span>
-                <span class="text-[10px] text-amber-400">⏱️ ${c.duration}m | 📝 ${c.questions ? c.questions.length : 0} Qs ${c.department ? `• ${escapeHtml(c.department)}` : ''}</span>
-              </div>
-              <div class="flex gap-1.5 shrink-0">
-                <button onclick="startEditCbt('${doc.id}')" class="text-amber-300 text-[10px] bg-amber-500/10 px-2 py-1 rounded">Edit</button>
-                <button onclick="deleteCbt('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded">Del</button>
-              </div>
-            </div>
-          `;
+          html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(c.title)}</span><span class="text-[10px] text-amber-400 block">${c.questions ? c.questions.length : 0} Qs • ${c.duration} mins${c.subject ? ` • ${escapeHtml(c.subject)}` : ''}${c.department ? ` • ${escapeHtml(c.department)}` : ''}</span></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="startEditCbt('${doc.id}')" class="text-amber-300 text-[10px] bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 font-bold">Edit</button><button onclick="deleteCbt('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20">Del</button></div></div>`;
         });
         let el = document.getElementById('adminCbtList');
-        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No live exams created in this scope yet.</p>';
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No exams created yet.</p>';
       });
     }
 
-    function deleteCbt(docId) { if(confirm('Delete this exam?')) db.collection('cbts').doc(docId).delete().then(() => { if (editingCbtId === docId) cancelCbtEdit(); fetchAdminCBTs(); }); }
+    function deleteCbt(id) {
+      if(confirm('Delete this CBT exam?')) {
+        if (editingCbtId === id) cancelCbtEdit();
+        db.collection('cbts').doc(id).delete().then(fetchAdminCBTs);
+      }
+    }
 
     function renderFilteredAdminResults() {
-      const q = (document.getElementById('cbtResultSearch')?.value || '').trim().toLowerCase();
-      const filtered = adminResultsCache.filter(item => !q || String(item.data.studentEmail || '').toLowerCase().includes(q));
-      const summaryEl = document.getElementById('cbtResultsSummary');
-      const listEl = document.getElementById('adminCbtResultsList');
-      if (summaryEl) {
-        const total = filtered.length;
-        const passed = filtered.filter(x => Number(x.data.percentage || 0) >= CBT_PASS_MARK).length;
-        const avg = total > 0 ? Math.round(filtered.reduce((acc, x) => acc + Number(x.data.percentage || 0), 0) / total) : 0;
-        summaryEl.innerHTML = `
-          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center"><span class="text-[9px] text-slate-400 uppercase font-bold block">Attempts / Avg</span><span class="text-sm font-black text-amber-400">${total} • ${avg}%</span></div>
-          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center"><span class="text-[9px] text-slate-400 uppercase font-bold block">Passed (≥50%)</span><span class="text-sm font-black text-emerald-400">${passed}/${total}</span></div>
-        `;
+      let q = (document.getElementById('cbtResultSearch')?.value || '').trim().toLowerCase();
+      let filtered = adminResultsCache.filter(item => {
+        if (!q) return true;
+        const r = item.data || {};
+        const { topic, subject } = resolveResultTopicAndSubject(r);
+        return String(r.studentEmail || '').toLowerCase().includes(q) ||
+          topic.toLowerCase().includes(q) ||
+          subject.toLowerCase().includes(q);
+      });
+      let sumEl = document.getElementById('cbtResultsSummary');
+      if (sumEl) {
+        let totalPct = 0, passedCount = 0;
+        filtered.forEach(item => {
+          let pct = Number(item.data.percentage || 0);
+          totalPct += pct;
+          if (pct >= CBT_PASS_MARK) passedCount += 1;
+        });
+        let avg = filtered.length > 0 ? Math.round(totalPct / filtered.length) : 0;
+        sumEl.innerHTML = `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800"><span class="text-[9px] text-slate-400 uppercase block">Attempts</span><span class="text-sm font-black text-amber-400">${filtered.length}</span></div><div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800"><span class="text-[9px] text-slate-400 uppercase block">Avg Score / Passed (50%)</span><span class="text-sm font-black text-emerald-400">${avg}% (${passedCount}/${filtered.length})</span></div>`;
       }
-      if (!listEl) return;
-      listEl.innerHTML = filtered.map(item => {
-        const r = item.data;
-        const pct = Number(r.percentage || 0);
-        const passed = pct >= CBT_PASS_MARK;
-        return `
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
-            <div class="flex justify-between items-center gap-2">
+      let html = '';
+      filtered.forEach(item => {
+        let r = item.data;
+        let passed = Number(r.percentage || 0) >= CBT_PASS_MARK;
+        const { topic, subject } = resolveResultTopicAndSubject(r);
+        let autoTag = r.autoSubmitted ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 px-1.5 py-0.5 rounded ml-1">Auto</span>` : '';
+        html += `
+          <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+            <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
                 <span class="font-bold text-white block truncate">${escapeHtml(r.studentEmail || 'Student')}</span>
-                <span class="text-[10px] text-slate-400 block">Attempt #${r.attemptNumber || 1} • Score: ${r.score}/${r.total}</span>
+                <span class="text-[10px] text-amber-300 font-semibold block truncate">Topic: ${escapeHtml(topic)} • Subject: ${escapeHtml(subject)}</span>
+                <span class="text-[10px] text-slate-400 block">Attempt #${r.attemptNumber || 1} • ${r.score}/${r.total}${autoTag}</span>
               </div>
-              <span class="text-xs font-black ${passed ? 'text-emerald-400' : 'text-red-400'}">${pct}%</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-black text-xs ${passed ? 'text-emerald-400' : 'text-red-400'}">${r.percentage}%</span>
+                <button type="button" onclick="deleteCbtResult('${item.id}', 'admin')" class="text-red-400 hover:text-red-300 text-[10px] bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded font-bold">Del</button>
+              </div>
             </div>
+            <button onclick="toggleCorrectionReview('${item.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-1.5 rounded-lg border border-slate-800 text-[10px]">📖 Inspect Student Answers &amp; Corrections</button>
+            <div id="rev_${item.id}" class="hidden space-y-2 pt-2 border-t border-slate-800"></div>
           </div>
         `;
-      }).join('') || '<p class="text-slate-500 text-xs">No CBT results match this filter.</p>';
+      });
+      let el = document.getElementById('adminCbtResultsList');
+      if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No CBT results match your filter.</p>';
     }
 
     function downloadGroupResultsCsv() {
-      const q = (document.getElementById('cbtResultSearch')?.value || '').trim().toLowerCase();
-      const rows = ['Student Email,Attempt,Score,Total,Percentage,Status'];
-      adminResultsCache.forEach(item => {
-        const r = item.data;
-        if (q && !String(r.studentEmail || '').toLowerCase().includes(q)) return;
-        const pct = Number(r.percentage || 0);
-        rows.push(`"${r.studentEmail || ''}",${r.attemptNumber || 1},${r.score || 0},${r.total || 0},${pct}%,${pct >= CBT_PASS_MARK ? 'PASSED' : 'RETAKE'}`);
+      let q = (document.getElementById('cbtResultSearch')?.value || '').trim().toLowerCase();
+      let filtered = adminResultsCache.filter(item => {
+        if (!q) return true;
+        const r = item.data || {};
+        const { topic, subject } = resolveResultTopicAndSubject(r);
+        return String(r.studentEmail || '').toLowerCase().includes(q) ||
+          topic.toLowerCase().includes(q) ||
+          subject.toLowerCase().includes(q);
       });
-      triggerTextDownload('Great_Stand_CBT_Group_Results.csv', rows.join('\n'));
+      let rows = [['Student Email', 'Topic / Exam', 'Subject', 'Attempt', 'Score', 'Total', 'Percentage', 'Status', 'Mode']];
+      filtered.forEach(item => {
+        let r = item.data;
+        let pct = Number(r.percentage || 0);
+        const { topic, subject } = resolveResultTopicAndSubject(r);
+        rows.push([
+          r.studentEmail || '',
+          topic,
+          subject,
+          r.attemptNumber || 1,
+          r.score || 0,
+          r.total || 0,
+          `${pct}%`,
+          pct >= CBT_PASS_MARK ? 'PASSED' : 'RETAKE',
+          r.autoSubmitted ? 'Auto-Submitted' : 'Manual'
+        ]);
+      });
+      let csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerFileSaveToPhone('Great_Stand_CBT_Group_Results.csv', csv, 'text/csv;charset=utf-8');
     }
 
     function saveTimetableEntry() {
-      const subject = (document.getElementById('ttSubject')?.value || '').trim();
-      const schedule = (document.getElementById('ttSchedule')?.value || '').trim();
-      const tutor = (document.getElementById('ttTutor')?.value || '').trim();
-      const link = (document.getElementById('ttLink')?.value || '').trim();
-      if (!subject || !schedule) { alert('Enter Subject/Topic and Day & Time.'); return; }
+      let subject = document.getElementById('ttSubject').value.trim();
+      let schedule = document.getElementById('ttSchedule').value.trim();
+      let tutor = document.getElementById('ttTutor').value.trim();
+      let link = document.getElementById('ttLink').value.trim();
+      if(!subject || !schedule) { alert('Enter subject and class day/time.'); return; }
       db.collection('timetable').add({
         subject, schedule, tutor, link, schoolId: getTargetSchoolIdForWrite(),
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       }).then(() => {
+        alert('Class timetable entry saved!');
         document.getElementById('ttSubject').value = '';
         document.getElementById('ttSchedule').value = '';
         document.getElementById('ttTutor').value = '';
         document.getElementById('ttLink').value = '';
         fetchAdminTimetable();
-      }).catch(err => alert('Error saving timetable: ' + err.message));
+      });
     }
 
     function fetchAdminTimetable() {
-      const listEl = document.getElementById('adminTimetableList');
-      if (!listEl) return;
       db.collection('timetable').orderBy('createdAt', 'desc').get().then(snap => {
         let html = '';
         snap.forEach(doc => {
-          const t = doc.data();
+          let t = doc.data();
           if (!belongsToActiveScope(t.schoolId)) return;
-          html += `
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-start gap-2">
-              <div><span class="font-bold text-white block">${escapeHtml(t.subject)}</span><span class="text-[10px] text-slate-300 block">${escapeHtml(t.schedule)}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span></div>
-              <button type="button" onclick="deleteTimetableEntry('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded">Del</button>
-            </div>
-          `;
+          html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(t.subject)}</span><span class="text-[10px] text-amber-400 block truncate">${escapeHtml(t.schedule)}${t.tutor ? ` • ${escapeHtml(t.tutor)}` : ''}</span></div><button onclick="deleteTimetableEntry('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20 shrink-0">Del</button></div>`;
         });
-        listEl.innerHTML = html || '<p class="text-slate-500 text-xs">No class timetable entries in this scope yet.</p>';
-      }).catch(() => { listEl.innerHTML = '<p class="text-slate-500 text-xs">No class timetable entries in this scope yet.</p>'; });
+        let el = document.getElementById('adminTimetableList');
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No class schedules yet.</p>';
+      });
     }
 
-    function deleteTimetableEntry(docId) {
-      if (confirm('Delete this class schedule?')) db.collection('timetable').doc(docId).delete().then(fetchAdminTimetable);
+    function deleteTimetableEntry(id) {
+      if(confirm('Delete this class schedule?')) db.collection('timetable').doc(id).delete().then(fetchAdminTimetable);
     }
 
-    function shuffleQuestionsForRetake(questions, attemptNumber = 1) {
-      const list = Array.isArray(questions) ? questions.map(q => ({ ...q })) : [];
-      if (attemptNumber <= 1 || list.length <= 1) return list;
-      const arr = [...list];
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+    function handleAnnouncementFileSelect(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      const statusEl = document.getElementById('annImageStatus');
+      const previewEl = document.getElementById('annImagePreview');
+      if (!file) {
+        if (statusEl) { statusEl.textContent = ''; statusEl.classList.add('hidden'); }
+        if (previewEl) { previewEl.src = ''; previewEl.classList.add('hidden'); }
+        return;
       }
-      return arr;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        if (previewEl) { previewEl.src = dataUrl; previewEl.classList.remove('hidden'); }
+        if (statusEl) { statusEl.textContent = `Selected image: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`; statusEl.classList.remove('hidden'); }
+      };
+      reader.readAsDataURL(file);
     }
 
-    function startLiveExam(cbtId) {
-      if (activeTimer) clearInterval(activeTimer);
-      isSubmittingExam = false;
-      Promise.all([
-        db.collection('cbts').doc(cbtId).get(),
-        auth.currentUser ? db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).where('cbtId', '==', cbtId).get() : Promise.resolve({ size: 0 })
-      ]).then(([doc, resSnap]) => {
-        if(!doc.exists) return alert('Exam is no longer available.');
-        let data = doc.data();
-        const attemptNumber = (resSnap && typeof resSnap.size === 'number' ? resSnap.size : 0) + 1;
-        let durationMins = data.duration || 15;
-        let totalSeconds = durationMins * 60;
-        let reshuffledQs = shuffleQuestionsForRetake(data.questions || [], attemptNumber);
-        activeExamSession = {
-          cbtId, title: data.title, schoolId: data.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
-          attemptNumber, questions: reshuffledQs, answers: {}, currentPage: 0, pageMode: 'questions', mapOpen: false, timeLeft: totalSeconds
-        };
-        switchView('standardView');
-        document.getElementById('studentModuleTitle').innerText = `⏱️ Live CBT: ${activeExamSession.title}`;
-        renderCbtExamScreen();
-        activeTimer = setInterval(() => {
-          if (!activeExamSession) { clearInterval(activeTimer); return; }
-          activeExamSession.timeLeft -= 1;
-          if(activeExamSession.timeLeft < 0) { clearInterval(activeTimer); submitExam(true); return; }
-          let m = Math.floor(activeExamSession.timeLeft / 60), s = activeExamSession.timeLeft % 60;
-          let tEl = document.getElementById('liveExamTimer');
-          if(tEl) tEl.innerText = `${m}:${s < 10 ? '0' + s : s}`;
-        }, 1000);
+    async function publishAnnouncement() {
+      let category = document.getElementById('annCategory').value;
+      let title = document.getElementById('annTitle').value.trim();
+      let fileInput = document.getElementById('annImageFile');
+      let imageFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      let content = document.getElementById('annContent').value.trim();
+      let pubBtn = document.getElementById('publishAnnBtn');
+      const isSuperAdmin = isSuperAdminRole();
+      const audience = isSuperAdmin ? (document.getElementById('annAudience')?.value || 'great_stand_only') : 'school_only';
+      const publicVisible = isSuperAdmin ? (audience === 'public') : false;
+      const targetSchoolId = isSuperAdmin ? (audience === 'school_only' ? getTargetSchoolIdForWrite() : 'great_stand_hq') : (loggedInUserData.schoolId || 'great_stand_hq');
+      if(!title || !content) { alert('Enter a title and content.'); return; }
+      if (pubBtn) { pubBtn.disabled = true; pubBtn.innerText = imageFile ? 'Uploading Image...' : 'Publishing...'; }
+      try {
+        let imageUrl = '';
+        if (imageFile) {
+          const rawUrl = await readImageFileAsDataUrl(imageFile);
+          const compressedUrl = await compressDataUrlImage(rawUrl, 850, 0.75);
+          try {
+            const storageRef = storage.ref(`announcements/${Date.now()}_${imageFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`);
+            const snap = await storageRef.put(imageFile);
+            imageUrl = await snap.ref.getDownloadURL();
+          } catch (_) { imageUrl = compressedUrl; }
+        }
+        await db.collection('announcements').add({
+          category, title, imageUrl, content, audience, publicVisible, schoolId: targetSchoolId,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert('Update published!');
+        document.getElementById('annTitle').value = '';
+        if (fileInput) fileInput.value = '';
+        const statusEl = document.getElementById('annImageStatus');
+        const previewEl = document.getElementById('annImagePreview');
+        if (statusEl) { statusEl.textContent = ''; statusEl.classList.add('hidden'); }
+        if (previewEl) { previewEl.src = ''; previewEl.classList.add('hidden'); }
+        document.getElementById('annContent').value = '';
+        fetchAdminAnnouncements();
+        loadDashboardFeed('dashboardAnnouncementsFeed');
+        loadPublicUpdatesFeed();
+      } catch (err) { alert('Could not publish update: ' + err.message); }
+      finally { if (pubBtn) { pubBtn.disabled = false; pubBtn.innerText = 'Publish Update 🚀'; } }
+    }
+
+    function fetchAdminAnnouncements() {
+      db.collection('announcements').orderBy('createdAt', 'desc').get().then(snap => {
+        let html = '';
+        snap.forEach(doc => {
+          let a = doc.data();
+          if (!isAnnouncementVisibleToViewer(a, getScopedSchoolId(), isSuperAdminRole())) return;
+          let aud = a.audience || (a.publicVisible === false ? 'school_only' : 'public');
+          let audTag = aud === 'public' ? '🌐 Public' : (aud === 'great_stand_only' ? '🏛️ Great Stand HQ' : `🏫 ${getSchoolNameById(a.schoolId)}`);
+          html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(a.title)}</span><span class="text-[10px] text-amber-400 truncate block">${escapeHtml(a.category)} • ${escapeHtml(audTag)}</span></div><button onclick="deleteAnnouncement('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20 shrink-0">Del</button></div>`;
+        });
+        let el = document.getElementById('adminAnnouncementsList');
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No announcements yet.</p>';
       });
     }
 
-    function setCbtPage(pageIdx) {
-      if (!activeExamSession) return;
-      const totalPages = Math.max(1, Math.ceil(activeExamSession.questions.length / CBT_QUESTIONS_PER_PAGE));
-      activeExamSession.currentPage = Math.max(0, Math.min(totalPages - 1, pageIdx));
-      activeExamSession.pageMode = 'questions';
-      activeExamSession.mapOpen = false;
-      renderCbtExamScreen();
-    }
-
-    function openCbtSummarySheet() {
-      if (!activeExamSession) return;
-      activeExamSession.pageMode = 'summary';
-      activeExamSession.mapOpen = false;
-      renderCbtExamScreen();
-    }
-
-    function toggleCbtQuestionMap() {
-      if (!activeExamSession) return;
-      activeExamSession.mapOpen = !activeExamSession.mapOpen;
-      renderCbtExamScreen();
-    }
-
-    function jumpToQuestionIndex(qIdx) {
-      if (!activeExamSession) return;
-      const safeIdx = Math.max(0, Math.min(activeExamSession.questions.length - 1, qIdx));
-      activeExamSession.currentPage = Math.floor(safeIdx / CBT_QUESTIONS_PER_PAGE);
-      activeExamSession.pageMode = 'questions';
-      activeExamSession.mapOpen = false;
-      renderCbtExamScreen();
-    }
-
-    function renderCbtExamScreen() {
-      if (!activeExamSession) return;
-      const totalQs = activeExamSession.questions.length;
-      const totalPages = Math.max(1, Math.ceil(totalQs / CBT_QUESTIONS_PER_PAGE));
-      activeExamSession.currentPage = Math.max(0, Math.min(totalPages - 1, activeExamSession.currentPage || 0));
-      const answeredCount = Object.keys(activeExamSession.answers || {}).length;
-      const unansweredCount = Math.max(0, totalQs - answeredCount);
-      const m = Math.floor(Math.max(0, activeExamSession.timeLeft) / 60);
-      const s = Math.max(0, activeExamSession.timeLeft) % 60;
-      const timeStr = `${m}:${s < 10 ? '0' + s : s}`;
-
-      const mapButtonsHtml = activeExamSession.questions.map((q, idx) => {
-        const isAns = Boolean(activeExamSession.answers[idx]);
-        const onCurPage = activeExamSession.pageMode === 'questions' && Math.floor(idx / CBT_QUESTIONS_PER_PAGE) === activeExamSession.currentPage;
-        const cls = isAns
-          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-          : onCurPage
-            ? 'bg-amber-500 text-slate-950 border-amber-400'
-            : 'bg-slate-900 text-slate-300 border-slate-700';
-        return `<button type="button" onclick="jumpToQuestionIndex(${idx})" class="py-1.5 rounded-lg border text-[11px] font-extrabold ${cls}">Q${idx + 1}${isAns ? ' ✓' : ''}</button>`;
-      }).join('');
-
-      let bodyHtml = '';
-      if (activeExamSession.pageMode === 'summary') {
-        const rowsHtml = activeExamSession.questions.map((q, idx) => {
-          const picked = activeExamSession.answers[idx];
-          return `
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex justify-between items-center gap-2 text-xs">
-              <div class="min-w-0">
-                <span class="font-extrabold text-white block">Question ${idx + 1}</span>
-                <span class="text-[11px] text-slate-400 block truncate">${escapeHtml(q.q)}</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[10px] font-bold px-2 py-1 rounded ${picked ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/15 text-red-300 border border-red-500/30'}">${picked ? `Answered (${picked})` : 'Unanswered'}</span>
-                <button type="button" onclick="jumpToQuestionIndex(${idx})" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-lg">Go</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-        bodyHtml = `
-          <div class="space-y-3">
-            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs space-y-1">
-              <p class="font-extrabold text-amber-300">📋 Exam Review &amp; Submission Sheet</p>
-              <p class="text-[11px] text-slate-200">Answered: <b>${answeredCount}</b> of <b>${totalQs}</b> • Unanswered: <b>${unansweredCount}</b> • Pass mark: <b>50%</b>.</p>
-            </div>
-            <div class="space-y-2 max-h-72 overflow-y-auto">${rowsHtml}</div>
-            <div class="flex gap-2 pt-1">
-              <button type="button" onclick="setCbtPage(${activeExamSession.currentPage})" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl text-xs">← Back to Questions</button>
-              <button type="button" onclick="submitExam(false)" class="w-1/2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-xs">Submit Exam ✅</button>
-            </div>
-          </div>
-        `;
-      } else {
-        const startIdx = activeExamSession.currentPage * CBT_QUESTIONS_PER_PAGE;
-        const pageQs = activeExamSession.questions.slice(startIdx, startIdx + CBT_QUESTIONS_PER_PAGE);
-        const qCardsHtml = pageQs.map((q, localIdx) => {
-          const qIdx = startIdx + localIdx;
-          const currentAns = activeExamSession.answers[qIdx];
-          return `
-            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-              <p class="font-bold text-white text-xs">Q${qIdx + 1}: ${escapeHtml(q.q)}</p>
-              <div class="space-y-1.5 text-xs">
-                ${['A', 'B', 'C', 'D'].map(opt => {
-                  const optText = q[opt.toLowerCase()];
-                  if (!optText) return '';
-                  const isSelected = currentAns === opt;
-                  return `
-                    <button type="button" onclick="recordAnswer(${qIdx}, '${opt}')" class="w-full text-left p-2.5 rounded-lg border transition ${isSelected ? 'bg-amber-500 text-slate-950 border-amber-500 font-bold' : 'bg-slate-900 border-slate-800 text-slate-200 hover:border-amber-400'}">
-                      <b>${opt})</b> ${escapeHtml(optText)}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        const isLastPage = activeExamSession.currentPage >= totalPages - 1;
-        bodyHtml = `
-          <div class="space-y-3">
-            ${qCardsHtml}
-            <div class="flex justify-between items-center gap-2 pt-2">
-              <button type="button" onclick="setCbtPage(${activeExamSession.currentPage - 1})" ${activeExamSession.currentPage === 0 ? 'disabled' : ''} class="px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-700 ${activeExamSession.currentPage === 0 ? 'bg-slate-900/50 text-slate-600 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 text-white'}">← Previous</button>
-              <span class="text-[11px] font-bold text-slate-400">Page ${activeExamSession.currentPage + 1} / ${totalPages}</span>
-              ${isLastPage
-                ? `<button type="button" onclick="openCbtSummarySheet()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">Review &amp; Submit →</button>`
-                : `<button type="button" onclick="setCbtPage(${activeExamSession.currentPage + 1})" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">Next Page →</button>`
-              }
-            </div>
-          </div>
-        `;
+    function deleteAnnouncement(id) {
+      if(confirm('Delete this post?')) {
+        db.collection('announcements').doc(id).delete().then(() => {
+          fetchAdminAnnouncements();
+          loadDashboardFeed('dashboardAnnouncementsFeed');
+          loadPublicUpdatesFeed();
+        });
       }
-
-      document.getElementById('studentModuleContent').innerHTML = `
-        <div class="space-y-3">
-          <div class="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 gap-2">
-            <span class="text-xs font-bold text-slate-300">Attempt #${activeExamSession.attemptNumber || 1} • <span class="text-emerald-400">${answeredCount}/${totalQs}</span></span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="toggleCbtQuestionMap()" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2 py-1 rounded-lg">${activeExamSession.mapOpen ? 'Hide Map' : 'Q Map'}</button>
-              <span id="liveExamTimer" class="text-xs font-black text-red-400 bg-red-500/10 border border-red-500/30 px-2.5 py-1 rounded-lg">${timeStr}</span>
-            </div>
-          </div>
-          ${activeExamSession.mapOpen ? `<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 grid grid-cols-5 gap-1.5">${mapButtonsHtml}</div>` : ''}
-          ${bodyHtml}
-        </div>
-      `;
     }
 
-    function recordAnswer(qIdx, letter) {
-      if(!activeExamSession) return;
-      activeExamSession.answers[qIdx] = letter;
-      renderCbtExamScreen();
-    }
-
-    function submitExam(auto = false) {
-      if(!activeExamSession || isSubmittingExam) return;
-      isSubmittingExam = true;
-      if(activeTimer) clearInterval(activeTimer);
-      let session = activeExamSession;
-      activeExamSession = null;
-      let total = session.questions.length;
-      let score = 0;
-      session.questions.forEach((q, idx) => {
-        if(String(session.answers[idx] || '').toUpperCase() === String(q.correct || '').toUpperCase()) score++;
-      });
-      let percentage = total > 0 ? Math.round((score / total) * 100) : 0;
-      let passed = percentage >= CBT_PASS_MARK;
-      let email = auth.currentUser ? auth.currentUser.email : 'anonymous';
-
-      db.collection('cbtResults').add({
-        cbtId: session.cbtId,
-        sharedResourceId: session.sharedResourceId || '',
-        schoolId: session.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
-        studentEmail: email,
-        attemptNumber: session.attemptNumber || 1,
-        score, total, percentage, passed,
-        answers: session.answers,
-        sessionQuestions: session.questions,
-        autoSubmitted: Boolean(auto),
-        submittedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }).then(() => {
-        isSubmittingExam = false;
-        let statusBanner = passed
-          ? `<div class="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold p-2.5 rounded-xl">🎉 PASSED (50% Pass Mark Met)</div>`
-          : `<div class="bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-bold p-2.5 rounded-xl">⚠️ Below 50% Pass Mark — You can retake this CBT anytime.</div>`;
-        const retakeAction = session.sharedResourceId
-          ? `startSharedLiveExam('${session.sharedResourceId}')`
-          : `startLiveExam('${session.cbtId}')`;
-
-        document.getElementById('studentModuleContent').innerHTML = `
-          <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 text-center space-y-3">
-            <span class="text-xs text-amber-400 font-bold uppercase block">${auto ? 'Time Expired • Auto-Submitted' : 'Exam Completed'}</span>
-            <h4 class="text-3xl font-black text-white">${percentage}%</h4>
-            <p class="text-xs text-slate-400">You scored <b>${score}</b> out of <b>${total}</b> questions (Attempt #${session.attemptNumber || 1})</p>
-            ${statusBanner}
-            <div class="flex flex-wrap justify-center gap-2 pt-2">
-              <button onclick="${retakeAction}" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl">Retake Exam 🔄</button>
-              <button onclick="loadStudentModule('results', true)" class="bg-amber-500 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl">View Corrections &amp; History →</button>
-            </div>
-          </div>
-        `;
-      }).catch(err => {
-        isSubmittingExam = false;
-        alert('Error saving exam result: ' + err.message);
-      });
-    }
-
-    function recordPayment() {
-      let email = document.getElementById('payStudentEmail').value.trim();
-      let amount = parseFloat(document.getElementById('payAmount').value);
+    function recordStudentPayment() {
+      let studentEmail = document.getElementById('payStudentSelect').value;
       let purpose = document.getElementById('payPurpose').value.trim();
+      let amount = parseFloat(document.getElementById('payAmount').value);
       let term = document.getElementById('payTerm').value.trim();
-      if(!email || !amount || !purpose) return alert('Fill email, amount, and purpose.');
-      let receiptId = 'GS-' + Math.floor(100000 + Math.random() * 900000);
+      if(!studentEmail || !purpose || !amount) { alert('Select a student and enter purpose and amount.'); return; }
       db.collection('payments').add({
-        studentEmail: email, amount, purpose, term, receiptId,
-        schoolId: getTargetSchoolIdForWrite(),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        studentEmail, purpose, amount, term, schoolId: getTargetSchoolIdForWrite(),
+        date: new Date().toLocaleDateString(), createdAt: firebase.firestore.FieldValue.serverTimestamp()
       }).then(() => {
-        alert(`Payment saved! Receipt: ${receiptId}`);
-        document.getElementById('payStudentEmail').value = '';
-        document.getElementById('payAmount').value = '';
+        alert('Payment recorded!');
         document.getElementById('payPurpose').value = '';
+        document.getElementById('payAmount').value = '';
+        document.getElementById('payTerm').value = '';
         fetchAdminPayments();
       });
     }
@@ -4256,236 +4381,284 @@
     function fetchAdminPayments() {
       adminPaymentsCache = [];
       db.collection('payments').orderBy('createdAt', 'desc').get().then(snap => {
-        snap.forEach(doc => {
-          const d = doc.data();
-          if (!belongsToActiveScope(d.schoolId)) return;
-          adminPaymentsCache.push({ id: doc.id, data: d });
-        });
-        renderFilteredPayments();
-      });
-    }
-
-    function renderFilteredPayments() {
-      const q = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
-      const filtered = adminPaymentsCache.filter(item => {
-        if (!q) return true;
-        return String(item.data.studentEmail || '').toLowerCase().includes(q)
-          || String(item.data.purpose || '').toLowerCase().includes(q)
-          || String(item.data.receiptId || '').toLowerCase().includes(q);
-      });
-      let html = '';
-      filtered.forEach(item => {
-        let p = item.data;
-        html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs"><div><span class="font-bold text-white block">${escapeHtml(p.studentEmail)}</span><span class="text-[10px] text-slate-400">${escapeHtml(p.purpose)} • ${escapeHtml(p.receiptId)}</span></div><span class="text-emerald-400 font-bold">₦${Number(p.amount).toLocaleString()}</span></div>`;
-      });
-      let el = document.getElementById('adminPaymentsList');
-      if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No payments match this search.</p>';
-    }
-
-    function saveSettings() {
-      if (!isSuperAdminRole()) { alert('Only Super Admin can change portal settings.'); return; }
-      let name = document.getElementById('settingBrandName').value.trim();
-      let geminiApiKey = (document.getElementById('settingGeminiKey')?.value || '').trim();
-      let geminiModel = (document.getElementById('settingGeminiModel')?.value || 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
-      let endpointUrl = (document.getElementById('settingAiEndpoint')?.value || '').trim();
-      let enableThinking = Boolean(document.getElementById('settingEnableThinking')?.checked);
-      let logoUrl = (document.getElementById('settingLogoUrl')?.value || '').trim();
-      let adminAvatarUrl = (document.getElementById('settingAdminAvatar')?.value || '').trim();
-
-      if (name) {
-        document.getElementById('brandTitleText').innerText = name;
-        document.title = name + ' - Portal';
-      }
-      GREAT_STAND_AI_CONFIG.geminiApiKey = geminiApiKey;
-      GREAT_STAND_AI_CONFIG.geminiModel = geminiModel;
-      GREAT_STAND_AI_CONFIG.endpointUrl = endpointUrl;
-      GREAT_STAND_AI_CONFIG.enableThinking = enableThinking;
-      if (logoUrl) { HOMEPAGE_MEDIA.logoUrl = logoUrl; applyHomepageMedia(); }
-      PORTAL_IMAGES.adminAvatarUrl = adminAvatarUrl;
-      applyPortalImages();
-
-      db.collection('portalConfig').doc('ai').set({
-        brandName: name || 'GREAT STAND', geminiApiKey, geminiModel, endpointUrl,
-        enableThinking, logoUrl, adminAvatarUrl,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).then(() => alert('Settings saved!')).catch(err => alert('Could not save settings: ' + err.message));
-    }
-
-    let pendingAnnouncementDataUrl = '';
-    function handleAnnouncementFileSelect(inputEl) {
-      let file = inputEl && inputEl.files && inputEl.files[0];
-      let statusEl = document.getElementById('annImageStatus');
-      let previewEl = document.getElementById('annImagePreview');
-      if (!file) {
-        pendingAnnouncementDataUrl = '';
-        if (statusEl) statusEl.classList.add('hidden');
-        if (previewEl) { previewEl.classList.add('hidden'); previewEl.removeAttribute('src'); }
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = async () => {
-        let compressed = await compressImageDataUrl(reader.result, 960, 0.8);
-        pendingAnnouncementDataUrl = compressed;
-        if (statusEl) { statusEl.classList.remove('hidden'); statusEl.innerText = `Selected: ${file.name}`; }
-        if (previewEl) { previewEl.src = compressed; previewEl.classList.remove('hidden'); }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function postAnnouncement() {
-      const isSuperAdmin = isSuperAdminRole();
-      let category = document.getElementById('annCategory')?.value || 'General Announcement';
-      let title = document.getElementById('annTitle').value.trim();
-      let content = document.getElementById('annContent').value.trim();
-      if(!title || !content) return alert('Fill title and content.');
-      const targetSchoolId = getTargetSchoolIdForWrite();
-      let audience = isSuperAdmin ? (document.getElementById('annAudience')?.value || 'great_stand_only') : 'school_only';
-      let publicVisible = audience === 'public';
-
-      db.collection('announcements').add({
-        category, title, content, imageUrl: pendingAnnouncementDataUrl || '',
-        audience, publicVisible, schoolId: targetSchoolId,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      }).then(() => {
-        alert('Update published!');
-        document.getElementById('annTitle').value = '';
-        document.getElementById('annContent').value = '';
-        pendingAnnouncementDataUrl = '';
-        const fIn = document.getElementById('annImageFile'); if (fIn) fIn.value = '';
-        const st = document.getElementById('annImageStatus'); if (st) st.classList.add('hidden');
-        const pv = document.getElementById('annImagePreview'); if (pv) { pv.classList.add('hidden'); pv.removeAttribute('src'); }
-        loadDashboardFeed('dashboardAnnouncementsFeed');
-        loadPublicUpdatesFeed();
-        fetchAdminAnnouncements();
-      }).catch(err => alert('Error publishing update: ' + err.message));
-    }
-
-    function fetchAdminAnnouncements() {
-      const isSuperAdmin = isSuperAdminRole();
-      const viewerSchool = loggedInUserData.schoolId || 'great_stand_hq';
-      db.collection('announcements').orderBy('createdAt', 'desc').get().then(snap => {
         let html = '';
         snap.forEach(doc => {
-          let a = doc.data();
-          if (!isAnnouncementVisibleToViewer(a, viewerSchool, isSuperAdmin)) return;
-          const aud = a.audience || (a.publicVisible === false ? 'school_only' : 'public');
-          const audLabel = aud === 'public' ? 'Public + HQ' : (aud === 'school_only' ? `School: ${getSchoolNameById(a.schoolId)}` : 'Great Stand HQ Only');
-          html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-start gap-2"><div><span class="font-bold text-white block text-xs">${escapeHtml(a.title)}</span><span class="text-[9px] text-amber-400 font-bold block">${escapeHtml(audLabel)} • ${escapeHtml(a.category || 'Update')}</span><p class="text-[11px] text-slate-300 mt-1">${escapeHtml(a.content)}</p></div><button onclick="deleteAnnouncement('${doc.id}')" class="text-red-400 text-xs">Del</button></div>`;
+          let p = doc.data();
+          if (!belongsToActiveScope(p.schoolId)) return;
+          adminPaymentsCache.push({ id: doc.id, data: p });
+          html += `<div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(p.studentEmail)}</span><span class="text-[10px] text-amber-400 truncate block">${escapeHtml(p.purpose)} (${escapeHtml(p.term || 'General')})</span></div><div class="flex items-center gap-2 shrink-0"><span class="text-emerald-400 font-bold">₦${Number(p.amount).toLocaleString()}</span><button onclick="deletePayment('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20">Del</button></div></div>`;
         });
-        let el = document.getElementById('adminAnnList');
-        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No updates in this scope.</p>';
+        let el = document.getElementById('adminPaymentsList');
+        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No payments recorded yet.</p>';
       });
     }
 
-    function deleteAnnouncement(docId) {
-      if(confirm('Delete this update?')) db.collection('announcements').doc(docId).delete().then(() => { loadDashboardFeed('dashboardAnnouncementsFeed'); loadPublicUpdatesFeed(); fetchAdminAnnouncements(); });
+    function deletePayment(id) {
+      if(confirm('Delete this payment record?')) db.collection('payments').doc(id).delete().then(fetchAdminPayments);
     }
 
-    function loadDashboardFeed(targetId) {
-      const isSuperAdmin = isSuperAdminRole();
+    function loadDashboardFeed(containerId) {
+      let feedEl = document.getElementById(containerId);
+      if(!feedEl) return;
       const viewerSchool = loggedInUserData.schoolId || 'great_stand_hq';
+      const viewerIsSuper = isSuperAdminRole();
       db.collection('announcements').orderBy('createdAt', 'desc').limit(15).get().then(snap => {
         let html = '';
         snap.forEach(doc => {
           let a = doc.data();
-          if (!isAnnouncementVisibleToViewer(a, viewerSchool, isSuperAdmin)) return;
-          html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5"><span class="text-[9px] font-bold text-amber-400 uppercase block">${escapeHtml(a.category || 'Update')}</span><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4><p class="text-[11px] text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.content)}</p></div>`;
+          if (!isAnnouncementVisibleToViewer(a, viewerSchool, viewerIsSuper)) return;
+          let cleanImg = String(a.imageUrl || '').trim();
+          let imgTag = cleanImg ? `<img src="${escapeHtml(cleanImg)}" onerror="this.style.display='none'" class="w-full h-40 object-cover rounded-xl border border-slate-800 my-1.5">` : '';
+          html += `<div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1"><div class="flex justify-between items-center gap-2"><span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">${escapeHtml(a.category || 'Update')}</span></div><h4 class="font-bold text-white text-xs">${escapeHtml(a.title)}</h4>${imgTag}<p class="text-[11px] text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.content)}</p></div>`;
         });
-        let el = document.getElementById(targetId);
-        if(el) el.innerHTML = html || '<p class="text-slate-500 text-xs">No announcements available.</p>';
+        feedEl.innerHTML = html || '<p class="text-slate-500 text-xs">No announcements available yet.</p>';
       }).catch(() => {});
+    }
+
+    function shuffleQuestionsForRetake(baseQuestions, attemptNumber) {
+      const cloned = (Array.isArray(baseQuestions) ? baseQuestions : []).map(q => ({ ...q }));
+      if (attemptNumber <= 1 || cloned.length <= 1) return cloned;
+      let seed = attemptNumber * 9301 + 49297;
+      for (let i = cloned.length - 1; i > 0; i--) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const j = Math.floor((seed / 233280) * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned;
+    }
+
+    function startLiveExam(cbtId) {
+      if(activeTimer) clearInterval(activeTimer);
+      isSubmittingExam = false;
+      Promise.all([
+        db.collection('cbts').doc(cbtId).get(),
+        auth.currentUser ? db.collection('cbtResults').where('studentEmail', '==', auth.currentUser.email).get() : Promise.resolve({ docs: [] })
+      ]).then(([doc, resSnap]) => {
+        if(!doc.exists) { alert('Exam is no longer available.'); return; }
+        let data = doc.data();
+        adminCbtsCache[cbtId] = data;
+        let baseQs = data.questions || [];
+        let attemptNumber = 1;
+        resSnap.forEach(rDoc => {
+          if (rDoc.data().cbtId === cbtId) attemptNumber += 1;
+        });
+        let durationMins = data.duration || 15;
+        let totalSeconds = durationMins * 60;
+        let reshuffledQs = shuffleQuestionsForRetake(baseQs, attemptNumber);
+        activeExamSession = {
+          cbtId,
+          title: data.title,
+          subject: data.subject || 'General',
+          schoolId: data.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
+          attemptNumber,
+          questions: reshuffledQs,
+          answers: {},
+          currentPage: 0,
+          pageMode: 'questions',
+          mapOpen: false,
+          timeLeft: totalSeconds
+        };
+        switchView('standardView');
+        document.getElementById('studentModuleTitle').innerText = `⏱️ Live CBT: ${data.title}`;
+        renderCbtExamScreen();
+        activeTimer = setInterval(() => {
+          if(!activeExamSession) { clearInterval(activeTimer); return; }
+          activeExamSession.timeLeft -= 1;
+          if(activeExamSession.timeLeft < 0) { clearInterval(activeTimer); submitExam(true); return; }
+          let m = Math.floor(activeExamSession.timeLeft / 60);
+          let s = activeExamSession.timeLeft % 60;
+          let tEl = document.getElementById('liveExamTimer');
+          if(tEl) tEl.innerText = `${m}:${s < 10 ? '0' + s : s}`;
+        }, 1000);
+      });
+    }
+
+    function renderCbtExamScreen() {
+      if(!activeExamSession) return;
+      let totalQ = activeExamSession.questions.length;
+      let perPage = CBT_QUESTIONS_PER_PAGE;
+      let totalPages = Math.max(1, Math.ceil(totalQ / perPage));
+      if(activeExamSession.currentPage >= totalPages) activeExamSession.currentPage = totalPages - 1;
+      if(activeExamSession.currentPage < 0) activeExamSession.currentPage = 0;
+      let m = Math.floor(Math.max(0, activeExamSession.timeLeft) / 60);
+      let s = Math.max(0, activeExamSession.timeLeft) % 60;
+      let timeStr = `${m}:${s < 10 ? '0' + s : s}`;
+      let answeredCount = Object.keys(activeExamSession.answers).length;
+      let isSubmitPage = activeExamSession.pageMode === 'submit';
+
+      let mapHtml = '';
+      if (activeExamSession.mapOpen) {
+        let pills = '';
+        activeExamSession.questions.forEach((_, qIdx) => {
+          let isAns = Boolean(activeExamSession.answers[qIdx]);
+          let inCurPage = !isSubmitPage && Math.floor(qIdx / perPage) === activeExamSession.currentPage;
+          pills += `<button type="button" onclick="jumpToCbtQuestion(${qIdx})" class="py-1.5 rounded-lg text-xs font-extrabold border transition ${inCurPage ? 'bg-amber-500 text-slate-950 border-amber-400' : (isAns ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-300 border-slate-700')}">${qIdx + 1}</button>`;
+        });
+        mapHtml = `<div class="bg-slate-950 p-3 rounded-xl border border-amber-500/30 space-y-2"><div class="flex justify-between items-center text-[10px]"><span class="font-bold text-amber-400 uppercase">Question Map (Tap to Jump)</span><button type="button" onclick="toggleCbtMap()" class="text-slate-400 hover:text-white font-bold">Hide ✕</button></div><div class="grid grid-cols-5 gap-1.5">${pills}</div></div>`;
+      }
+
+      let bodyHtml = '';
+      if (isSubmitPage) {
+        let unansweredNums = [];
+        for (let i = 0; i < totalQ; i++) {
+          if (!activeExamSession.answers[i]) unansweredNums.push(i + 1);
+        }
+        let warnBanner = unansweredNums.length > 0
+          ? `<div class="bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs p-3 rounded-xl">⚠️ <b>${unansweredNums.length}</b> question(s) unanswered: <b>#${unansweredNums.join(', #')}</b>. Tap any number to answer or submit now.</div>`
+          : `<div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs p-3 rounded-xl">✅ All <b>${totalQ}</b> questions answered! Review below or submit your exam.</div>`;
+        let summaryRows = activeExamSession.questions.map((q, qIdx) => {
+          let chosen = activeExamSession.answers[qIdx];
+          let chosenLabel = chosen ? formatOptionChoice(q, chosen) : 'Not Answered';
+          return `<button type="button" onclick="jumpToCbtQuestion(${qIdx})" class="w-full text-left bg-slate-900 hover:bg-slate-800 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center gap-2 text-xs"><span class="text-slate-200 truncate"><b>Q${qIdx + 1}:</b> ${escapeHtml(q.q)}</span><span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded ${chosen ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${escapeHtml(chosenLabel)}</span></button>`;
+        }).join('');
+        bodyHtml = `<div class="space-y-3"><div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2"><p class="text-xs font-extrabold text-amber-400 uppercase">Exam Summary &amp; Submission</p><p class="text-xs text-slate-300">Answered: <b class="text-white">${answeredCount}</b> / <b class="text-white">${totalQ}</b> • Attempt: <b class="text-amber-300">#${activeExamSession.attemptNumber || 1}</b> • Pass Mark: <b class="text-emerald-400">50%</b></p>${warnBanner}</div><div class="space-y-1.5 max-h-56 overflow-y-auto">${summaryRows}</div><div class="flex gap-2 pt-1"><button type="button" onclick="backFromSubmitPage()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl text-xs border border-slate-700">← Back to Questions</button><button type="button" onclick="submitExam(false)" class="w-1/2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 rounded-xl text-xs">Submit Exam 🏁</button></div></div>`;
+      } else {
+        let startIdx = activeExamSession.currentPage * perPage;
+        let endIdx = Math.min(startIdx + perPage, totalQ);
+        let cardsHtml = '';
+        for (let qIdx = startIdx; qIdx < endIdx; qIdx++) {
+          let q = activeExamSession.questions[qIdx];
+          let chosen = activeExamSession.answers[qIdx] || '';
+          let optsHtml = ['A', 'B', 'C', 'D'].map(letter => {
+            let optVal = q[letter.toLowerCase()] || '';
+            let isSel = chosen === letter;
+            return `<label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition text-xs ${isSel ? 'bg-amber-500/20 border-amber-400 text-white font-bold' : 'bg-slate-900/90 border-slate-800 text-slate-200 hover:border-slate-700'}"><input type="radio" name="cbt_q_${qIdx}" value="${letter}" ${isSel ? 'checked' : ''} onchange="selectCbtAnswer(${qIdx}, '${letter}')" class="mt-0.5 accent-amber-400"><span class="leading-snug"><b class="text-amber-400 mr-1">${letter})</b> ${escapeHtml(optVal)}</span></label>`;
+          }).join('');
+          cardsHtml += `<div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5"><div class="flex justify-between items-center"><span class="text-[10px] font-black uppercase text-amber-400">Question ${qIdx + 1} of ${totalQ}</span>${chosen ? `<span class="text-[10px] text-emerald-400 font-bold">Answered: ${chosen}</span>` : `<span class="text-[10px] text-slate-500">Unanswered</span>`}</div><p class="text-xs font-bold text-white leading-relaxed">${escapeHtml(q.q)}</p><div class="space-y-1.5">${optsHtml}</div></div>`;
+        }
+        let isFirstPage = activeExamSession.currentPage === 0;
+        let isLastPage = activeExamSession.currentPage >= totalPages - 1;
+        let nextBtnHtml = isLastPage
+          ? `<button type="button" onclick="openCbtSubmitPage()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">Review &amp; Submit →</button>`
+          : `<button type="button" onclick="changeCbtPage(1)" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">Next →</button>`;
+        bodyHtml = `<div class="space-y-3">${cardsHtml}<div class="flex items-center gap-2 pt-1"><button type="button" onclick="changeCbtPage(-1)" ${isFirstPage ? 'disabled' : ''} class="px-3.5 py-2.5 rounded-xl text-xs font-bold border ${isFirstPage ? 'bg-slate-900/50 text-slate-600 border-slate-800 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-700'}">← Prev</button>${nextBtnHtml}<button type="button" onclick="openCbtSubmitPage()" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30">Submit</button></div></div>`;
+      }
+
+      document.getElementById('studentModuleContent').innerHTML = `<div class="space-y-3"><div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2"><div class="text-xs"><span class="text-slate-400 block text-[10px]">Page ${isSubmitPage ? 'Summary' : `${activeExamSession.currentPage + 1}/${totalPages}`} • ${answeredCount}/${totalQ} Ans</span><button type="button" onclick="toggleCbtMap()" class="text-[10px] font-bold text-amber-400 hover:underline mt-0.5">${activeExamSession.mapOpen ? 'Hide Question Map ▲' : 'Question Map ▼'}</button></div><div class="text-right"><span class="text-[9px] text-slate-400 uppercase block">Time Left</span><span id="liveExamTimer" class="text-sm font-black text-red-400">${timeStr}</span></div></div>${mapHtml}${bodyHtml}</div>`;
+    }
+
+    function selectCbtAnswer(qIdx, letter) {
+      if(!activeExamSession) return;
+      activeExamSession.answers[qIdx] = letter;
+      renderCbtExamScreen();
+    }
+    function changeCbtPage(delta) {
+      if(!activeExamSession) return;
+      activeExamSession.pageMode = 'questions';
+      activeExamSession.currentPage += delta;
+      renderCbtExamScreen();
+      document.getElementById('standardContentArea').scrollIntoView({ behavior: 'smooth' });
+    }
+    function toggleCbtMap() {
+      if(!activeExamSession) return;
+      activeExamSession.mapOpen = !activeExamSession.mapOpen;
+      renderCbtExamScreen();
+    }
+    function jumpToCbtQuestion(qIdx) {
+      if(!activeExamSession) return;
+      activeExamSession.pageMode = 'questions';
+      activeExamSession.currentPage = Math.floor(qIdx / CBT_QUESTIONS_PER_PAGE);
+      activeExamSession.mapOpen = false;
+      renderCbtExamScreen();
+      document.getElementById('standardContentArea').scrollIntoView({ behavior: 'smooth' });
+    }
+    function openCbtSubmitPage() {
+      if(!activeExamSession) return;
+      activeExamSession.pageMode = 'submit';
+      activeExamSession.mapOpen = false;
+      renderCbtExamScreen();
+      document.getElementById('standardContentArea').scrollIntoView({ behavior: 'smooth' });
+    }
+    function backFromSubmitPage() {
+      if(!activeExamSession) return;
+      activeExamSession.pageMode = 'questions';
+      renderCbtExamScreen();
+    }
+
+    function submitExam(autoSubmitted = false) {
+      if(!activeExamSession || isSubmittingExam) return;
+      isSubmittingExam = true;
+      if(activeTimer) clearInterval(activeTimer);
+      let session = activeExamSession;
+      activeExamSession = null;
+      let score = 0;
+      let total = session.questions.length;
+      session.questions.forEach((q, idx) => {
+        if(session.answers[idx] && String(session.answers[idx]).toUpperCase() === String(q.correct || '').toUpperCase()) score++;
+      });
+      let percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+      let passed = percentage >= CBT_PASS_MARK;
+      let attemptNum = session.attemptNumber || 1;
+      let studentEmail = auth.currentUser ? auth.currentUser.email : 'unknown';
+
+      const resultDoc = {
+        studentEmail,
+        cbtId: session.cbtId,
+        sharedResourceId: session.sharedResourceId || '',
+        examTitle: session.title || 'CBT Practice Exam',
+        subject: session.subject || 'General',
+        schoolId: session.schoolId || loggedInUserData.schoolId || 'great_stand_hq',
+        attemptNumber: attemptNum,
+        score,
+        total,
+        percentage,
+        passed,
+        answers: session.answers,
+        sessionQuestions: session.questions,
+        autoSubmitted: Boolean(autoSubmitted),
+        submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      db.collection('cbtResults').add(resultDoc).then(() => {
+        isSubmittingExam = false;
+        document.getElementById('studentModuleTitle').innerText = "🎉 Exam Completed!";
+        let retakeBtnHtml = !passed
+          ? `<button type="button" onclick="${session.isSharedCbt ? `startSharedLiveExam('${session.sharedResourceId}')` : `startLiveExam('${session.cbtId}')`}" class="bg-amber-500 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs">Retake Exam 🔄</button>`
+          : '';
+        document.getElementById('studentModuleContent').innerHTML = `
+          <div class="text-center space-y-3 py-4">
+            <p class="text-xs text-amber-300 font-bold">${escapeHtml(session.examTitle || session.title)} • ${escapeHtml(session.subject || 'General')}</p>
+            <p class="text-xs text-slate-400">Attempt #${attemptNum} • ${autoSubmitted ? 'Time expired — exam auto-submitted' : 'Exam submitted'}</p>
+            <p class="text-3xl font-black ${passed ? 'text-emerald-400' : 'text-red-400'}">${score} / ${total} (${percentage}%)</p>
+            <p class="text-xs font-extrabold ${passed ? 'text-emerald-300' : 'text-red-300'}">${passed ? '✅ PASSED (Pass Mark: 50%)' : '❌ BELOW 50% PASS MARK — Retake Available'}</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              ${retakeBtnHtml}
+              <button onclick="loadStudentModule('results', true)" class="bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">View Corrections 📖</button>
+            </div>
+          </div>
+        `;
+      }).catch(err => {
+        isSubmittingExam = false;
+        alert('Error submitting exam: ' + err.message);
+      });
     }
 
     function handleLogin(e) {
       e.preventDefault();
       let email = document.getElementById('loginEmail').value.trim();
       let pass = document.getElementById('loginPassword').value;
-      let errEl = document.getElementById('loginError');
-      errEl.classList.add('hidden');
+      let errBox = document.getElementById('loginError');
+      let infoBox = document.getElementById('loginInfo');
+      errBox.classList.add('hidden');
+      if (infoBox) infoBox.classList.add('hidden');
       auth.signInWithEmailAndPassword(email, pass)
         .then(cred => routeUser(cred.user.uid))
-        .catch(err => { errEl.innerText = err.message; errEl.classList.remove('hidden'); });
-    }
-
-    async function routeUser(uid) {
-      await refreshSchoolsCache();
-      db.collection('users').doc(uid).get().then(async doc => {
-        if(!doc.exists) {
-          switchView('loginView');
-          return;
-        }
-        let data = doc.data() || {};
-        if (data.status === 'suspended') {
-          alert('Your portal account is currently suspended.');
-          await auth.signOut();
-          switchView('homeView');
-          return;
-        }
-        currentUserRole = data.role || 'student';
-        const userSchoolId = data.schoolId || 'great_stand_hq';
-        if (!isSuperAdminRole() && userSchoolId && userSchoolId !== 'great_stand_hq') {
-          const sc = schoolsCache[userSchoolId];
-          if (sc && sc.status && sc.status !== 'active') {
-            alert(`Your school portal is currently "${String(sc.status).toUpperCase()}". Please wait for Super Admin approval.`);
-            await auth.signOut();
-            switchView('homeView');
-            return;
-          }
-        }
-
-        const nowLabel = new Date().toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        const nextLoginCount = Number(data.loginCount || 0) + 1;
-        loggedInUserData = {
-          ...data,
-          schoolId: userSchoolId,
-          loginCount: nextLoginCount,
-          onlineMinutes: Number(data.onlineMinutes || 0),
-          noteReadMinutes: Number(data.noteReadMinutes || 0),
-          completedNotes: Array.isArray(data.completedNotes) ? data.completedNotes : [],
-          isActive: true,
-          lastLoginLabel: nowLabel,
-          activeWindowLabel: 'Current Session'
-        };
-        db.collection('users').doc(uid).set({
-          isActive: true,
-          loginCount: nextLoginCount,
-          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp(),
-          lastLoginLabel: nowLabel
-        }, { merge: true }).catch(() => {});
-
-        updateHeaderSchoolLabels();
-        populateMenu(currentUserRole, data.name || 'User');
-
-        if (hasSchoolManagementAccess()) {
-          if (isSuperAdminRole()) selectedSuperAdminSchool = 'ALL';
-          else selectedSuperAdminSchool = userSchoolId;
-          populateSuperAdminSchoolSwitcher();
-          updateHeaderSchoolLabels();
-          switchView('superAdminView');
-          document.getElementById('superAdminName').innerText = `Welcome, ${data.name || 'User'}`;
-          const badgeMap = { super_admin: ['Super Admin', 'Master Control'], school_admin: ['School Admin', 'School Control'], tutor: ['Tutor', 'Teaching Portal'], bursar: ['Bursar', 'Bursary Portal'] };
-          const [bText, subText] = badgeMap[String(currentUserRole).toLowerCase()] || ['Staff', 'Portal'];
-          document.getElementById('roleBadge').innerText = bText;
-          document.getElementById('roleSubBadge').innerText = subText;
-          applyPortalImages();
-          loadDashboardFeed('dashboardAnnouncementsFeed');
-          loadModule('dashboard', true);
-        } else {
-          switchView('standardView');
-          document.getElementById('standardUserName').innerText = `Welcome, ${data.name || 'Student'}`;
-          renderStudentExamBadges();
-          renderStudentEngagementBar();
-          loadStudentModule('dashboard', true);
-        }
-      });
+        .catch(err => { errBox.innerText = err.message; errBox.classList.remove('hidden'); });
     }
 
     function handleLogout() {
-      if (activeExamSession && !isSubmittingExam) submitExam(true);
+      if (activeExamSession && !isSubmittingExam) { submitExam(true); return; }
       if(activeTimer) clearInterval(activeTimer);
-      const uid = auth.currentUser ? auth.currentUser.uid : null;
-      if (uid) {
-        db.collection('users').doc(uid).set({ isActive: false }, { merge: true }).catch(() => {});
+      activeExamSession = null;
+      isSubmittingExam = false;
+      editingNoteId = null;
+      editingCbtId = null;
+      selectedSuperAdminSchool = 'ALL';
+      currentActiveModuleKey = 'dashboard';
+      loggedInUserData = {};
+      document.getElementById('navDrawer').classList.add('hidden');
+      if (auth.currentUser) {
+        db.collection('users').doc(auth.currentUser.uid).set({ isActive: false }, { merge: true }).catch(() => {});
       }
       auth.signOut().then(() => {
         switchView('homeView');
@@ -4493,18 +4666,125 @@
       });
     }
 
+    async function routeUser(uid) {
+      try {
+        await refreshSchoolsCache();
+        let doc = await db.collection('users').doc(uid).get();
+        let userData = doc.exists ? doc.data() : {};
+        if (!doc.exists && auth.currentUser) {
+          userData = {
+            name: auth.currentUser.email.split('@')[0],
+            email: auth.currentUser.email,
+            role: 'student',
+            schoolId: 'great_stand_hq',
+            status: 'active',
+            assignedSubjects: [],
+            assignedCbts: [],
+            targetExams: [],
+            completedNotes: []
+          };
+          await db.collection('users').doc(uid).set(userData, { merge: true });
+        }
+        let role = String(userData.role || 'student').toLowerCase();
+        let userStatus = String(userData.status || 'active').toLowerCase();
+        let schoolId = userData.schoolId || 'great_stand_hq';
+        let schoolRec = schoolsCache[schoolId];
+
+        if (role !== 'super_admin') {
+          if (userStatus === 'suspended' || userStatus === 'rejected') {
+            alert(`Your account is currently ${userStatus}. Please contact your school administrator or Great Stand support.`);
+            await auth.signOut();
+            switchView('loginView');
+            return;
+          }
+          if (schoolId !== 'great_stand_hq') {
+            const scStatus = schoolRec ? String(schoolRec.status || 'active').toLowerCase() : 'pending';
+            if (scStatus === 'pending') {
+              alert('Your school portal request is still PENDING Super Admin approval. Please wait until Super Admin accepts your school.');
+              await auth.signOut();
+              switchView('loginView');
+              return;
+            }
+            if (scStatus === 'rejected' || scStatus === 'suspended') {
+              alert(`This school portal is currently ${scStatus.toUpperCase()}. Please contact Great Stand Educational Consult.`);
+              await auth.signOut();
+              switchView('loginView');
+              return;
+            }
+          }
+        }
+
+        const nowDate = new Date();
+        const nowLabel = nowDate.toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const windowLabel = `${nowDate.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })} • ${nowDate.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}`;
+        const nextLoginCount = Number(userData.loginCount || 0) + 1;
+        userData.loginCount = nextLoginCount;
+        userData.lastLoginLabel = nowLabel;
+        userData.activeWindowLabel = windowLabel;
+        userData.isActive = true;
+        userData.onlineMinutes = Number(userData.onlineMinutes || 0);
+        userData.noteReadMinutes = Number(userData.noteReadMinutes || 0);
+
+        currentUserRole = role;
+        loggedInUserData = userData;
+        if (role === 'super_admin') selectedSuperAdminSchool = 'ALL';
+        populateSuperAdminSchoolSwitcher();
+        updateHeaderSchoolLabels();
+        applyPortalImages();
+
+        db.collection('users').doc(uid).set({
+          isActive: true,
+          loginCount: nextLoginCount,
+          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastLoginLabel: nowLabel,
+          activeWindowLabel: windowLabel
+        }, { merge: true }).catch(() => {});
+
+        if (role === 'super_admin' || role === 'school_admin' || role === 'tutor' || role === 'bursar') {
+          switchView('superAdminView');
+          document.getElementById('superAdminName').innerText = `Welcome, ${userData.name || 'Staff'}`;
+          const badgeEl = document.getElementById('roleBadge');
+          const subBadgeEl = document.getElementById('roleSubBadge');
+          if (role === 'super_admin') {
+            badgeEl.innerText = 'Super Admin';
+            badgeEl.className = 'bg-red-500/20 text-red-400 border border-red-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+            subBadgeEl.innerText = 'Master Control';
+          } else if (role === 'school_admin') {
+            badgeEl.innerText = 'School Admin';
+            badgeEl.className = 'bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+            subBadgeEl.innerText = getSchoolNameById(schoolId);
+          } else if (role === 'tutor') {
+            badgeEl.innerText = 'Tutor';
+            badgeEl.className = 'bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+            subBadgeEl.innerText = getSchoolNameById(schoolId);
+          } else {
+            badgeEl.innerText = 'Bursar';
+            badgeEl.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider';
+            subBadgeEl.innerText = 'Bursary Desk';
+          }
+          populateMenu(role, userData.name || 'Staff');
+          loadDashboardFeed('dashboardAnnouncementsFeed');
+          loadModule('dashboard', true);
+        } else {
+          switchView('standardView');
+          document.getElementById('standardUserName').innerText = `Welcome, ${userData.name || 'Student'}`;
+          renderStudentExamBadges();
+          renderStudentEngagementBar();
+          populateMenu('student', userData.name || 'Student');
+          loadStudentModule('dashboard', true);
+        }
+      } catch (err) { alert('Error loading user profile: ' + err.message); }
+    }
+
     auth.onAuthStateChanged(user => {
       if (suppressAuthRouting) return;
-      if(user) routeUser(user.uid);
-      else {
-        switchView('homeView');
-        loadPublicUpdatesFeed();
-      }
+      if (user) { routeUser(user.uid); }
+      else { switchView('homeView'); loadPublicUpdatesFeed(); }
     });
 
     applyHomepageMedia();
-    loadSavedPortalAiConfig();
     loadPublicUpdatesFeed();
+    loadSavedPortalAiConfig();
   </script>
 </body>
 </html>
