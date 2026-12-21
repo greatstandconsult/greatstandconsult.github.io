@@ -956,35 +956,36 @@
         const children = Array.from(sheet.children || []);
         if (children.length === 0) return;
 
-        // First look for an explicit Practice Question / Quick Practice heading so we NEVER hide actual lesson notes
+        // Find explicit Practice Question / Quick Practice heading so lesson notes (English, Maths, etc.) stay intact
         let headerElIdx = -1;
         for (let i = 0; i < children.length; i++) {
           const el = children[i];
           if (el.classList && (el.classList.contains('gs-note-practice-box') || el.classList.contains('gs-video-box'))) continue;
-          const txt = extractLineTextFromNode(el).replace(/\u00a0/g, ' ').trim();
-          const firstLine = txt.split('\n').map(s => s.trim()).filter(Boolean)[0] || '';
+          const txt = extractLineTextFromNode(el).replace(/ /g, ' ').trim();
+          const firstLine = txt.split('
+').map(s => s.trim()).filter(Boolean)[0] || '';
           if (isPracticeSectionHeaderLine(firstLine)) {
             headerElIdx = i;
             break;
           }
         }
+        if (headerElIdx < 0) {
+          sheet.setAttribute('data-np-processed', '1');
+          return;
+        }
 
-        const startIdx = headerElIdx >= 0 ? headerElIdx : 0;
         const tailEntries = [];
-        for (let i = startIdx; i < children.length; i++) {
+        for (let i = headerElIdx; i < children.length; i++) {
           const el = children[i];
           if (el.classList && (el.classList.contains('gs-note-practice-box') || el.classList.contains('gs-video-box'))) continue;
           const rawText = extractLineTextFromNode(el);
-          const splitLines = rawText.split('\n').map(s => s.replace(/\u00a0/g, ' ').trim()).filter(Boolean);
+          const splitLines = rawText.split('
+').map(s => s.replace(/ /g, ' ').trim()).filter(Boolean);
           splitLines.forEach(ln => tailEntries.push({ el, line: ln }));
         }
-        if (tailEntries.length === 0) return;
 
-        const parsed = parsePracticeQuestionsFromLines(tailEntries.map(t => t.line), headerElIdx >= 0);
-        if (!parsed || parsed.questions.length === 0) return;
-
-        // Only hide from the practice question heading / first parsed question onward (preserving ALL notes above)
-        const hideFromEl = headerElIdx >= 0 ? children[headerElIdx] : (tailEntries[parsed.firstStartLineIndex]?.el || null);
+        const parsed = parsePracticeQuestionsFromLines(tailEntries.map(t => t.line), true);
+        const hideFromEl = children[headerElIdx];
         if (hideFromEl && sheet.contains(hideFromEl)) {
           let hiding = false;
           Array.from(sheet.children).forEach(ch => {
@@ -999,79 +1000,119 @@
         const box = document.createElement('div');
         box.className = 'gs-note-practice-box';
         box.setAttribute('contenteditable', 'false');
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-2 mb-2';
         const heading = document.createElement('div');
-        heading.className = 'font-black text-[#050e24] text-xs uppercase tracking-wider mb-2';
-        heading.textContent = `📝 Practice Questions (${parsed.questions.length}) — Submit to Mark & Reveal Answers/Steps`;
-        box.appendChild(heading);
+        heading.className = 'font-black text-[#050e24] text-xs uppercase tracking-wider';
+        const qTotal = (parsed && parsed.questions && parsed.questions.length > 0) ? parsed.questions.length : 1;
+        heading.textContent = `📝 Practice Questions (${qTotal})`;
+        const togglePracticeBtn = document.createElement('button');
+        togglePracticeBtn.type = 'button';
+        togglePracticeBtn.className = 'bg-[#050e24] text-amber-400 font-extrabold text-[10px] px-2.5 py-1 rounded-lg';
+        togglePracticeBtn.textContent = 'Show Practice Questions ▼';
 
-        parsed.questions.forEach((pq, qIdx) => {
-          const itemId = `gs_np_${sheetIdx}_${qIdx}_${Math.random().toString(36).slice(2, 7)}`;
-          const hasOpts = pq.options && pq.options.length > 0;
-          const itemEl = document.createElement('div');
-          itemEl.id = itemId;
-          itemEl.className = 'gs-note-practice-item';
-          itemEl.setAttribute('data-mode', hasOpts ? 'mcq' : 'text');
-          itemEl.setAttribute('data-expected-letter', pq.expectedLetter || '');
-          itemEl.setAttribute('data-expected-text', pq.expectedText || '');
-
-          const qTitle = document.createElement('div');
-          qTitle.className = 'gs-np-q-title';
-          qTitle.textContent = pq.prompt;
-          itemEl.appendChild(qTitle);
-
-          if (hasOpts) {
-            const optsWrap = document.createElement('div');
-            optsWrap.className = 'gs-np-opts';
-            const radioName = `${itemId}_choice`;
-            pq.options.forEach(opt => {
-              const lbl = document.createElement('label');
-              lbl.className = 'gs-np-opt';
-              const inp = document.createElement('input');
-              inp.type = 'radio';
-              inp.name = radioName;
-              inp.value = opt.letter;
-              const span = document.createElement('span');
-              span.textContent = opt.rawLine;
-              lbl.appendChild(inp);
-              lbl.appendChild(span);
-              optsWrap.appendChild(lbl);
-            });
-            itemEl.appendChild(optsWrap);
-          } else {
-            const inp = document.createElement('input');
-            inp.type = 'text';
-            inp.className = 'gs-np-input';
-            inp.placeholder = 'Type your answer here...';
-            itemEl.appendChild(inp);
-          }
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'gs-np-submit-btn';
-          btn.textContent = 'Submit & Mark Answer';
-          btn.addEventListener('click', () => submitNotePracticeQuestion(itemId));
-          itemEl.appendChild(btn);
-
-          const statusEl = document.createElement('div');
-          statusEl.className = 'gs-np-status';
-          itemEl.appendChild(statusEl);
-
-          // Answer and working steps stay hidden (.gs-np-correction) until marked
-          const corrEl = document.createElement('div');
-          corrEl.className = 'gs-np-correction';
-          const ansLine = document.createElement('div');
-          ansLine.className = 'font-extrabold text-[#050e24] mb-1';
-          ansLine.textContent = `Answer: ${pq.expectedText || pq.expectedLetter || 'See steps below'}`;
-          corrEl.appendChild(ansLine);
-          (pq.steps || []).forEach(stLine => {
-            const stDiv = document.createElement('div');
-            stDiv.className = 'mt-0.5 whitespace-pre-line';
-            stDiv.textContent = stLine;
-            corrEl.appendChild(stDiv);
-          });
-          itemEl.appendChild(corrEl);
-          box.appendChild(itemEl);
+        const practiceBodyWrap = document.createElement('div');
+        practiceBodyWrap.className = 'hidden space-y-2.5';
+        togglePracticeBtn.addEventListener('click', () => {
+          const isNowHidden = practiceBodyWrap.classList.toggle('hidden');
+          togglePracticeBtn.textContent = isNowHidden ? 'Show Practice Questions ▼' : 'Hide Practice Questions ▲';
         });
+
+        topBar.appendChild(heading);
+        topBar.appendChild(togglePracticeBtn);
+        box.appendChild(topBar);
+
+        if (parsed && parsed.questions && parsed.questions.length > 0) {
+          parsed.questions.forEach((pq, qIdx) => {
+            const itemId = `gs_np_${sheetIdx}_${qIdx}_${Math.random().toString(36).slice(2, 7)}`;
+            const corrId = `${itemId}_corr`;
+            const hasOpts = pq.options && pq.options.length > 0;
+            const itemEl = document.createElement('div');
+            itemEl.id = itemId;
+            itemEl.className = 'gs-note-practice-item';
+            itemEl.setAttribute('data-mode', hasOpts ? 'mcq' : 'text');
+            itemEl.setAttribute('data-expected-letter', pq.expectedLetter || '');
+            itemEl.setAttribute('data-expected-text', pq.expectedText || '');
+
+            const qTitle = document.createElement('div');
+            qTitle.className = 'gs-np-q-title';
+            qTitle.textContent = pq.prompt;
+            itemEl.appendChild(qTitle);
+
+            if (hasOpts) {
+              const optsWrap = document.createElement('div');
+              optsWrap.className = 'gs-np-opts';
+              const radioName = `${itemId}_choice`;
+              pq.options.forEach(opt => {
+                const lbl = document.createElement('label');
+                lbl.className = 'gs-np-opt';
+                const inp = document.createElement('input');
+                inp.type = 'radio';
+                inp.name = radioName;
+                inp.value = opt.letter;
+                const span = document.createElement('span');
+                span.textContent = opt.rawLine;
+                lbl.appendChild(inp);
+                lbl.appendChild(span);
+                optsWrap.appendChild(lbl);
+              });
+              itemEl.appendChild(optsWrap);
+            } else {
+              const inp = document.createElement('input');
+              inp.type = 'text';
+              inp.className = 'gs-np-input';
+              inp.placeholder = 'Type your answer here...';
+              itemEl.appendChild(inp);
+            }
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'flex flex-wrap items-center gap-2';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'gs-np-submit-btn';
+            btn.textContent = 'Submit & Mark Answer';
+            btn.addEventListener('click', () => submitNotePracticeQuestion(itemId));
+
+            const stepBtn = document.createElement('button');
+            stepBtn.type = 'button';
+            stepBtn.className = 'bg-slate-200 hover:bg-slate-300 text-[#050e24] font-extrabold text-[11px] px-3 py-1.5 rounded-lg border border-slate-300';
+            stepBtn.textContent = 'Show Steps & Answer ▼';
+            stepBtn.addEventListener('click', () => togglePracticeStepsAnswer(corrId, stepBtn));
+
+            btnRow.appendChild(btn);
+            btnRow.appendChild(stepBtn);
+            itemEl.appendChild(btnRow);
+
+            const statusEl = document.createElement('div');
+            statusEl.className = 'gs-np-status';
+            itemEl.appendChild(statusEl);
+
+            const corrEl = document.createElement('div');
+            corrEl.id = corrId;
+            corrEl.className = 'gs-np-correction';
+            const ansLine = document.createElement('div');
+            ansLine.className = 'font-extrabold text-[#050e24] mb-1';
+            ansLine.textContent = `Answer: ${pq.expectedText || pq.expectedLetter || 'See steps below'}`;
+            corrEl.appendChild(ansLine);
+            (pq.steps || []).forEach(stLine => {
+              const stDiv = document.createElement('div');
+              stDiv.className = 'mt-0.5 whitespace-pre-line';
+              stDiv.textContent = stLine;
+              corrEl.appendChild(stDiv);
+            });
+            itemEl.appendChild(corrEl);
+            practiceBodyWrap.appendChild(itemEl);
+          });
+        } else {
+          const fallbackDiv = document.createElement('div');
+          fallbackDiv.className = 'gs-note-practice-item whitespace-pre-line';
+          fallbackDiv.textContent = tailEntries.map(t => t.line).join('
+');
+          practiceBodyWrap.appendChild(fallbackDiv);
+        }
+
+        box.appendChild(practiceBodyWrap);
         sheet.appendChild(box);
         sheet.setAttribute('data-np-processed', '1');
       });
@@ -1916,21 +1957,73 @@
       renderStudentEngagementBar();
       db.collection('users').doc(auth.currentUser.uid).set({ completedNotes: currentDone, noteReadMinutes: loggedInUserData.noteReadMinutes, onlineMinutes: loggedInUserData.onlineMinutes }, { merge: true }).catch(() => {});
     }
+    
+    const notePanelMetaCache = {};
+    const sharedPanelMetaCache = {};
+    function renderNotePanelContent(noteId, rawDocId = '', isSharedDoc = false) {
+      const panel = document.getElementById(`note_panel_${noteId}`);
+      const meta = notePanelMetaCache[noteId];
+      if (!panel || !meta) return;
+      const videoSection = meta.topVideoHtml
+        ? `<div class="space-y-2 mb-2">${meta.topVideoHtml}</div>`
+        : '';
+      panel.innerHTML = `
+        ${videoSection}
+        <div class="gs-white-sheet overflow-x-auto leading-relaxed">${meta.formattedBody}</div>
+        ${meta.resourceUrl ? `<a href="${meta.resourceUrl}" target="_blank" download="${escapeHtml(meta.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
+        <div class="bg-slate-900 border border-amber-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <span class="text-[10px] text-slate-300">Ready to test yourself on <b>${escapeHtml(meta.title)}</b>? (<b>50% pass mark</b>).</span>
+          <button type="button" onclick="startPostNoteTopicCbt('${meta.rawId}')" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[10px] px-2.5 py-1.5 rounded-lg">Take Topic CBT →</button>
+        </div>
+        <button type="button" onclick="askAiAboutNote('${meta.rawId}')" class="w-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold text-[11px] py-2 rounded-lg">🤖 Confused? Ask Great Stand AI About This Topic</button>
+      `;
+    }
+    function renderSharedPanelContent(itemId) {
+      const panel = document.getElementById(`shared_panel_${itemId}`);
+      const meta = sharedPanelMetaCache[itemId];
+      if (!panel || !meta) return;
+      const videoSection = meta.topVideoHtml
+        ? `<div class="space-y-2 mb-2">${meta.topVideoHtml}</div>`
+        : '';
+      panel.innerHTML = `
+        ${videoSection}
+        <div class="gs-white-sheet overflow-x-auto leading-relaxed">${meta.cleanBodyHtml}</div>
+        ${meta.resourceUrl ? `<a href="${meta.resourceUrl}" target="_blank" download="${escapeHtml(meta.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
+      `;
+    }
+    function togglePracticeStepsAnswer(corrId, btnEl) {
+      const corrEl = document.getElementById(corrId);
+      if (!corrEl) return;
+      const isRevealed = corrEl.classList.toggle('revealed');
+      if (btnEl) btnEl.textContent = isRevealed ? 'Hide Steps & Answer ▲' : 'Show Steps & Answer ▼';
+    }
+
     function toggleNoteReader(noteId, rawDocId = '', isSharedDoc = false) {
       const targetPanel = document.getElementById(`note_panel_${noteId}`);
       const targetBtn = document.getElementById(`note_btn_${noteId}`);
       if (!targetPanel || !targetBtn) return;
       const isHidden = targetPanel.classList.contains('hidden');
-      document.querySelectorAll('[id^="note_panel_"]').forEach(panel => {
+      // Always close ALL other open note panels and shared panels so two notes never open at once
+      document.querySelectorAll('[id^="note_panel_"], [id^="shared_panel_"]').forEach(panel => {
         if (panel.id !== `note_panel_${noteId}` && !panel.classList.contains('hidden')) {
           stopIframePlayback(panel);
           panel.classList.add('hidden');
-          const otherId = panel.id.replace('note_panel_', '');
-          const otherBtn = document.getElementById(`note_btn_${otherId}`);
-          if (otherBtn) otherBtn.innerText = 'View Note 📖';
+          panel.innerHTML = '';
+          if (panel.id.startsWith('note_panel_')) {
+            const otherId = panel.id.replace('note_panel_', '');
+            const otherBtn = document.getElementById(`note_btn_${otherId}`);
+            if (otherBtn) otherBtn.innerText = 'View Note 📖';
+          } else if (panel.id.startsWith('shared_panel_')) {
+            const otherId = panel.id.replace('shared_panel_', '');
+            const otherBtn = document.getElementById(`shared_btn_${otherId}`);
+            if (otherBtn) otherBtn.innerText = 'View Note 📖';
+          }
         }
       });
       if (isHidden) {
+        if (typeof renderNotePanelContent === 'function') {
+          renderNotePanelContent(noteId, rawDocId, Boolean(isSharedDoc));
+        }
         targetPanel.classList.remove('hidden');
         prepareShapesInsideContainer(targetPanel);
         targetBtn.innerText = 'Hide Note';
@@ -1938,6 +2031,7 @@
       } else {
         stopIframePlayback(targetPanel);
         targetPanel.classList.add('hidden');
+        targetPanel.innerHTML = '';
         targetBtn.innerText = 'View Note 📖';
       }
     }
@@ -1946,23 +2040,35 @@
       const btn = document.getElementById(`shared_btn_${itemId}`);
       if (!panel || !btn) return;
       const isHidden = panel.classList.contains('hidden');
-      document.querySelectorAll('[id^="shared_panel_"]').forEach(other => {
+      // Always close ALL other open note panels and shared panels so two notes never open at once
+      document.querySelectorAll('[id^="note_panel_"], [id^="shared_panel_"]').forEach(other => {
         if (other.id !== `shared_panel_${itemId}` && !other.classList.contains('hidden')) {
           stopIframePlayback(other);
           other.classList.add('hidden');
-          const oid = other.id.replace('shared_panel_', '');
-          const obtn = document.getElementById(`shared_btn_${oid}`);
-          if (obtn) obtn.innerText = 'Open Material 📖';
+          other.innerHTML = '';
+          if (other.id.startsWith('note_panel_')) {
+            const oid = other.id.replace('note_panel_', '');
+            const obtn = document.getElementById(`note_btn_${oid}`);
+            if (obtn) obtn.innerText = 'View Note 📖';
+          } else if (other.id.startsWith('shared_panel_')) {
+            const oid = other.id.replace('shared_panel_', '');
+            const obtn = document.getElementById(`shared_btn_${oid}`);
+            if (obtn) obtn.innerText = 'View Note 📖';
+          }
         }
       });
       if (isHidden) {
+        if (typeof renderSharedPanelContent === 'function') {
+          renderSharedPanelContent(itemId);
+        }
         panel.classList.remove('hidden');
         prepareShapesInsideContainer(panel);
         btn.innerText = 'Close';
       } else {
         stopIframePlayback(panel);
         panel.classList.add('hidden');
-        btn.innerText = 'Open Material 📖';
+        panel.innerHTML = '';
+        btn.innerText = 'View Note 📖';
       }
     }
     function openNotesForSubject(subjectName) {
@@ -2112,27 +2218,26 @@
         let examBadge = n.examFocus && n.examFocus !== 'All Exams' ? `<span class="text-[9px] bg-blue-500/15 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded font-bold">${escapeHtml(n.examFocus)}</span>` : '';
         let prioBadge = n.priority ? `<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold">${escapeHtml(n.priority)}</span>` : '';
         let doneBadge = isDone ? `<span class="text-[9px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold">✓ Read</span>` : '';
-        // Videos ALWAYS render BEFORE the title of the note
+        // Videos and note body stay hidden until user clicks View Note 📖
+        notePanelMetaCache[safeId] = {
+          rawId: item.id,
+          title: n.title || 'Lesson Note',
+          topVideoHtml,
+          formattedBody,
+          resourceUrl: n.resourceUrl || '',
+          fileName: n.fileName || 'document.pdf'
+        };
         html += `
           <div class="bg-slate-950 p-3.5 rounded-xl border ${isDone ? 'border-emerald-500/30' : 'border-slate-800'} space-y-2.5">
-            ${topVideoHtml ? `<div class="space-y-2">${topVideoHtml}</div>` : ''}
             <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
                 <span class="font-bold text-white text-xs block truncate">${escapeHtml(n.title)}</span>
-                <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${escapeHtml(n.subject)}${n.resourceUrl ? ' • PDF Included' : ''}</span>
+                <span class="text-[10px] text-amber-400 font-semibold block mt-0.5">${escapeHtml(n.subject)}${n.resourceUrl ? ' • PDF Included' : ''}${topVideoHtml ? ' • 🎬 Embedded Video' : ''}</span>
                 <div class="flex flex-wrap gap-1 mt-1">${deptBadge}${examBadge}${prioBadge}${doneBadge}</div>
               </div>
               <button id="note_btn_${safeId}" onclick="toggleNoteReader('${safeId}', '${item.id}', ${Boolean(item.isShared)})" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">View Note 📖</button>
             </div>
-            <div id="note_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5">
-              <div class="gs-white-sheet overflow-x-auto leading-relaxed">${formattedBody}</div>
-              ${n.resourceUrl ? `<a href="${n.resourceUrl}" target="_blank" download="${escapeHtml(n.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}
-              <div class="bg-slate-900 border border-amber-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                <span class="text-[10px] text-slate-300">Ready to test yourself on <b>${escapeHtml(n.title)}</b>? (<b>50% pass mark</b>).</span>
-                <button type="button" onclick="startPostNoteTopicCbt('${item.id}')" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[10px] px-2.5 py-1.5 rounded-lg">Take Topic CBT →</button>
-              </div>
-              <button type="button" onclick="askAiAboutNote('${item.id}')" class="w-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold text-[11px] py-2 rounded-lg">🤖 Confused? Ask Great Stand AI About This Topic</button>
-            </div>
+            <div id="note_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5"></div>
             <div class="pt-1 flex justify-end">
               <button type="button" onclick="toggleNoteCompleted('${item.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border ${isDone ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-amber-400'}">${isDone ? '✓ Marked as Read (Undo)' : 'Mark as Read'}</button>
             </div>
@@ -2269,8 +2374,14 @@
               html += `<div class="bg-slate-950 p-3.5 rounded-xl border ${isStudentView ? 'border-slate-800' : 'border-emerald-500/30'} space-y-2 text-xs"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(item.title || 'CBT Exam')}</span><span class="text-[10px] ${isStudentView ? 'text-amber-400' : 'text-emerald-300'} font-semibold block">${subLine}</span>${isSuperAdminRole() ? `<span class="text-[9px] text-amber-300 block mt-0.5">Shared with: ${escapeHtml(scopeLabel)}</span>` : ''}</div><div class="flex items-center gap-1.5 shrink-0">${canTakeCbt ? `<button type="button" onclick="startSharedLiveExam('${doc.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg">Start Exam 🚀</button>` : ''}${isSuperAdminRole() ? `<button type="button" onclick="deleteSharedResource('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">Unshare</button>` : ''}</div></div></div>`;
             } else {
               const { topVideoHtml, cleanBodyHtml } = splitTopVideosAndBody(item.body || '', item.videoUrl || '');
-              const subLine = isStudentView ? `📖 Study Note${item.subject ? ` • ${escapeHtml(item.subject)}` : ''}${item.resourceUrl ? ' • PDF Included' : ''}` : `📖 Shared by Great Stand${item.subject ? ` • ${escapeHtml(item.subject)}` : ''}${item.resourceUrl ? ' • PDF Included' : ''}`;
-              html += `<div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 text-xs">${topVideoHtml ? `<div class="space-y-2">${topVideoHtml}</div>` : ''}<div class="flex justify-between items-start gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(item.title || 'Study Note')}</span><span class="text-[10px] text-amber-400 font-semibold block">${subLine}</span>${isSuperAdminRole() ? `<span class="text-[9px] text-amber-300 block mt-0.5">Shared with: ${escapeHtml(scopeLabel)}</span>` : ''}</div><div class="flex items-center gap-1.5 shrink-0"><button id="shared_btn_${safeId}" type="button" onclick="toggleSharedItemReader('${safeId}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg">View Note 📖</button>${isSuperAdminRole() ? `<button type="button" onclick="deleteSharedResource('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">Unshare</button>` : ''}</div></div><div id="shared_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2"><div class="gs-white-sheet overflow-x-auto leading-relaxed">${renderRichBody(cleanBodyHtml)}</div>${item.resourceUrl ? `<a href="${item.resourceUrl}" target="_blank" download="${escapeHtml(item.fileName || 'document.pdf')}" class="text-[10px] text-blue-400 underline block">📄 Download PDF / Resource</a>` : ''}</div></div>`;
+              sharedPanelMetaCache[safeId] = {
+                topVideoHtml,
+                cleanBodyHtml,
+                resourceUrl: item.resourceUrl || '',
+                fileName: item.fileName || 'document.pdf'
+              };
+              const subLine = isStudentView ? `📖 Study Note${item.subject ? ` • ${escapeHtml(item.subject)}` : ''}${item.resourceUrl ? ' • PDF Included' : ''}${topVideoHtml ? ' • 🎬 Embedded Video' : ''}` : `📖 Shared by Great Stand${item.subject ? ` • ${escapeHtml(item.subject)}` : ''}${item.resourceUrl ? ' • PDF Included' : ''}`;
+              html += `<div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 text-xs"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><span class="font-bold text-white block truncate">${escapeHtml(item.title || 'Study Note')}</span><span class="text-[10px] text-amber-400 font-semibold block">${subLine}</span>${isSuperAdminRole() ? `<span class="text-[9px] text-amber-300 block mt-0.5">Shared with: ${escapeHtml(scopeLabel)}</span>` : ''}</div><div class="flex items-center gap-1.5 shrink-0"><button id="shared_btn_${safeId}" type="button" onclick="toggleSharedItemReader('${safeId}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg">View Note 📖</button>${isSuperAdminRole() ? `<button type="button" onclick="deleteSharedResource('${doc.id}')" class="text-red-400 text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">Unshare</button>` : ''}</div></div><div id="shared_panel_${safeId}" class="hidden pt-2.5 border-t border-slate-800 space-y-2"></div></div>`;
             }
           });
           el.innerHTML = html || '<p class="text-slate-500 text-xs">No materials available right now.</p>';
@@ -3717,4 +3828,3 @@
   </script>
 </body>
 </html>
-
